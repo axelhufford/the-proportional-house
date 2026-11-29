@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PARTY_D, PARTY_R } from '../lib/parties';
-import { fmtAsOf, resultsStatusLabel } from '../lib/results';
+import { checkedLabel, fmtAsOf, resultsStatusLabel } from '../lib/results';
 import type { ResultsPayload } from '../lib/types';
 import { CalledCount } from './CalledCount';
 import { Hemicycle } from './Hemicycle';
@@ -67,6 +67,7 @@ export function ResultsHero({ results }: Props) {
       <p className="text-xs uppercase tracking-wider text-stone-500 font-medium">
         {cycle} election results · {status}
         {meta.as_of && !meta.all_certified ? ` · as of ${fmtAsOf(meta.as_of)}` : ''}
+        {!meta.all_certified && checkedLabel(meta) ? ` · ${checkedLabel(meta)}` : ''}
       </p>
       <h1 className="mt-1 font-serif text-4xl sm:text-6xl font-medium text-brand-navy tracking-tight leading-[1.03]">
         The U.S. House under proportional representation

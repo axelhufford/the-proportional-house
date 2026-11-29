@@ -248,3 +248,14 @@ def test_check_results_rejects_results_before_the_freeze(published, frozen_proje
     p["meta"]["election"]["phase"] = "projection"
     (tmp_path / "projection.json").write_text(json.dumps(p))
     assert any("before the election freeze" in e for e in write(payload))
+
+
+def test_checked_at_is_published_beside_as_of(frozen_projection):
+    # A check that finds nothing new still records when the source was read;
+    # it never changes the numbers' own as_of.
+    res = parse_rows(rows(NJ=provisional(600, 400)), NOW)
+    stamp = "2026-11-29T21:11:00Z"
+    payload = build_results.build(res, _el(), frozen_projection, "x.csv", NOW, stamp)
+    assert payload["meta"]["checked_at"] == stamp
+    assert payload["meta"]["as_of"] != stamp
+    assert build_results.build(res, _el(), frozen_projection, "x.csv", NOW)["meta"]["checked_at"] is None

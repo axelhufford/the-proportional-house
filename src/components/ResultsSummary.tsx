@@ -1,6 +1,6 @@
 import { fmtMargin } from '../lib/format';
 import { PARTY_D, PARTY_R } from '../lib/parties';
-import { fmtAsOf } from '../lib/results';
+import { checkedLabel, fmtAsOf } from '../lib/results';
 import type { HouseCompositionPayload, ResultsPayload } from '../lib/types';
 import { CalledCount } from './CalledCount';
 import { PENDING_COLOR } from './ResultsHero';
@@ -113,6 +113,7 @@ export function ResultsSummary({ results, composition }: Props) {
           {meta.status_counts.certified} certified · {meta.status_counts.provisional} provisional
           {meta.status_counts.pending ? ` · ${meta.status_counts.pending} not yet reporting` : ''}
           {meta.as_of && <> · latest update {fmtAsOf(meta.as_of)}</>}
+          {checkedLabel(meta) && <> · {checkedLabel(meta)}</>}
           {' · '}Method:{' '}
           <span className="font-medium text-stone-700"><Term id="sainte-lague">Sainte-Laguë</Term></span>
         </div>

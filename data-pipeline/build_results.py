@@ -97,8 +97,19 @@ def _margin_points(d: int, r: int, total: int) -> float | None:
     return round((d - r) / total * 100, 3) if total > 0 else None
 
 
+def read_checked_at(el: election.Election) -> str | None:
+    """The scraper's last-check stamp (checked_<cycle>.txt next to the results CSV), if any."""
+    path = el.results_csv.with_name(f"checked_{el.cycle}.txt")
+    try:
+        text = path.read_text(encoding="utf-8").strip()
+        election.parse_ts(text)
+        return text
+    except (OSError, ValueError):
+        return None
+
+
 def build(results: list[StateResult], el: election.Election, projection: dict | None,
-          source_file: str, now: datetime) -> dict:
+          source_file: str, now: datetime, checked_at: str | None = None) -> dict:
     frozen = bool(projection) and (projection.get("meta", {}).get("election") or {}).get(
         "phase", "projection") != "projection"
     final_by_code = {s["code"]: s for s in projection["states"]} if frozen else {}
@@ -145,6 +156,9 @@ def build(results: list[StateResult], el: election.Election, projection: dict | 
             # Latest as_of of any state: how fresh the freshest numbers are.
             # Each state's own as_of is what its figures mean.
             "as_of": max(as_ofs, key=lambda t: election.parse_ts(t)) if as_ofs else None,
+            # When the source was last read, even if nothing had changed —
+            # so "checked today" can sit beside an older as_of.
+            "checked_at": checked_at,
             "rehearsal": el.rehearsal,
             "status_counts": counts,
             "seats_called": national["seats"] - uncalled,
@@ -199,7 +213,7 @@ def main(argv: list[str] | None = None) -> int:
         source_file = str(el.results_csv.relative_to(REPO_ROOT))
     except ValueError:
         source_file = el.results_csv.name
-    payload = build(results, el, projection, source_file, now)
+    payload = build(results, el, projection, source_file, now, read_checked_at(el))
     path = out_path(el.cycle)
     write_json_atomic(path, payload)
     print(f"Wrote {path.relative_to(REPO_ROOT)}.")

@@ -154,3 +154,23 @@ export function fmtAsOf(iso: string | null | undefined): string {
     }) + ' ET'
   );
 }
+
+/** "Nov 29" — a day in Eastern time. */
+function easternDay(iso: string): string {
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return '';
+  return new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
+}
+
+/**
+ * "checked Nov 29" when the source was read on a later day than the newest
+ * numbers (a check that found nothing new); null when there is nothing to add.
+ */
+export function checkedLabel(meta: { as_of: string | null; checked_at?: string | null }): string | null {
+  const checked = meta.checked_at;
+  if (!checked || !Number.isFinite(Date.parse(checked))) return null;
+  if (meta.as_of && Date.parse(checked) <= Date.parse(meta.as_of)) return null;
+  const day = easternDay(checked);
+  if (!day || (meta.as_of && easternDay(meta.as_of) === day)) return null;
+  return `checked ${day}`;
+}

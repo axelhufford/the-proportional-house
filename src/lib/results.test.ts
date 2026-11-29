@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calledDelegation, hasResults, isReporting, prDelegation, racesCalledLine, resultsToProjectionPayload } from './results';
+import { calledDelegation, checkedLabel, hasResults, isReporting, prDelegation, racesCalledLine, resultsToProjectionPayload } from './results';
 import type { ProjectionPayload, ResultsPayload, ResultsState } from './types';
 
 const BASE: ProjectionPayload = {
@@ -127,5 +127,17 @@ describe('results adapter', () => {
     expect(calledDelegation(NJ)).toMatchObject({ d: 5, r: 2, other: 0, vacant: 5 });
     expect(prDelegation(state('WY'))).toMatchObject({ d: 0, r: 0, vacant: 1 });
     expect(prDelegation(NJ)).toMatchObject({ d: 7, r: 5, vacant: 0 });
+  });
+});
+
+describe('checkedLabel', () => {
+  it('adds the check day when it is later than the newest numbers', () => {
+    expect(checkedLabel({ as_of: '2026-11-27T15:50:24Z', checked_at: '2026-11-29T21:11:00Z' })).toBe('checked Nov 29');
+  });
+  it('says nothing when the check is the same Eastern day, earlier, or missing', () => {
+    expect(checkedLabel({ as_of: '2026-11-27T15:50:24Z', checked_at: '2026-11-27T22:00:00Z' })).toBeNull();
+    expect(checkedLabel({ as_of: '2026-11-27T15:50:24Z', checked_at: '2026-11-26T22:00:00Z' })).toBeNull();
+    expect(checkedLabel({ as_of: '2026-11-27T15:50:24Z' })).toBeNull();
+    expect(checkedLabel({ as_of: '2026-11-27T15:50:24Z', checked_at: 'nope' })).toBeNull();
   });
 });

@@ -522,6 +522,8 @@ export interface ResultsPayload {
     method: string;
     /** Latest as_of of any state. */
     as_of: string | null;
+    /** When the results source was last checked, even if nothing changed. */
+    checked_at?: string | null;
     rehearsal: boolean;
     status_counts: Record<ResultStatus, number>;
     seats_called: number;

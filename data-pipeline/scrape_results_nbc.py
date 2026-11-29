@@ -272,7 +272,18 @@ def main(argv: list[str]) -> int:
         else:
             codes = [c.strip() for c in arg.split(",") if c.strip()]
         apply(el.results_csv, draft, codes, NBC_FIELDS)
+        # Record that the source was checked, even when nothing changed, so the
+        # site can say "checked <date>" next to the as-of time of the latest
+        # numbers. Never touches the numbers or their as_of.
+        stamp = checked_path(el)
+        stamp.write_text(datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") + "\n", encoding="utf-8")
+        print(f"Recorded the check time in {stamp.relative_to(REPO_ROOT)}.")
     return 0
+
+
+def checked_path(el) -> Path:
+    """data-pipeline/results/checked_<cycle>.txt: when the results source was last read."""
+    return el.results_csv.with_name(f"checked_{el.cycle}.txt")
 
 
 if __name__ == "__main__":
