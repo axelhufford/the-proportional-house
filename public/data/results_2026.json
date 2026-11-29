@@ -1,28 +1,28 @@
 {
   "meta": {
-    "generated_at": "2026-11-22T14:09:33.916165+00:00",
+    "generated_at": "2026-11-29T15:11:27.645798+00:00",
     "cycle": 2026,
     "election_date": "2026-11-03",
     "source_file": "data-pipeline/results/house_2026.csv",
     "method": "sainte-lague",
-    "as_of": "2026-11-21T14:04:23Z",
+    "as_of": "2026-11-27T15:50:24Z",
     "rehearsal": false,
     "status_counts": {
       "pending": 0,
       "provisional": 50,
       "certified": 0
     },
-    "seats_called": 430,
+    "seats_called": 432,
     "all_called": false,
     "all_certified": false
   },
   "national": {
     "seats": 435,
     "as_elected": {
-      "d_seats": 257,
+      "d_seats": 259,
       "r_seats": 173,
       "other_seats": 0,
-      "uncalled_seats": 5
+      "uncalled_seats": 3
     },
     "under_pr": {
       "d_seats": 250,
@@ -30,11 +30,11 @@
       "pending_seats": 0
     },
     "votes": {
-      "d": 66884129,
-      "r": 50208604,
+      "d": 66966116,
+      "r": 50230460,
       "other": null
     },
-    "two_party_d_margin_points": 14.241,
+    "two_party_d_margin_points": 14.28,
     "all_votes_d_margin_points": null
   },
   "states": [
@@ -90,22 +90,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 763464,
-        "r": 914968,
+        "d": 764046,
+        "r": 915319,
         "other": null
       },
       "two_party_share": {
-        "d_share": 0.454867,
-        "r_share": 0.545133
+        "d_share": 0.454961,
+        "r_share": 0.545039
       },
       "under_pr": {
         "d_seats": 3,
         "r_seats": 4
       },
-      "reporting_pct": 98.9,
+      "reporting_pct": 100.0,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/alabama-house-results",
-      "as_of": "2026-11-04T22:05:26Z",
+      "as_of": "2026-11-25T05:16:36Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -168,13 +168,13 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 1394455,
-        "r": 1116619,
+        "d": 1394467,
+        "r": 1116624,
         "other": 44618
       },
       "two_party_share": {
-        "d_share": 0.555322,
-        "r_share": 0.444678
+        "d_share": 0.555323,
+        "r_share": 0.444677
       },
       "under_pr": {
         "d_seats": 5,
@@ -183,7 +183,7 @@
       "reporting_pct": 100.0,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/arizona-house-results",
-      "as_of": "2026-11-16T16:06:28Z",
+      "as_of": "2026-11-25T05:16:36Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -207,22 +207,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 8880260,
-        "r": 3798232,
-        "other": 111663
+        "d": 8934682,
+        "r": 3814408,
+        "other": 114569
       },
       "two_party_share": {
-        "d_share": 0.700419,
-        "r_share": 0.299581
+        "d_share": 0.700809,
+        "r_share": 0.299191
       },
       "under_pr": {
         "d_seats": 36,
         "r_seats": 16
       },
-      "reporting_pct": 98.6,
+      "reporting_pct": 99.5,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/california-house-results",
-      "as_of": "2026-11-21T14:04:23Z",
+      "as_of": "2026-11-27T15:50:24Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": 10,
@@ -285,22 +285,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 800354,
-        "r": 462450,
-        "other": 16680
+        "d": 806418,
+        "r": 460277,
+        "other": 16351
       },
       "two_party_share": {
-        "d_share": 0.633791,
-        "r_share": 0.366209
+        "d_share": 0.636632,
+        "r_share": 0.363368
       },
       "under_pr": {
         "d_seats": 3,
         "r_seats": 2
       },
-      "reporting_pct": 98.3,
+      "reporting_pct": 98.4,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/connecticut-house-results",
-      "as_of": "2026-11-05T16:05:01Z",
+      "as_of": "2026-11-27T15:50:24Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -453,10 +453,10 @@
         "d_seats": 1,
         "r_seats": 1
       },
-      "reporting_pct": 99.5,
+      "reporting_pct": 100.0,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/hawaii-house-results",
-      "as_of": "2026-11-12T13:48:36Z",
+      "as_of": "2026-11-24T21:10:41Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -492,10 +492,10 @@
         "d_seats": 2,
         "r_seats": 2
       },
-      "reporting_pct": 99.9,
+      "reporting_pct": 100.0,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/iowa-house-results",
-      "as_of": "2026-11-16T16:06:28Z",
+      "as_of": "2026-11-24T21:10:41Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -558,13 +558,13 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 2643465,
-        "r": 1535165,
+        "d": 2643638,
+        "r": 1535229,
         "other": 21052
       },
       "two_party_share": {
-        "d_share": 0.632615,
-        "r_share": 0.367385
+        "d_share": 0.632621,
+        "r_share": 0.367379
       },
       "under_pr": {
         "d_seats": 11,
@@ -573,7 +573,7 @@
       "reporting_pct": 98.6,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/illinois-house-results",
-      "as_of": "2026-11-21T14:04:23Z",
+      "as_of": "2026-11-24T13:40:44Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -792,22 +792,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 1558938,
-        "r": 650834,
-        "other": 22203
+        "d": 1560930,
+        "r": 650962,
+        "other": 22273
       },
       "two_party_share": {
-        "d_share": 0.705475,
-        "r_share": 0.294525
+        "d_share": 0.705699,
+        "r_share": 0.294301
       },
       "under_pr": {
         "d_seats": 6,
         "r_seats": 2
       },
-      "reporting_pct": 97.9,
+      "reporting_pct": 99.5,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/maryland-house-results",
-      "as_of": "2026-11-21T14:04:23Z",
+      "as_of": "2026-11-23T18:56:07Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -882,10 +882,10 @@
         "d_seats": 7,
         "r_seats": 6
       },
-      "reporting_pct": 98.9,
+      "reporting_pct": 100.0,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/michigan-house-results",
-      "as_of": "2026-11-17T05:43:30Z",
+      "as_of": "2026-11-23T18:56:07Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -909,13 +909,13 @@
         "uncalled_seats": 1
       },
       "votes": {
-        "d": 1574625,
-        "r": 1214704,
-        "other": 27869
+        "d": 1574253,
+        "r": 1214756,
+        "other": 27763
       },
       "two_party_share": {
-        "d_share": 0.564517,
-        "r_share": 0.435483
+        "d_share": 0.564449,
+        "r_share": 0.435551
       },
       "under_pr": {
         "d_seats": 5,
@@ -924,7 +924,7 @@
       "reporting_pct": 98.8,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/minnesota-house-results",
-      "as_of": "2026-11-04T19:05:14Z",
+      "as_of": "2026-11-24T21:16:32Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -948,22 +948,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 1008272,
-        "r": 1023177,
-        "other": 59638
+        "d": 1008740,
+        "r": 1023044,
+        "other": 59645
       },
       "two_party_share": {
-        "d_share": 0.496331,
-        "r_share": 0.503669
+        "d_share": 0.49648,
+        "r_share": 0.50352
       },
       "under_pr": {
         "d_seats": 4,
         "r_seats": 4
       },
-      "reporting_pct": 99.0,
+      "reporting_pct": 99.1,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/missouri-house-results",
-      "as_of": "2026-11-06T16:05:14Z",
+      "as_of": "2026-11-24T21:16:32Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1059,28 +1059,28 @@
       "seats": 14,
       "status": "provisional",
       "as_elected": {
-        "d_seats": 10,
+        "d_seats": 11,
         "r_seats": 3,
         "other_seats": 0,
-        "uncalled_seats": 1
+        "uncalled_seats": 0
       },
       "votes": {
-        "d": 2398210,
-        "r": 1758802,
-        "other": 53045
+        "d": 2397772,
+        "r": 1758693,
+        "other": 52767
       },
       "two_party_share": {
-        "d_share": 0.576907,
-        "r_share": 0.423093
+        "d_share": 0.576878,
+        "r_share": 0.423122
       },
       "under_pr": {
         "d_seats": 8,
         "r_seats": 6
       },
-      "reporting_pct": 99.6,
+      "reporting_pct": 100.0,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/north-carolina-house-results",
-      "as_of": "2026-11-13T13:49:22Z",
+      "as_of": "2026-11-24T21:16:32Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1260,22 +1260,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 444863,
-        "r": 277531,
+        "d": 445149,
+        "r": 277632,
         "other": null
       },
       "two_party_share": {
-        "d_share": 0.615818,
-        "r_share": 0.384182
+        "d_share": 0.615884,
+        "r_share": 0.384116
       },
       "under_pr": {
         "d_seats": 2,
         "r_seats": 1
       },
-      "reporting_pct": 98.4,
+      "reporting_pct": 100.0,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/new-mexico-house-results",
-      "as_of": "2026-11-11T00:32:19Z",
+      "as_of": "2026-11-25T05:16:36Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1338,22 +1338,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 3746878,
-        "r": 2271096,
-        "other": 40810
+        "d": 3749314,
+        "r": 2271966,
+        "other": 40818
       },
       "two_party_share": {
-        "d_share": 0.622615,
-        "r_share": 0.377385
+        "d_share": 0.622677,
+        "r_share": 0.377323
       },
       "under_pr": {
         "d_seats": 16,
         "r_seats": 10
       },
-      "reporting_pct": 96.1,
+      "reporting_pct": 96.2,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/new-york-house-results",
-      "as_of": "2026-11-21T14:04:23Z",
+      "as_of": "2026-11-24T21:10:41Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1377,22 +1377,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 2340723,
-        "r": 2191689,
-        "other": 53133
+        "d": 2352544,
+        "r": 2195951,
+        "other": 53503
       },
       "two_party_share": {
-        "d_share": 0.516441,
-        "r_share": 0.483559
+        "d_share": 0.517214,
+        "r_share": 0.482786
       },
       "under_pr": {
         "d_seats": 8,
         "r_seats": 7
       },
-      "reporting_pct": 98.7,
+      "reporting_pct": 99.1,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/ohio-house-results",
-      "as_of": "2026-11-21T14:04:23Z",
+      "as_of": "2026-11-24T21:10:41Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1494,22 +1494,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 2832541,
-        "r": 2148713,
+        "d": 2832605,
+        "r": 2148719,
         "other": 17628
       },
       "two_party_share": {
-        "d_share": 0.56864,
-        "r_share": 0.43136
+        "d_share": 0.568645,
+        "r_share": 0.431355
       },
       "under_pr": {
         "d_seats": 10,
         "r_seats": 7
       },
-      "reporting_pct": 99.9,
+      "reporting_pct": 100.0,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/pennsylvania-house-results",
-      "as_of": "2026-11-21T14:04:23Z",
+      "as_of": "2026-11-24T21:10:41Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": 1,
@@ -1545,10 +1545,10 @@
         "d_seats": 1,
         "r_seats": 1
       },
-      "reporting_pct": 99.9,
+      "reporting_pct": 100.0,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/rhode-island-house-results",
-      "as_of": "2026-11-19T08:48:55Z",
+      "as_of": "2026-11-25T05:16:36Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1572,22 +1572,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 978428,
-        "r": 1031283,
-        "other": 23027
+        "d": 978511,
+        "r": 1031274,
+        "other": 23016
       },
       "two_party_share": {
-        "d_share": 0.48685,
-        "r_share": 0.51315
+        "d_share": 0.486873,
+        "r_share": 0.513127
       },
       "under_pr": {
         "d_seats": 3,
         "r_seats": 4
       },
-      "reporting_pct": 99.8,
+      "reporting_pct": 100.0,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/south-carolina-house-results",
-      "as_of": "2026-11-11T00:32:19Z",
+      "as_of": "2026-11-24T21:16:32Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1644,28 +1644,28 @@
       "seats": 9,
       "status": "provisional",
       "as_elected": {
-        "d_seats": 0,
+        "d_seats": 1,
         "r_seats": 8,
         "other_seats": 0,
-        "uncalled_seats": 1
+        "uncalled_seats": 0
       },
       "votes": {
-        "d": 896352,
-        "r": 1095906,
-        "other": 39360
+        "d": 896486,
+        "r": 1095951,
+        "other": 39365
       },
       "two_party_share": {
-        "d_share": 0.449918,
-        "r_share": 0.550082
+        "d_share": 0.449944,
+        "r_share": 0.550056
       },
       "under_pr": {
         "d_seats": 4,
         "r_seats": 5
       },
-      "reporting_pct": 98.9,
+      "reporting_pct": 99.1,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/tennessee-house-results",
-      "as_of": "2026-11-18T05:23:27Z",
+      "as_of": "2026-11-24T21:10:41Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1728,22 +1728,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 491232,
-        "r": 485355,
-        "other": 70277
+        "d": 491225,
+        "r": 485346,
+        "other": 70276
       },
       "two_party_share": {
-        "d_share": 0.503009,
-        "r_share": 0.496991
+        "d_share": 0.50301,
+        "r_share": 0.49699
       },
       "under_pr": {
         "d_seats": 2,
         "r_seats": 2
       },
-      "reporting_pct": 99.7,
+      "reporting_pct": 100.0,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/utah-house-results",
-      "as_of": "2026-11-19T23:41:54Z",
+      "as_of": "2026-11-24T21:16:32Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1806,22 +1806,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 198766,
-        "r": 94071,
-        "other": 11932
+        "d": 198758,
+        "r": 94078,
+        "other": 11839
       },
       "two_party_share": {
-        "d_share": 0.67876,
-        "r_share": 0.32124
+        "d_share": 0.678735,
+        "r_share": 0.321265
       },
       "under_pr": {
         "d_seats": 1,
         "r_seats": 0
       },
-      "reporting_pct": 99.0,
+      "reporting_pct": 100.0,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/vermont-house-results",
-      "as_of": "2026-11-06T01:32:59Z",
+      "as_of": "2026-11-24T21:16:32Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1845,22 +1845,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 2009507,
-        "r": 1157730,
-        "other": 13957
+        "d": 2013782,
+        "r": 1159952,
+        "other": 13847
       },
       "two_party_share": {
-        "d_share": 0.634467,
-        "r_share": 0.365533
+        "d_share": 0.634515,
+        "r_share": 0.365485
       },
       "under_pr": {
         "d_seats": 6,
         "r_seats": 4
       },
-      "reporting_pct": 99.3,
+      "reporting_pct": 100.0,
       "reporting_source": "AP",
       "source_url": "https://www.nbcnews.com/politics/2026-elections/washington-house-results",
-      "as_of": "2026-11-21T14:04:23Z",
+      "as_of": "2026-11-27T15:50:24Z",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -2001,7 +2001,7 @@
       "r_seats": 185,
       "pending_seats": 0
     },
-    "counted_two_party_d_margin_points": 14.241,
+    "counted_two_party_d_margin_points": 14.28,
     "provisional": true
   }
 }
