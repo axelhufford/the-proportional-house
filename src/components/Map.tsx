@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from 'react';
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { geoAlbersUsa, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { FeatureCollection, Geometry } from 'geojson';
@@ -109,6 +109,42 @@ const HEIGHT = 610;
 function USMapInner({ topology, states, colorMode, selectedFips, onSelect, sandboxPayload }: MapProps) {
   const [hoverFips, setHoverFips] = useState<string | null>(null);
 
+  // The hover card follows the pointer instead of sitting in a fixed corner,
+  // where it covered New England while you hovered it. Positioned by writing
+  // the transform straight to the DOM, so a mouse move doesn't re-render the
+  // map. It sits below-right of the pointer and flips left / up near an edge.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+  const placeTip = useCallback(() => {
+    const wrap = wrapRef.current;
+    const tip = tipRef.current;
+    const p = pointer.current;
+    if (!wrap || !tip || !p) return;
+    const GAP = 16;
+    const w = tip.offsetWidth;
+    const h = tip.offsetHeight;
+    const maxX = wrap.clientWidth;
+    const maxY = wrap.clientHeight;
+    let x = p.x + GAP;
+    if (x + w > maxX) x = p.x - GAP - w;
+    let y = p.y + GAP;
+    if (y + h > maxY) y = p.y - GAP - h;
+    x = Math.max(0, Math.min(x, maxX - w));
+    y = Math.max(0, Math.min(y, maxY - h));
+    tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    tip.style.visibility = 'visible';
+  }, []);
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const r = wrapRef.current?.getBoundingClientRect();
+      if (!r) return;
+      pointer.current = { x: e.clientX - r.left, y: e.clientY - r.top };
+      placeTip();
+    },
+    [placeTip],
+  );
+
   const projectionByFips = useMemo(() => {
     const map = new Map<string, StateProjection>();
     for (const s of states) map.set(s.fips, s);
@@ -155,6 +191,10 @@ function USMapInner({ topology, states, colorMode, selectedFips, onSelect, sandb
   }, [geojson.features, pathGen]);
 
   const hovered = hoverFips ? projectionByFips.get(hoverFips) : null;
+  // Place the card as soon as it mounts or its contents (and size) change.
+  useLayoutEffect(() => {
+    if (hoverFips) placeTip();
+  }, [hoverFips, placeTip]);
 
   // Compute per-state visuals up front: solid fill color and (if extended
   // sandbox + minors won seats with a major holding plurality) a list of
@@ -287,7 +327,7 @@ function USMapInner({ topology, states, colorMode, selectedFips, onSelect, sandb
   }, [geojson.features, projectionByFips, sandboxByFips, colorMode]);
 
   return (
-    <div className="relative">
+    <div ref={wrapRef} className="relative" onPointerMove={handlePointerMove}>
       {/* No role="img" on the <svg>. ARIA prunes every descendant of an
         * img-role element from the accessibility tree, which silenced the 51
         * per-state buttons below (each carrying its own aria-label) while
@@ -403,7 +443,13 @@ function USMapInner({ topology, states, colorMode, selectedFips, onSelect, sandb
         )}
       </svg>
       {hovered && (
-        <Tooltip state={hovered} sandboxState={sandboxByFips.get(hovered.fips) ?? null} />
+        <div
+          ref={tipRef}
+          className="absolute top-0 left-0 z-10 pointer-events-none"
+          style={{ visibility: 'hidden' }}
+        >
+          <Tooltip state={hovered} sandboxState={sandboxByFips.get(hovered.fips) ?? null} />
+        </div>
       )}
     </div>
   );
@@ -463,7 +509,7 @@ function Tooltip({
   const uncalled = state.result?.as_elected.uncalled_seats ?? 0;
   if (state.result?.status === 'pending') {
     return (
-      <div className="absolute top-2 right-2 w-52 bg-white/95 backdrop-blur-sm border border-stone-200 rounded-xl px-3 py-2.5 shadow-lg text-sm pointer-events-none">
+      <div className="w-52 bg-white/95 backdrop-blur-sm border border-stone-200 rounded-xl px-3 py-2.5 shadow-lg text-sm pointer-events-none">
         <div className="font-semibold text-stone-900">{state.name}</div>
         <div className="text-stone-600 text-xs">{state.seats} {state.seats === 1 ? 'seat' : 'seats'}</div>
         <div className="mt-1 text-stone-700">No votes reported yet</div>
@@ -474,7 +520,7 @@ function Tooltip({
     );
   }
   return (
-    <div className="absolute top-2 right-2 w-52 bg-white/95 backdrop-blur-sm border border-stone-200 rounded-xl px-3 py-2.5 shadow-lg text-sm pointer-events-none">
+    <div className="w-52 bg-white/95 backdrop-blur-sm border border-stone-200 rounded-xl px-3 py-2.5 shadow-lg text-sm pointer-events-none">
       <div className="font-semibold text-stone-900">{state.name}</div>
       <div className="text-stone-600 text-xs">{projectedTotal} {projectedTotal === 1 ? 'seat' : 'seats'}</div>
       {state.result && (
