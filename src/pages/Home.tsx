@@ -425,6 +425,9 @@ function HomeView({ onMetaChange }: HomeProps) {
   }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   // Multi-cycle retrospectives + the selected cycle (Retrospective view only).
   const [retros, setRetros] = useState<RetrospectivesPayload | null>(null);
+  // True once retrospectives.json has loaded or failed. Until then the
+  // Retrospective view can't tell a past cycle from its 2024 fallback.
+  const [retrosSettled, setRetrosSettled] = useState(false);
   // Today's chamber from the Clerk. Display-only — never feeds the projection.
   const [composition, setComposition] = useState<HouseCompositionPayload | null>(null);
   // Projection-over-time series (accumulates daily). Non-fatal if absent.
@@ -521,35 +524,16 @@ function HomeView({ onMetaChange }: HomeProps) {
   }, []);
 
   useEffect(() => {
+    let alive = true;
+    // Essential: the page can't render without these two.
     Promise.all([
       fetchJson<ProjectionPayload>('/data/projection.json'),
       fetchJson<Topology>('/data/states-10m.json'),
-      // Multi-cycle retrospectives. Non-fatal if it 404s (older deploy): the
-      // Retrospective view falls back to the 2024-from-projection computation.
-      fetchJson<RetrospectivesPayload>('/data/retrospectives.json').catch(() => null),
-      // Projection-over-time series. Non-fatal if it 404s (pre-launch / older deploy).
-      fetchJson<HistoryPayload>('/data/history.json').catch(() => null),
-      // Today's chamber incl. vacancies. Non-fatal if it 404s (older deploy) or
-      // if the Clerk feed was down — the UI just omits the live figure and
-      // shows only the 2024 election result.
-      fetchJson<HouseCompositionPayload>('/data/house_composition.json').catch(() => null),
     ])
-      .then(([proj, topo, retro, hist, comp]) => {
+      .then(([proj, topo]) => {
+        if (!alive) return;
         setPayload(proj);
         setTopology(topo);
-        if (retro) {
-          setRetros(retro);
-          // Snap a ?year= deep link to a cycle the data actually carries —
-          // e.g. a stale link to a cycle that rolled out of the window, or a
-          // typo year that parsed as plausible.
-          setRetroYear((cur) =>
-            retro.meta.cycles.includes(cur)
-              ? cur
-              : retro.meta.cycles[retro.meta.cycles.length - 1] ?? RETRO_DEFAULT_YEAR,
-          );
-        }
-        if (hist) setHistory(hist);
-        if (comp) setComposition(comp);
         // Anchor the untouched sandbox slider to the selected average. Resolved
         // off the just-fetched payload rather than `liveBallot`, which is still
         // derived from the pre-fetch (null) payload at this point.
@@ -567,7 +551,52 @@ function HomeView({ onMetaChange }: HomeProps) {
         }
         onMetaChange?.(proj);
       })
-      .catch((e) => setError(String(e)));
+      .catch((e) => {
+        if (alive) setError(e instanceof Error ? e.message : String(e));
+      });
+
+    // Optional: each fills in when it arrives, so one stalled file can't hold
+    // the whole page on the skeleton.
+    //
+    // Multi-cycle retrospectives. Only the Retrospective view waits for this
+    // (see `retrosSettled`); if it fails, that view offers 2024 alone.
+    fetchJson<RetrospectivesPayload>('/data/retrospectives.json')
+      .then((retro) => {
+        if (!alive) return;
+        setRetros(retro);
+        // Snap a ?year= deep link to a cycle the data actually carries —
+        // e.g. a stale link to a cycle that rolled out of the window, or a
+        // typo year that parsed as plausible.
+        setRetroYear((cur) =>
+          retro.meta.cycles.includes(cur)
+            ? cur
+            : retro.meta.cycles[retro.meta.cycles.length - 1] ?? RETRO_DEFAULT_YEAR,
+        );
+      })
+      .catch(() => {
+        // The fallback computation is 2024's, so never label it another year.
+        if (alive) setRetroYear(RETRO_DEFAULT_YEAR);
+      })
+      .finally(() => {
+        if (alive) setRetrosSettled(true);
+      });
+    // Projection-over-time series. Non-fatal if it 404s (pre-launch / older deploy).
+    fetchJson<HistoryPayload>('/data/history.json')
+      .then((hist) => {
+        if (alive) setHistory(hist);
+      })
+      .catch(() => {});
+    // Today's chamber incl. vacancies. Non-fatal if it 404s (older deploy) or
+    // if the Clerk feed was down — the UI just omits the live figure and
+    // shows only the 2024 election result.
+    fetchJson<HouseCompositionPayload>('/data/house_composition.json')
+      .then((comp) => {
+        if (alive) setComposition(comp);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
   }, [onMetaChange]);
 
   // URL → app state: when the URL gets a `?state=XX` from outside this
@@ -1005,14 +1034,20 @@ function HomeView({ onMetaChange }: HomeProps) {
           <h2 className="font-serif text-lg text-red-800">Couldn’t load the projection</h2>
           <p className="text-sm text-stone-600 mt-1">{error}</p>
           <p className="text-xs text-stone-500 mt-3">
-            Try refreshing. If this keeps happening the pipeline may be mid-deploy.
+            Try refreshing. If this keeps happening, your network may be blocking or slowing this
+            site, or an update may be in progress.
           </p>
         </div>
       </div>
     );
   }
 
-  if (!payload || !topology || !effectivePayload) {
+  if (
+    !payload ||
+    !topology ||
+    !effectivePayload ||
+    (viewMode === 'retrospective' && !retrosSettled)
+  ) {
     return <HomeSkeleton />;
   }
 
@@ -1178,7 +1213,7 @@ function HomeView({ onMetaChange }: HomeProps) {
             <SegmentedControl
               label="Cycle"
               value={String(retroYear)}
-              options={(retros?.meta.cycles ?? RETRO_YEARS).map((y) => ({
+              options={(retros?.meta.cycles ?? [RETRO_DEFAULT_YEAR]).map((y) => ({
                 value: String(y),
                 label: String(y),
               }))}
