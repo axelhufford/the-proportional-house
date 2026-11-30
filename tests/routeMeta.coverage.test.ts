@@ -61,6 +61,27 @@ describe('ROUTE_META covers every indexable route', () => {
   });
 });
 
+describe('search results can show titles and descriptions whole', () => {
+  it('keeps titles within 60 characters and descriptions within 160', () => {
+    for (const [path, meta] of Object.entries(ROUTE_META)) {
+      expect(meta.title.length, `${path} title`).toBeLessThanOrEqual(60);
+      expect(meta.description.length, `${path} description`).toBeLessThanOrEqual(160);
+    }
+  });
+
+  it('leaves room on the home description for the day’s numbers', () => {
+    expect(ROUTE_META['/'].description.length).toBeLessThanOrEqual(95);
+  });
+});
+
+describe('the static copy of each page', () => {
+  it('is written by the build, hidden from browsers that run scripts, and removed on start', () => {
+    expect(JSON.parse(read('package.json')).scripts.build).toContain('scripts/prerender.mjs');
+    expect(read('src/main.tsx')).toContain("getElementById('prerender')?.remove()");
+    expect(read('src/index.css')).toMatch(/@media \(scripting: enabled\) \{\s*#prerender \{\s*display: none/);
+  });
+});
+
 describe('every route ships its own <noscript> body', () => {
   /**
    * The prerender plugin clones one index.html per route and only rewrites the

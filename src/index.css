@@ -78,3 +78,35 @@ svg g[role="button"]:focus-visible > * {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* The static copy of the page (scripts/prerender.mjs), for crawlers and readers
+ * without JavaScript. Browsers that run scripts never show it. */
+#prerender {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+#prerender :is(h1, h2, h3) {
+  margin: 1.5rem 0 0.5rem;
+  font-weight: 600;
+}
+#prerender :is(p, ul, ol, table) {
+  margin: 0.5rem 0;
+}
+#prerender :is(th, td) {
+  padding: 0 1rem 0 0;
+  text-align: left;
+}
+#prerender a {
+  text-decoration: underline;
+}
+@media (scripting: none) {
+  #root:has(+ #prerender) {
+    height: auto;
+  }
+}
+@media (scripting: enabled) {
+  #prerender {
+    display: none;
+  }
+}

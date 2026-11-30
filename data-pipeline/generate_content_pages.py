@@ -34,11 +34,10 @@ def _og_version() -> str:
     except Exception:  # noqa: BLE001 — missing/garbled meta → no version, not a crash
         return ""
 
-TITLE = "U.S. House retrospectives: proportional representation vs. the actual result, 2016–2024 · The Proportional House"
+TITLE = "House elections 2016–2024: PR vs. the actual result"
 DESCRIPTION = (
-    "For each U.S. House election from 2016 to 2024, how the seats would have split under proportional "
-    "representation of the actual statewide vote — versus what each party actually won. The 2016 map cost "
-    "Democrats about 20 seats; other cycles are within about two."
+    "How House seats would have split under proportional representation in 2016–2024. The 2016 map "
+    "cost Democrats about 20 seats; other cycles are within about two."
 )
 CANONICAL = f"{SITE_URL}/retrospectives"
 _v = _og_version()

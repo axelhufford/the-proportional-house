@@ -55,6 +55,16 @@ if (catchAll) {
   process.exit(1);
 }
 
+// Content for readers that don't run JavaScript (scripts/prerender.mjs). A page
+// without it still works, so this warns instead of failing the deploy.
+const bare = paths
+  .map((p) => (p === '' || p === '/' ? 'index.html' : `${p.slice(1)}.html`))
+  .filter((f) => isFile(join(DIST, f)))
+  .filter((f) => !/<h1[\s>]/.test(readFileSync(join(DIST, f), 'utf8')));
+if (bare.length) {
+  console.warn(`::warning title=Pages without static content::${bare.join(', ')}`);
+}
+
 console.log(
   `verify-dist-routes: OK — ${paths.length} sitemap URLs, ${embeds.length} embed routes, ` +
     `${infra.length} infra files all resolve in ${DIST}.`,

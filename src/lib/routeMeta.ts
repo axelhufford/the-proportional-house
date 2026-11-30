@@ -43,14 +43,14 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   '/': {
     title: 'The U.S. House under proportional representation',
     description:
-      'See how many seats each party would hold if the U.S. House used proportional representation instead of winner-take-all districts — a projection from the generic-ballot polling average applied to the 2024 House vote, with 2016–2024 retrospectives.',
+      'See how many U.S. House seats each party would hold under proportional representation.',
     canonicalPath: '/',
     navLabel: 'The national map',
   },
   '/retrospective': {
-    title: 'Past U.S. House elections under PR, 2016–2024 · The Proportional House',
+    title: 'Past U.S. House elections under PR, 2016–2024',
     description:
-      'Apply proportional representation to the actual votes of the 2016–2024 U.S. House elections. See, cycle by cycle, how many seats winner-take-all districts shifted from a proportional result.',
+      'Proportional representation applied to the actual votes of the 2016–2024 U.S. House elections: how many seats winner-take-all districts moved, cycle by cycle.',
     canonicalPath: '/retrospective',
     navLabel: 'Past elections under PR (2016–2024)',
     noscript:
@@ -59,9 +59,9 @@ export const ROUTE_META: Record<string, RouteMeta> = {
       'districts moved away from a proportional result.</p>',
   },
   '/sandbox': {
-    title: 'Sandbox: build your own U.S. House · The Proportional House',
+    title: 'Build your own U.S. House · The Proportional House',
     description:
-      'Experiment with the U.S. House: change the national vote, add third parties, switch the allocation method (Pure PR, MMD, MMP), set a threshold, and resize the chamber — and watch the seats recompute live.',
+      'Change the national vote, add parties, switch between PR, multi-member and mixed-member systems, or resize the U.S. House, and watch the seats recompute.',
     canonicalPath: '/sandbox',
     navLabel: 'Sandbox: build your own House',
     noscript:
@@ -70,9 +70,9 @@ export const ROUTE_META: Record<string, RouteMeta> = {
       'threshold, and resize the chamber beyond 435 seats — every seat count recomputes live.</p>',
   },
   '/rankings': {
-    title: 'Most distorted U.S. House delegations · The Proportional House',
+    title: 'Most distorted U.S. House delegations, ranked',
     description:
-      'Which state delegations diverge most from proportional representation? Leaderboards of the biggest D shifts, biggest R shifts, and most one-sided House delegations.',
+      'State U.S. House delegations ranked by how far they diverge from proportional representation: the biggest shifts for each party and the most one-sided.',
     canonicalPath: '/rankings',
     navLabel: 'Most distorted state delegations',
     noscript:
@@ -84,7 +84,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   '/methodology': {
     title: 'Methodology · The Proportional House',
     description:
-      'How the projection works: data sources, Sainte-Laguë allocation, state elasticity, the Sandbox’s allocation methods (PR, MMD, MMP) and House-size expansion, uncontested-race imputation, and limitations.',
+      'How the projection works: data sources, Sainte-Laguë allocation, state elasticity, the Sandbox’s allocation methods, House expansion, and limitations.',
     canonicalPath: '/methodology',
     navLabel: 'Methodology and data sources',
     noscript:
@@ -93,9 +93,9 @@ export const ROUTE_META: Record<string, RouteMeta> = {
       'methods behind the Sandbox (Pure PR, MMD, MMP) — plus the known limitations of each.</p>',
   },
   '/about': {
-    title: 'About · The Proportional House',
+    title: 'About and FAQ · The Proportional House',
     description:
-      'About The Proportional House: a non-partisan visualization of how the U.S. House would look under proportional representation. Plus a FAQ on the methodology and politics.',
+      'A non-partisan look at the U.S. House under proportional representation: who built it, how it works, and answers to common questions.',
     canonicalPath: '/about',
     navLabel: 'About and FAQ',
     noscript:
@@ -104,9 +104,9 @@ export const ROUTE_META: Record<string, RouteMeta> = {
       'the politics.</p>',
   },
   '/electoral-college': {
-    title: 'The Proportional Electoral College · The Proportional House',
+    title: 'The Proportional Electoral College, 1976–2024',
     description:
-      'What if each state split its electoral votes proportionally instead of winner-take-all? Applied to every presidential election since 1976 — including how often no candidate would reach 270, sending the election to the House.',
+      'What if each state split its electoral votes proportionally? Every presidential election since 1976, and how often no candidate would reach 270.',
     canonicalPath: '/electoral-college',
     navLabel: 'The proportional Electoral College',
     noscript:
@@ -117,9 +117,9 @@ export const ROUTE_META: Record<string, RouteMeta> = {
       'which under the Twelfth Amendment would send the election to the House.</p>',
   },
   '/senate': {
-    title: 'The Senate’s malapportionment · The Proportional House',
+    title: 'The Senate’s malapportionment, state by state',
     description:
-      'Every state gets two senators regardless of population. See how lopsided that is — a Wyoming voter has ~68× the Senate representation of a Californian, and the smallest states holding under 18% of the population can command a Senate majority.',
+      'Every state gets two senators, whatever its population. A Wyoming voter has about 68× the Senate representation of a Californian. See all 50 states.',
     canonicalPath: '/senate',
     navLabel: 'The Senate’s malapportionment',
     noscript:
@@ -130,9 +130,9 @@ export const ROUTE_META: Record<string, RouteMeta> = {
       'senator.</p>',
   },
   '/circuits': {
-    title: 'The federal circuit map · The Proportional House',
+    title: 'The federal circuit map, by population',
     description:
-      'The U.S. Courts of Appeals are carved into wildly unequal circuits — the 9th covers ~1 in 5 Americans. See today’s circuits by population and authorized judges, and an illustrative redraw into far more equal circuits.',
+      'The U.S. Courts of Appeals by population and authorized judges: the 9th Circuit covers about 1 in 5 Americans. Plus an illustrative, more equal redraw.',
     canonicalPath: '/circuits',
     navLabel: 'The federal circuit map',
     noscript:

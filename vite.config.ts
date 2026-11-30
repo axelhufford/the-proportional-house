@@ -57,12 +57,6 @@ function buildLiveSummary(meta: Record<string, any> | null): {
   const marginLabel = fmtMargin(margin);
   const unc = meta?.uncertainty;
   const majority = meta?.majority;
-  const bandClause = unc
-    ? `, range D ${unc.d_seats_low}–${unc.d_seats_high} at ±${unc.epsilon_points} pts`
-    : '';
-  const tipClause = majority
-    ? `, control flips at ${fmtMargin(majority.tipping_margin)}`
-    : '';
   // The comparison is the 2024 election result, not "today's" House.
   const actual = meta?.national?.actual;
   const actualClause = actual ? ` (as elected in 2024: D ${actual.d_seats} / R ${actual.r_seats})` : '';
@@ -85,10 +79,9 @@ function buildLiveSummary(meta: Record<string, any> | null): {
       const pr = results.national.under_pr;
       const status = results.meta.all_certified ? 'certified' : 'provisional';
       const todayLine =
-        ` ${cycle} results (${status}): ${results.meta.seats_called} of 435 races called` +
-        ` (D ${ae.d_seats} / R ${ae.r_seats}); proportional allocation of the votes counted:` +
-        ` D ${pr.d_seats} / R ${pr.r_seats}` +
-        (pr.pending_seats ? `, ${pr.pending_seats} seats not yet reporting.` : '.');
+        ` ${cycle} (${status}): D ${ae.d_seats} / R ${ae.r_seats} called;` +
+        ` under PR D ${pr.d_seats} / R ${pr.r_seats}` +
+        (pr.pending_seats ? `, ${pr.pending_seats} pending.` : '.');
       const noscriptSummary =
         `<p>${cycle} election results (${status}): ${results.meta.seats_called} of 435 races called ` +
         `(D ${ae.d_seats} / R ${ae.r_seats}). Allocated proportionally, the votes counted so far in ` +
@@ -99,8 +92,8 @@ function buildLiveSummary(meta: Record<string, any> | null): {
       return { todayLine, noscriptSummary };
     }
     const todayLine =
-      ` Final pre-election projection: D ${projected.d_seats} / R ${projected.r_seats} under PR` +
-      ` (generic ballot ${marginLabel}${bandClause}${tipClause}), frozen ${frozenOn}.`;
+      ` Final ${cycle} projection: D ${projected.d_seats} / R ${projected.r_seats}` +
+      ` (polls ${marginLabel}), frozen ${frozenOn}.`;
     const noscriptSummary =
       `<p>The final pre-election projection, frozen ${escText(frozenOn)}, before any ${cycle} votes were ` +
       `counted: under the last polling average (${escText(marginLabel)}), a proportional U.S. House ` +
@@ -111,8 +104,7 @@ function buildLiveSummary(meta: Record<string, any> | null): {
   }
 
   const todayLine =
-    ` Today: D ${projected.d_seats} / R ${projected.r_seats} under PR` +
-    ` (generic ballot ${marginLabel}${bandClause}${tipClause}). Updated ${date}.`;
+    ` Today: D ${projected.d_seats} / R ${projected.r_seats} (polls ${marginLabel}). Updated ${date}.`;
   const noscriptSummary =
     `<p>As of ${escText(date)}: under today's polling (${escText(marginLabel)}), a proportional ` +
     `U.S. House would be D ${projected.d_seats} / R ${projected.r_seats}${actualClause}.` +
@@ -218,8 +210,10 @@ function buildStateIndexNoscript(): string {
 /**
  * Build-time per-route meta prerender.
  *
- * The app is a client-rendered SPA: Cloudflare serves the same index.html for
- * every route (`_redirects`: /* → /index.html), and useDocumentTitle only
+ * This writes the head and a short <noscript> fallback; scripts/prerender.mjs then
+ * swaps that fallback for the page's full content (it stays if prerendering fails).
+ *
+ * The app is a client-rendered SPA, and useDocumentTitle only
  * patches the head *after* JS runs — so social/AI/non-JS crawlers see the
  * homepage's title + Open Graph card on /rankings, /methodology, /about.
  *

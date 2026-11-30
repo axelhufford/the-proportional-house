@@ -145,7 +145,7 @@ export function Senate() {
             {isMajority ? (
               <>
                 The <strong>{n} smallest states</strong> — {cumSenators} senators — would control the Senate with
-                just <strong>{(cumShare * 100).toFixed(1)}%</strong> of the population. Fewer than 1 in{' '}
+                just <strong>{(cumShare * 100).toFixed(1)}%</strong> of the population. About 1 in{' '}
                 {Math.round(1 / cumShare)} Americans live there.
               </>
             ) : (

@@ -405,9 +405,8 @@ def build_html_page(
         shift = "no net change in the partisan split"
         change_desc = "no net seat change"
     description = (
-        f"{name} under proportional representation: its {seats}-seat U.S. House delegation was "
-        f"elected D {ad}/R {ar} in 2024; allocated proportionally to the projected statewide vote "
-        f"it would be D {pd}/R {pr} ({change_desc})."
+        f"{name}’s U.S. House delegation ({seats} {'seat' if seats == 1 else 'seats'}) was elected D {ad}/R {ar} in 2024; "
+        f"under proportional representation it would be D {pd}/R {pr} ({change_desc})."
     )
     if result and result.get("under_pr"):
         # The map now shows results; the projection is kept for comparison.
@@ -452,9 +451,9 @@ def build_html_page(
             + stat(f"Under PR ({cycle} vote)" if certified else "Under PR (votes counted)", upr["d_seats"], upr["r_seats"])
         )
         description = (
-            f"{name} under proportional representation: {cycle} U.S. House results ({word}), "
-            f"D {ae['d_seats']}/R {ae['r_seats']} called{not_called.replace('&nbsp;', ' ')}; allocated proportionally "
-            f"to the votes counted it would be D {upr['d_seats']}/R {upr['r_seats']}."
+            f"{name}’s {cycle} U.S. House results ({word}): D {ae['d_seats']}/R {ae['r_seats']} "
+            f"called{not_called.replace('&nbsp;', ' ')}. Under proportional representation of the "
+            f"{'certified vote' if certified else 'votes counted'}: D {upr['d_seats']}/R {upr['r_seats']}."
         )
     elif result:
         lede_html += f" No {cycle} votes have been reported for {name} yet."
@@ -493,7 +492,7 @@ def build_html_page(
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{name} under proportional representation · The Proportional House</title>
+<title>{name} under proportional representation: U.S. House</title>
 <meta name="description" content="{description}">
 <link rel="canonical" href="{canonical_url}">
 
