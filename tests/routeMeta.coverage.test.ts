@@ -170,7 +170,19 @@ describe('the <noscript> shell carries an internal link graph', () => {
 describe('the pipeline generators mirror the same routes', () => {
   it('generate_sitemap.py lists every ROUTE_META path', () => {
     const py = read('data-pipeline/generate_sitemap.py');
+    // Routes served noindex are deliberately left out of the sitemap.
+    const noindex = new Set(
+      [...(py.match(/NOINDEX_ROUTES = \{([^}]*)\}/)?.[1] ?? '').matchAll(/"([^"]+)"/g)].map((m) => m[1]),
+    );
+    const headers = read('public/_headers');
+    for (const p of noindex) {
+      expect(headers, `${p} is in NOINDEX_ROUTES but has no noindex header`).toMatch(
+        new RegExp(`^${p}\\n  X-Robots-Tag: noindex`, 'm'),
+      );
+    }
     const missing = Object.keys(ROUTE_META).filter((p) => {
+      // A noindex route counts as missing only if it is (wrongly) still listed.
+      if (noindex.has(p)) return py.includes(`("${p}",`);
       // The sitemap stores paths without the leading slash for non-root routes.
       const needle = p === '/' ? '"/"' : `"${p}"`;
       return !py.includes(needle) && !py.includes(`'${p}'`);

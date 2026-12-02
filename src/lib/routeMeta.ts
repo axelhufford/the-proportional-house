@@ -82,13 +82,14 @@ export const ROUTE_META: Record<string, RouteMeta> = {
       'under /state/.</p>',
   },
   '/methodology': {
-    title: 'Methodology · The Proportional House',
+    title: 'Methodology: the Sainte-Laguë method, explained',
     description:
-      'How the projection works: data sources, Sainte-Laguë allocation, state elasticity, the Sandbox’s allocation methods, House expansion, and limitations.',
+      'How seats are allocated with the Sainte-Laguë method (with an interactive calculator), plus D’Hondt, MMD and MMP, data sources, and limitations.',
     canonicalPath: '/methodology',
     navLabel: 'Methodology and data sources',
     noscript:
-      '<p>How the projection is built: the generic-ballot polling average, Sainte-Laguë seat ' +
+      '<p>How the Sainte-Laguë method allocates seats, with an interactive calculator, and how the ' +
+      'projection is built: the generic-ballot polling average, Sainte-Laguë seat ' +
       'allocation, per-state elasticity, imputation for uncontested races, and the allocation ' +
       'methods behind the Sandbox (Pure PR, MMD, MMP) — plus the known limitations of each.</p>',
   },
@@ -117,13 +118,15 @@ export const ROUTE_META: Record<string, RouteMeta> = {
       'which under the Twelfth Amendment would send the election to the House.</p>',
   },
   '/senate': {
-    title: 'The Senate’s malapportionment, state by state',
+    title: 'Senate malapportionment: what it is, state by state',
     description:
-      'Every state gets two senators, whatever its population. A Wyoming voter has about 68× the Senate representation of a Californian. See all 50 states.',
+      'Malapportionment: districts of unequal population electing equal numbers of seats. In the Senate, a Wyoming voter has 68× a Californian’s representation.',
     canonicalPath: '/senate',
     navLabel: 'The Senate’s malapportionment',
     noscript:
-      '<p>Every state elects two senators regardless of population. On 2020 Census figures, Wyoming ' +
+      '<p>Malapportionment is when districts with very different populations elect the same ' +
+      'number of representatives, so some votes carry more weight than others. ' +
+      'Every state elects two senators regardless of population. On 2020 Census figures, Wyoming ' +
       'has one senator per 288,426 residents and California one per 19,769,112 — a 68.5× gap ' +
       'in per-person Senate representation. The 26 smallest states hold 17.6% of the U.S. ' +
       'population and elect a 52-seat Senate majority. This page ranks all 50 states by people per ' +

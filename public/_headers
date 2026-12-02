@@ -50,6 +50,19 @@
 /api/v1/*
   Access-Control-Allow-Origin: *
   Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  X-Robots-Tag: noindex
+
+# Raw data files are what the pages render, not pages themselves. Google
+# crawled /data/electoral_college.json and /data/circuits.json and filed them
+# under "Crawled - currently not indexed"; keep them out of search entirely.
+# Fetching them (the site, axelhufford.com, the social engine) is unaffected.
+/data/*
+  X-Robots-Tag: noindex
+
+# The build-your-own sandbox has no stable content of its own and is left out
+# of the sitemap (NOINDEX_ROUTES in data-pipeline/generate_sitemap.py).
+/sandbox
+  X-Robots-Tag: noindex
 
 # Vite build artifacts have content-hashed filenames, so a given URL is
 # immutable — the hash changes whenever the content does. Cache them for a

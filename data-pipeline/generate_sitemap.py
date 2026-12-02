@@ -4,7 +4,6 @@ Lists every URL the site exposes:
   - /                       (home)
   - /rankings               (rankings leaderboards)
   - /retrospective          (interactive retrospective view)
-  - /sandbox                (interactive build-your-own view)
   - /retrospectives         (static long-form write-up)
   - /methodology            (methodology page)
   - /about                  (about + FAQ)
@@ -62,7 +61,6 @@ FIXED_ROUTES: list[tuple[str, str, str]] = [
     ("/", "1.0", "daily"),                # homepage — refreshes each pipeline run
     ("/rankings", "0.9", "daily"),        # leaderboards re-sort each run
     ("/retrospective", "0.8", "monthly"),  # interactive: PR over 2016–2024 actuals
-    ("/sandbox", "0.7", "monthly"),       # build-your-own scenario tool
     ("/retrospectives", "0.8", "monthly"),  # static long-form write-up
     ("/methodology", "0.7", "monthly"),   # stable
     ("/about", "0.5", "monthly"),         # very stable
@@ -70,6 +68,13 @@ FIXED_ROUTES: list[tuple[str, str, str]] = [
     ("/senate", "0.6", "monthly"),        # companion experiment
     ("/circuits", "0.6", "monthly"),      # companion experiment
 ]
+
+# Real routes deliberately left out of the sitemap because they are served
+# with `X-Robots-Tag: noindex` (see public/_headers). /sandbox is an
+# interactive build-your-own tool with no stable content of its own, and
+# Google filed it under "Crawled - currently not indexed"; listing it here
+# would only ask crawlers to spend time on a page we tell them not to index.
+NOINDEX_ROUTES = {"/sandbox"}
 
 # Routes the pipeline genuinely rewrites on every run: their numbers come from
 # the day's projection, so `generated_at` is their honest lastmod.
@@ -79,8 +84,6 @@ DAILY_ROUTES = {"/", "/rankings", "/retrospective"}
 # lastmod. A page is its component plus the dataset it renders; when either
 # changes, the page changed.
 ROUTE_SOURCES: dict[str, tuple[str, ...]] = {
-    "/sandbox": ("src/pages/Home.tsx", "src/components/MinorPartyControls.tsx",
-                 "src/lib/allocation.ts"),
     "/retrospectives": ("data-pipeline/generate_content_pages.py",
                         "public/data/retrospectives.json"),
     "/methodology": ("src/pages/Methodology.tsx",),

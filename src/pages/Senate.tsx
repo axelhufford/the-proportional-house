@@ -67,6 +67,7 @@ export function Senate() {
   const isMajority = cumSenators >= 51;
 
   const stateName = (code: string) => data.states.find((s) => s.code === code)?.name ?? code;
+  const perSenator = (code: string) => data.states.find((s) => s.code === code)?.people_per_senator ?? 0;
   const byRep = [...data.states].sort((a, b) => b.representation_index - a.representation_index);
   const over = byRep.slice(0, 6);
   const under = byRep.slice(-6).reverse();
@@ -187,6 +188,49 @@ export function Senate() {
             <RepTable title="Most underrepresented" states={under} color={UNDER_COLOR} />
           </div>
         </div>
+      </Reveal>
+
+      {/* Plain-language explainer. People reach this page searching for what
+        * malapportionment means, so answer that directly, using the page's own data. */}
+      <Reveal>
+        <section
+          className="mt-4 bg-white rounded-xl border border-stone-200 shadow-sm p-4 sm:p-6"
+          aria-labelledby="what-is-malapportionment"
+        >
+          <h2 id="what-is-malapportionment" className="font-serif text-xl text-brand-navy">
+            What is malapportionment?
+          </h2>
+          <div className="mt-3 space-y-3 text-sm text-stone-700 leading-relaxed max-w-3xl">
+            <p>
+              <strong>Malapportionment</strong> is when electoral districts with very different populations
+              elect the same number of representatives, so a vote in a less populous district carries more
+              weight than a vote in a more populous one.
+            </p>
+            <h3 className="font-semibold text-stone-900 pt-1">Why is the Senate malapportioned?</h3>
+            <p>
+              The Constitution gives every state two senators, whatever its population, and Article V says no
+              state can be deprived of its equal Senate representation without its consent. So{' '}
+              {stateName(data.meta.most_overrepresented)}, with {fmt(perSenator(data.meta.most_overrepresented))}{' '}
+              people per senator, and {stateName(data.meta.most_underrepresented)}, with{' '}
+              {fmt(perSenator(data.meta.most_underrepresented))}, have the same two votes.
+            </p>
+            <h3 className="font-semibold text-stone-900 pt-1">How is it measured here?</h3>
+            <p>
+              Each state’s representation index is the national average of {fmt(data.meta.national_people_per_senator)}{' '}
+              people per senator divided by the state’s own people per senator. An index of 1 is average
+              representation; above 1 means each resident has more Senate representation than average, below 1
+              means less.
+            </p>
+            <h3 className="font-semibold text-stone-900 pt-1">Is the House malapportioned too?</h3>
+            <p>
+              Much less. House seats are reapportioned among the states after every census, and since{' '}
+              <em>Wesberry v. Sanders</em> (1964) districts within a state must have roughly equal populations.
+              What remains comes from rounding to whole seats and the one-seat minimum for every state. The
+              House’s bigger distortion is winner-take-all districts, which is what{' '}
+              <a href="/" className="underline">the rest of this site</a> measures.
+            </p>
+          </div>
+        </section>
       </Reveal>
 
       <footer className="mt-6 text-xs text-stone-400 leading-relaxed max-w-3xl">

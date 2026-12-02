@@ -164,7 +164,7 @@ projected_r_share = baseline_r_share − (state_swing / 2 / 100)`}</pre>
         <p>The divide-by-2 in both formulas is because a swing of N points in the <em>margin</em> shifts each party’s share by N/2 points (D up by half, R down by half). Shares are clamped to [0.001, 0.999] so extreme sandbox values don’t break Sainte-Laguë.</p>
       </Section>
 
-      <Section id="sainte-lague" title="Sainte-Laguë allocation (with an interactive demo)">
+      <Section id="sainte-lague" title="The Sainte-Laguë method, with an interactive calculator">
         <p>To assign N seats given D and R vote totals, the Sainte-Laguë method computes a series of quotients for each party (votes divided by 1, 3, 5, 7, …, 2N−1) and assigns seats to the N largest quotients across both parties.</p>
         <p>This method is the most proportional of the common divisor methods. D’Hondt slightly favors larger parties; Hamilton/largest-remainder is also proportional but has known paradoxes. For two-party races the three methods usually agree; we use Sainte-Laguë as the default.</p>
         <p>Try it yourself. The same function powers the projection.</p>
