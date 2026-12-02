@@ -39,6 +39,10 @@ export const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
   'Access-Control-Max-Age': '86400',
+  // Not CORS, but sent on every API response for the same reason: this is raw
+  // data for programs, not a page for search results. (A rule in
+  // public/_headers does not reach Function responses here, so it lives in code.)
+  'X-Robots-Tag': 'noindex',
 };
 
 /** Read the latest projection.json from the deployed assets. */

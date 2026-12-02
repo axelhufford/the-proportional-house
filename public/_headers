@@ -50,7 +50,6 @@
 /api/v1/*
   Access-Control-Allow-Origin: *
   Access-Control-Allow-Methods: GET, HEAD, OPTIONS
-  X-Robots-Tag: noindex
 
 # Raw data files are what the pages render, not pages themselves. Google
 # crawled /data/electoral_college.json and /data/circuits.json and filed them
