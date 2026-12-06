@@ -1,17 +1,17 @@
 {
   "meta": {
-    "generated_at": "2026-11-29T15:11:27.918136+00:00",
+    "generated_at": "2026-12-06T15:18:48.546852+00:00",
     "congress": 119,
-    "publish_date": "November 3, 2026",
+    "publish_date": "December 3, 2026",
     "source": "Clerk of the U.S. House, MemberData.xml",
     "source_url": "https://clerk.house.gov/xml/lists/MemberData.xml",
     "note": "Live chamber composition, including vacancies. Party attribution follows each member's caucus. Distinct from the November 2024 election result, which remains the projection baseline \u2014 see house_2024.json."
   },
   "national": {
-    "d_seats": 214,
+    "d_seats": 213,
     "r_seats": 219,
     "other_seats": 0,
-    "vacant": 2,
+    "vacant": 3,
     "total_seats": 435
   },
   "states": [
@@ -60,10 +60,10 @@
       "fips": "06",
       "name": "California",
       "seats": 52,
-      "d_seats": 43,
+      "d_seats": 42,
       "r_seats": 9,
       "other_seats": 0,
-      "vacant": 0
+      "vacant": 1
     },
     {
       "code": "CO",
@@ -517,6 +517,12 @@
     }
   ],
   "vacancies": [
+    {
+      "code": "CA",
+      "name": "California",
+      "district": "34th",
+      "reason": "Vacancy due to the resignation of Jimmy Gomez, December 3, 2026."
+    },
     {
       "code": "FL",
       "name": "Florida",
