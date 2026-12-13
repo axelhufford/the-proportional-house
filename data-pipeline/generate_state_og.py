@@ -24,6 +24,7 @@ Called from update.py after projection.json is written, so a normal
 
 from __future__ import annotations
 
+import html
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -305,7 +306,8 @@ def build_votes_html(name: str, result: dict | None, cycle: int | None) -> str:
         inner = f"{inner}; {credit}" if inner else credit
     tail = f" ({inner})" if inner else ""
     label = f"{cycle} House votes in {name}" + ("" if certified else ", counted so far")
-    return f'  <p class="votes">{label}: {" &middot; ".join(parts)}{tail}.</p>\n'
+    note = f" {html.escape(result['note'])}" if result.get("note") else ""
+    return f'  <p class="votes">{label}: {" &middot; ".join(parts)}{tail}.{note}</p>\n'
 
 
 def build_history_html(

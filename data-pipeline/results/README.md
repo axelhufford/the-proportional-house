@@ -62,6 +62,9 @@ Nov 4–6 — and publish without review:
    Wikipedia was the source until the morning of Nov 4, when it still had no totals
    for 49 states; switching states between sources can trip the guard's
    "votes fell" rule, so stay on one source.
+   Louisiana is held (`HOLD_VOTES` in the scraper): LA-05 and LA-06 went to a
+   December 12 runoff, and the site counts the November 3 vote in every state.
+   Enter its certified November totals by hand.
 2. **Race calls:** `scrape_results_nbc.py --add-calls` appends every district the
    NBC News Decision Desk has projected that isn't recorded yet (same page as the
    vote totals; a projection that disagrees with a recorded call is only reported).

@@ -62,6 +62,17 @@ REPORTING_SOURCE = "AP"  # shown as "(AP estimate)"
 BASELINE = REPO_ROOT / "data-pipeline" / "baseline" / "house_2024.json"
 NBC_FIELDS = VOTE_FIELDS + ("reporting_pct", "reporting_source", "uncontested_districts")
 
+# States whose published votes must not be replaced from NBC's page, and why.
+# Held states are left out of the diff and of --apply, even when named.
+HOLD_VOTES: dict[int, dict[str, str]] = {
+    2026: {
+        # The owner's decision, Dec 13, 2026: every state is measured on the
+        # November 3 vote. LA-05 and LA-06 went to a December 12 runoff, whose
+        # votes must not be mixed in (the seats follow the runoff winners).
+        "LA": "keeps its November 3 vote; NBC may now list the December 12 runoffs (LA-05, LA-06)",
+    },
+}
+
 _NEXT_DATA = re.compile(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', re.S)
 
 
@@ -258,6 +269,10 @@ def main(argv: list[str]) -> int:
     print(f"Wrote {out.relative_to(REPO_ROOT)} ({n_prov} states with votes).")
 
     curated = read_curated(el.results_csv)
+    held = HOLD_VOTES.get(el.cycle, {})
+    for code, why in held.items():
+        print(f"  held {code}: {why}")
+    draft = [d for d in draft if d["code"] not in held]
     changes = diff(curated, draft, None)
     print("Draft vs. curated:" if changes else "Draft matches the curated file.")
     print("\n".join(changes))

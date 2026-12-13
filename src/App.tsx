@@ -51,7 +51,7 @@ export default function App() {
 
   // Home reports the projection's meta once it loads. A visit that lands on any
   // other page (Rankings, About, Methodology…) never mounts Home, which left the
-  // layout without the election banner and the footer's data line. Fetch it here
+  // layout without the footer's data line. Fetch it here
   // for those entry points; Home's own report still wins when it arrives.
   useEffect(() => {
     if (HOME_ENTRY_PATHS.has(window.location.pathname.replace(/\/+$/, '') || '/')) return;

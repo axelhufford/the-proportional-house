@@ -173,3 +173,24 @@ def test_add_calls_appends_valid_rows_and_refuses_invalid_ones(tmp_path, monkeyp
     with pytest.raises(rc.CallsError):
         nbc.add_calls(bad)
     assert calls.read_text().count("PA-") == 1  # nothing written
+
+
+def test_louisiana_is_held_at_its_november_vote(tmp_path, monkeypatch, capsys):
+    """Runoff votes must never replace the November count, even with --apply LA."""
+    import types
+
+    results = tmp_path / "house_2026.csv"
+    results.write_text((REPO_ROOT / "data-pipeline" / "results" / "house_2026.csv").read_text(encoding="utf-8"), encoding="utf-8")
+    before = read_curated(results)["LA"]
+    page = props(*(race("LA", n, [("D", 900_000), ("R", 900_000)]) for n in range(1, APPORTIONMENT["LA"] + 1)))
+    el = types.SimpleNamespace(cycle=2026, results_csv=results)
+    monkeypatch.setattr(nbc.election, "resolve", lambda: el)
+    monkeypatch.setattr(nbc, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(nbc, "DRAFTS_DIR", tmp_path / "drafts")
+    monkeypatch.setattr(nbc, "fips_to_code", lambda: FIPS)
+    monkeypatch.setattr(nbc, "fetch", lambda url: "")
+    monkeypatch.setattr(nbc, "page_props", lambda html: page)
+    for which in ("ALL", "LA"):
+        assert nbc.main(["--apply", which]) == 0
+        assert read_curated(results)["LA"] == before
+    assert "held LA" in capsys.readouterr().out

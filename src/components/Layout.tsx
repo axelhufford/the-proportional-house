@@ -1,12 +1,9 @@
-import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './ErrorBoundary';
-import { easternDateTime, electionPhase, projectionCopy } from '../lib/election';
-import { fetchJson } from '../lib/fetchJson';
+import { easternDateTime, projectionCopy } from '../lib/election';
 import { HOME_VIEW_PATHS } from '../lib/homeViews';
-import { racesCalledLine } from '../lib/results';
 import { Masthead } from './Masthead';
-import type { ProjectionMeta, ResultsPayload } from '../lib/types';
+import type { ProjectionMeta } from '../lib/types';
 
 interface LayoutProps {
   meta?: ProjectionMeta;
@@ -29,18 +26,6 @@ export function Layout({ meta }: LayoutProps) {
   // purpose, so "stale" no longer means anything went wrong.
   const isStale = meta && !copy.frozen ? isStaleData(meta.generated_at, staleAfterHours) : false;
   const { pathname } = useLocation();
-  // While votes are counted, the banner carries the tally of races called.
-  // Calls arrive hours before any state's vote totals, so this can't wait for
-  // the results view. A failed fetch just leaves the line off.
-  const counting = copy.frozen && electionPhase(meta?.election) !== 'results';
-  const [results, setResults] = useState<ResultsPayload | null>(null);
-  useEffect(() => {
-    if (!counting) return;
-    fetchJson<ResultsPayload>(`/data/results_${copy.cycle}.json`)
-      .then(setResults)
-      .catch(() => {});
-  }, [counting, copy.cycle]);
-  const calledLine = counting ? racesCalledLine(results) : null;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -56,40 +41,6 @@ export function Layout({ meta }: LayoutProps) {
         <div className="bg-red-700 text-white text-sm font-medium">
           <div className="max-w-6xl mx-auto px-6 py-2">
             REHEARSAL BUILD: the election phase is simulated with test overrides. Not for publication.
-          </div>
-        </div>
-      )}
-      {copy.frozen && (
-        <div className="bg-amber-50 border-b border-amber-200 text-amber-950 text-[13px] sm:text-sm">
-          <div className="max-w-6xl mx-auto px-6 py-2">
-            <strong>Election {copy.cycle}:</strong>{' '}
-            {electionPhase(meta?.election) === 'results' ? (
-              <>
-                every state has certified its results. The final pre-election projection
-                {copy.frozenOn ? ` (made ${copy.frozenOn})` : ''} is kept for comparison.
-              </>
-            ) : (
-              <>
-                {/* Phones get the short version: the frozen-projection note is
-                    repeated in the page itself, and six lines of banner pushed
-                    the results below the fold. */}
-                <span className="hidden sm:inline">
-                  the final projection{copy.frozenOn ? `, made ${copy.frozenOn} from the last pre-election polls,` : ''}{' '}
-                  is frozen as a record. Votes are being counted; results are provisional until each
-                  state certifies.
-                </span>
-                <span className="sm:hidden">votes are being counted; results are provisional.</span>
-                {calledLine && (
-                  <>
-                    {' '}
-                    <strong>{calledLine}</strong>{' '}
-                    <Link to="/methodology#election-day" className="underline underline-offset-2">
-                      How races are called
-                    </Link>
-                  </>
-                )}
-              </>
-            )}
           </div>
         </div>
       )}
