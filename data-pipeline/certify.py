@@ -60,7 +60,9 @@ def certified_rows(districts: list[dict], states: list[dict], calls: list[dict])
         if set(votes[code]) != expected:
             errors.append(f"{code}: districts don't match ({sorted(expected ^ set(votes[code]))})")
             continue
-        for d, (dem, rep, _) in votes[code].items():
+        for d, (dem, rep, other) in votes[code].items():
+            if not dem + rep + other:
+                continue  # uncontested and left off the ballot (FL-10)
             leader = "D" if dem > rep else "R"
             if d not in RUNOFF_DISTRICTS and winner.get(d) != leader:
                 errors.append(f"{d}: official leader is {leader}, race call says {winner.get(d)}")
