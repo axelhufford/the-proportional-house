@@ -1,0 +1,30 @@
+code,source_url,official_on,basis
+AK,https://www.elections.alaska.gov/enr/26GENR/results/ElectionSummaryReportRPT.pdf,2026-11-23,"Headed ""Official Results""; certified Nov 23 (Anchorage Daily News). First-choice votes"
+AL,https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf,2026-11-23,State Canvassing Board certification
+CA,https://elections.cdn.sos.ca.gov/statewide-elections/2026-general/sov/43-us-rep.pdf,2026-12-11,"Statement of Vote, certified by the Secretary of State; votes from its data file csv-voter-nominated.xlsx"
+CO,https://www.coloradosos.gov/pubs/elections/Results/2026/2026GeneralStateAbstractofResultsCast.pdf,2026-11-27,Certified state abstract of votes cast
+CT,https://ctemspublic.tgstg.net/,2026-11-25,State results site; official canvass completed Nov 25 (Secretary of the State press release)
+DE,https://elections.delaware.gov/results/enr/GE2026.html,2026-11-10,"Headed ""Official Results""; date is the data date shown"
+GA,https://results.sos.ga.gov/results/public/Georgia/elections/11032026GeneralAndSpecialElection,2026-11-20,Marked official by the state; no write-in votes are listed
+IA,https://electionresults.iowa.gov/IA/127077/,2026-11-24,"Headed ""Official Results""; canvassed Nov 24"
+ID,https://results.voteidaho.gov/results/public/id/elections/nov2026,2026-11-24,Board of Canvassers certified Nov 24 (Idaho Capital Sun); votes read from the state results site after that
+KS,https://sos.ks.gov/elections/26elec/2026-General-Election-Official-Vote-Totals.pdf,2026-11-30,"Titled ""Official Vote Totals""; date is the document date"
+KY,https://elect.ky.gov/results/2020-2029/Documents/2026%20General%20Certification%20of%20Vote%20Totals%20Final.pdf,2026-11-18,Certification of vote totals; date is the document date
+LA,https://voterportal.sos.la.gov/graphical,2026-12-13,"November 3 election, marked ""Official Results"" (read Dec 13). Runoff votes not counted"
+MA,https://electionstats.state.ma.us/elections/search/year_from:2026/year_to:2026/office_id:5/stage:General,2026-12-13,Secretary of the Commonwealth's official results database (read Dec 13)
+MD,https://elections.maryland.gov/elections/2026/general_results/gen_results_2026_4.html,2026-12-09,"Headed ""Official 2026 Gubernatorial General Election Results""; date is the refresh date shown"
+MN,https://electionresultsfiles.sos.mn.gov/20261103/ushouse.txt,2026-12-08,"State Canvassing Board certified Nov 19; MN-01 includes its recount, completed for the Dec 8 board meeting"
+MO,https://www.sos.mo.gov/CMSImages/ElectionResultsStatistics/ActualResults-November32026.pdf,2026-12-10,"Headed ""Official Results""; date is the document date"
+MS,https://www.sos.ms.gov/Content/documents/Elections/results/Statewide%20Recapitulation%20Report2026.pdf,2026-11-30,Official statewide recapitulation; date is the document date
+NC,https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip,2026-11-30,"State Board certified Nov 24, no U.S. House race outstanding; date is the results file date"
+NE,https://electionresults.nebraska.gov/resultsSW.aspx?type=CG&map=DIST,2026-11-30,"Headed ""Official Results""; Board of State Canvassers certified Nov 30"
+NJ,https://www.nj.gov/state/elections/assets/pdf/election-results/2026/2026-official-general-results-us-house.pdf,2026-12-02,"Official List, dated Dec 2"
+NM,https://electionresults.sos.nm.gov/resultsSW.aspx?type=FED&map=CTY&eid=2917,2026-11-24,"Headed ""Official Results""; State Canvassing Board certified Nov 24"
+PA,https://www.electionreturns.pa.gov/General/OfficeResults?officeId=11&ElectionID=117&ElectionType=G&IsActive=1,2026-12-08,"Headed ""Official Returns""; certified Dec 8"
+SC,https://www.enr-scvotes.org/SC/127300/,2026-11-16,State Election Commission certified by Nov 16; SC-02 is the recount result (enr-scvotes.org/SC/127592)
+SD,https://sdsos.gov/elections-voting/upcoming-elections/general-information/2026%20Election%20Assets/General/2026GeneralElectionStateCanvassandCertificate.pdf,2026-11-10,Board of Canvassers certificate
+UT,https://electionresults.utah.gov/results/public/utah/elections/General11032026,2026-12-07,Marked official by the state; date is when it was published
+VA,https://enr.elections.virginia.gov/results/public/Virginia/elections/2026-November-General,2026-12-07,Marked official by the state; date is when it was published
+VT,https://electionresults.vermont.gov/,2026-11-17,Marked official by the state; date is the data file date
+WA,https://www.sos.wa.gov/sites/default/files/2026-12/Official%20canvass%20of%20returns%20G2026_Certification%2012%2003%202026.pdf,2026-12-03,Secretary of State canvass of returns
+WY,https://sos.wyo.gov/Elections/Docs/2026/Results/General/2026_Wyoming_General_Election_Results.pdf,2026-12-13,"Statewide Candidates Official Summary, p. 28; the state lists its canvassing board certification (read Dec 13)"

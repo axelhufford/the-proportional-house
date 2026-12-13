@@ -84,6 +84,20 @@ Retracting a call and certifying a state stay manual (`race_calls.py
 --allow-edits` for a retraction). To stop the automation, disable the
 `election-results-*` tasks in the app's Scheduled section.
 
+## Certifying states
+
+`certified_2026.csv` holds each certified state's official votes by district, and
+`certifications_2026.csv` the official source, its date and what shows the results
+are final. Add a state to both by hand, then:
+
+```bash
+.venv/bin/python data-pipeline/certify.py           # check against the race calls
+.venv/bin/python data-pipeline/certify.py --apply   # write house_2026.csv
+```
+
+Commit straight away and don't run `results_guard.py` in between: it reverts any
+certification that isn't in the last commit.
+
 ## Race calls file
 
 `race_calls_2026.csv`: one row per called district — `district` (PA-07, WY-AL;
