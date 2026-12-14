@@ -123,6 +123,18 @@ export function prDelegation(s: ResultsState) {
   };
 }
 
+/** "Nov 23, 2026": certified results carry a date, not a time of day. */
+export function fmtAsOfDay(iso: string | null | undefined): string {
+  const ms = Date.parse(iso ?? '');
+  if (!Number.isFinite(ms)) return '';
+  return new Date(ms).toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'America/New_York',
+  });
+}
+
 /** "Nov 4, 11:30 PM ET" — results timestamps are read in Eastern time. */
 export function fmtAsOf(iso: string | null | undefined): string {
   if (!iso) return '';

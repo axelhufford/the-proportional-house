@@ -79,7 +79,7 @@ function buildAriaLabel(
       `${el.uncalled_seats ? 'called so far' : 'as elected'} ${el.d_seats} Democratic, ${el.r_seats} Republican` +
       (el.other_seats ? `, ${el.other_seats} other` : '') +
       (el.uncalled_seats ? `, ${el.uncalled_seats} not yet called` : '');
-    const text = `${state.name}, ${totalLabel}: ${called}; under PR of the votes counted ` +
+    const text = `${state.name}, ${totalLabel}: ${called}; under PR of the ${result.status === 'certified' ? 'certified vote' : 'votes counted'} ` +
       `${projectedD} Democratic, ${projectedR} Republican.`;
     if (colorMode !== 'distortion' || el.uncalled_seats) return text;
     const shift = projectedD - el.d_seats;
@@ -525,7 +525,7 @@ function Tooltip({
       <div className="text-stone-600 text-xs">{projectedTotal} {projectedTotal === 1 ? 'seat' : 'seats'}</div>
       {state.result && (
         <div className="mt-1.5 text-[10px] uppercase tracking-wider text-stone-500 font-medium">
-          Under PR (votes counted)
+          Under PR ({state.result.status === 'certified' ? 'certified vote' : 'votes counted'})
         </div>
       )}
       {hasMinorSeats ? (

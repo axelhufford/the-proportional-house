@@ -79,6 +79,14 @@ def test_state_page_with_results():
     assert "showing 2026 results as they are counted, beside the final pre-election projection made 2026-11-03" in html
 
 
+def test_state_page_certified():
+    html = og.build_html_page(STATE, "2026-12-20", "2026-11-03", result("certified", uncalled=0), 2026)
+    assert "2026 U.S. House results (certified)" in html and "elected. Allocated" in html
+    assert "showing the 2026 results, beside the final pre-election projection" in html
+    for stale in ("so far", "votes counted", "as they are counted", " called"):
+        assert stale not in html
+
+
 def test_state_page_pending():
     html = og.build_html_page(STATE, "2026-11-05", "2026-11-03", result("pending"), 2026)
     assert "No 2026 votes have been reported for New Jersey yet." in html

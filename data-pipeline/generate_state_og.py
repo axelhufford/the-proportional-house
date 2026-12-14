@@ -412,10 +412,10 @@ def build_html_page(
     )
     if result and result.get("under_pr"):
         # The map now shows results; the projection is kept for comparison.
-        cadence = (
-            f"showing {cycle} results as they are counted, beside the final pre-election "
-            f"projection made {frozen_date}" if frozen_date else f"showing {cycle} results as they are counted"
-        )
+        showing = (f"showing the {cycle} results" if result["status"] == "certified"
+                   else f"showing {cycle} results as they are counted")
+        cadence = (f"{showing}, beside the final pre-election projection made {frozen_date}"
+                   if frozen_date else showing)
     elif frozen_date:
         cadence = f"frozen at the final pre-election projection, made {frozen_date}"
     else:
@@ -439,10 +439,11 @@ def build_html_page(
         uncalled = ae["uncalled_seats"]
         word = "certified" if certified else "provisional"
         other = f" &middot; {ae['other_seats']}&nbsp;other" if ae["other_seats"] else ""
+        verb = "elected" if certified else "called"
         not_called = f", with {_uncalled_phrase(uncalled)}" if uncalled else ""
         lede_html = (
             f"{name}&rsquo;s {cycle} U.S. House results ({word}): {split(ae['d_seats'], ae['r_seats'])}{other} "
-            f"called{not_called}. Allocated in proportion to the "
+            f"{verb}{not_called}. Allocated in proportion to the "
             f"{'certified vote' if certified else 'votes counted so far'}, the {seats}-seat delegation would be "
             f"{split(upr['d_seats'], upr['r_seats'])}. The final pre-election projection was "
             f"D&nbsp;{pd} &middot; R&nbsp;{pr}."
@@ -454,7 +455,7 @@ def build_html_page(
         )
         description = (
             f"{name}’s {cycle} U.S. House results ({word}): D {ae['d_seats']}/R {ae['r_seats']} "
-            f"called{not_called.replace('&nbsp;', ' ')}. Under proportional representation of the "
+            f"{verb}{not_called.replace('&nbsp;', ' ')}. Under proportional representation of the "
             f"{'certified vote' if certified else 'votes counted'}: D {upr['d_seats']}/R {upr['r_seats']}."
         )
     elif result:

@@ -17,7 +17,7 @@ import type {
   ResultsState,
 } from '../lib/types';
 import { isMinorParty } from '../lib/colors';
-import { fmtAsOf } from '../lib/results';
+import { fmtAsOf, fmtAsOfDay } from '../lib/results';
 
 export interface StateDetailContentProps {
   state: StateProjection;
@@ -425,7 +425,7 @@ export function StateDetailContent({
           <Comparison
             label="Delegation"
             left={{ heading: actualHeading, d: actualBaseD, r: actualBaseR }}
-            right={{ heading: result ? 'Under PR (votes counted)' : `Projected under ${methodLabel}`, d: projectedD, r: projectedR }}
+            right={{ heading: result ? `Under PR (${result.status === 'certified' ? 'certified vote' : 'votes counted'})` : `Projected under ${methodLabel}`, d: projectedD, r: projectedR }}
           />
         )}
 
@@ -487,7 +487,7 @@ export function StateDetailContent({
                 {dGain > 0 ? `gains ${dGain} D seat${Math.abs(dGain) === 1 ? '' : 's'}`
                            : `gains ${Math.abs(dGain)} R seat${Math.abs(dGain) === 1 ? '' : 's'}`}
               </span>{' '}
-              relative to {result ? 'the races called so far' : isRetro ? `its actual ${retroYear} result` : 'the 2024 result'}.
+              relative to {result ? (result.status === 'certified' ? 'the delegation voters elected' : 'the races called so far') : isRetro ? `its actual ${retroYear} result` : 'the 2024 result'}.
             </div>
           )
         )}
@@ -521,7 +521,7 @@ export function StateDetailContent({
                     : viewMode === 'sandbox'
                       ? 'Projected (sandbox)'
                       : result
-                        ? `Counted (${resultCycle})`
+                        ? `${result?.status === 'certified' ? 'Certified' : 'Counted'} (${resultCycle})`
                         : 'Projected 2026'
                 }
                 d={projectedDShare}
@@ -537,7 +537,7 @@ export function StateDetailContent({
                 return <>No swing applied: proportional allocation of the actual {retroYear} statewide vote.</>;
               }
               if (result) {
-                return <>No swing applied: proportional allocation of the {resultCycle} two-party vote counted so far.</>;
+                return <>No swing applied: proportional allocation of the {resultCycle} two-party vote{result?.status === 'certified' ? '' : ' counted so far'}.</>;
               }
               const stateSwing = state.state_swing_applied ?? meta.swing;
               const elasticity = state.state_elasticity ?? 1.0;
@@ -737,7 +737,7 @@ function ResultStatus({ result, cycle }: { result: ResultsState; cycle: number }
       )}
       {result.note && <div className="text-xs">{result.note}</div>}
       <div className="text-xs text-stone-600">
-        {result.as_of && <>Votes as of {fmtAsOf(result.as_of)}</>}
+        {result.as_of && <>Votes as of {certified ? fmtAsOfDay(result.as_of) : fmtAsOf(result.as_of)}</>}
         {result.source_url && (
           <>
             {result.as_of ? ' · ' : ''}

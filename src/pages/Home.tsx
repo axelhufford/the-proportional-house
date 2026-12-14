@@ -778,6 +778,7 @@ function HomeView({ onMetaChange }: HomeProps) {
   }, [frozen, resultsCycle]);
   // The Current view becomes the results view once any votes are counted.
   const resultsMode = viewMode === 'current' && hasResults(results);
+  const allCertified = results?.meta.all_certified ?? false;
   // Any state still without votes — only then does the map need a "gray" note.
   const statesPending = (results?.meta.status_counts.pending ?? 0) > 0;
 
@@ -959,7 +960,7 @@ function HomeView({ onMetaChange }: HomeProps) {
           delegations: results.states.map(prDelegation),
           toggleLabel: 'Under PR',
           rowLabel: 'Under PR',
-          subtitle: `One dot per seat, allocated by each state’s ${cycle} vote counted so far`,
+          subtitle: `One dot per seat, allocated by each state’s ${cycle} vote${results.meta.all_certified ? '' : ' counted so far'}`,
           vacantLabel: 'not yet reporting',
         },
         actual: {
@@ -1140,7 +1141,7 @@ function HomeView({ onMetaChange }: HomeProps) {
               ? {
                   label: `${results.meta.cycle} Results`,
                   desc: resultsStatusLabel(results),
-                  title: `${results.meta.cycle} election results: the House voters elected vs. a proportional allocation of the votes counted.`,
+                  title: `${results.meta.cycle} election results: the House voters elected vs. a proportional allocation of the votes${allCertified ? '' : ' counted'}.`,
                 }
               : copy.frozen
               ? {
@@ -1306,14 +1307,14 @@ function HomeView({ onMetaChange }: HomeProps) {
               sandboxPayload={sandboxPayload}
               caption={
                 resultsMode && colorMode === 'balance'
-                  ? 'Each state’s color shows which party holds more of its seats under PR of the votes counted so far.'
+                  ? `Each state’s color shows which party holds more of its seats under PR of the ${allCertified ? 'certified vote' : 'votes counted so far'}.`
                   : undefined
               }
               resultsNote={
                 resultsMode
                   ? colorMode === 'distortion'
                     ? (statesPending ? 'Light gray: no votes counted yet. ' : '') +
-                      'Gray: races still uncalled.'
+                      (results?.meta.all_called ? '' : 'Gray: races still uncalled.')
                     : statesPending
                       ? 'Gray: no votes counted yet.'
                       : undefined
@@ -1334,7 +1335,7 @@ function HomeView({ onMetaChange }: HomeProps) {
             <table>
               <caption>
                 {resultsMode
-                  ? `${results?.meta.cycle} House results by state: races called, and a proportional allocation of the votes counted.`
+                  ? `${results?.meta.cycle} House results by state: ${allCertified ? 'as elected' : 'races called'}, and a proportional allocation of the votes${allCertified ? '' : ' counted'}.`
                   : colorMode === 'balance'
                   ? 'Projected House delegation by state under proportional representation.'
                   : 'Distortion shift by state under proportional representation.'}
@@ -1343,8 +1344,8 @@ function HomeView({ onMetaChange }: HomeProps) {
                 <tr>
                   <th scope="col">State</th>
                   <th scope="col">Seats</th>
-                  <th scope="col">{resultsMode ? 'Races called' : 'As elected (2024)'}</th>
-                  <th scope="col">{resultsMode ? 'Under PR (votes counted)' : 'Projected under PR'}</th>
+                  <th scope="col">{resultsMode ? (allCertified ? 'As elected' : 'Races called') : 'As elected (2024)'}</th>
+                  <th scope="col">{resultsMode ? `Under PR (${allCertified ? 'certified vote' : 'votes counted'})` : 'Projected under PR'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1366,8 +1367,10 @@ function HomeView({ onMetaChange }: HomeProps) {
           <p className="mt-3 text-xs text-stone-500">
             {resultsMode
               ? colorMode === 'distortion'
-                ? 'Each state’s seats are allocated by its two-party vote counted so far and compared with the races called there; a state stays gray until all its races are called.'
-                : 'Each state’s seats are allocated by its two-party vote counted so far' +
+                ? allCertified
+                  ? 'Each state’s seats are allocated by its certified two-party vote and compared with the delegation voters elected.'
+                  : 'Each state’s seats are allocated by its two-party vote counted so far and compared with the races called there; a state stays gray until all its races are called.'
+                : `Each state’s seats are allocated by its ${allCertified ? 'certified two-party vote' : 'two-party vote counted so far'}` +
                   (statesPending ? '; states in gray have no votes reported yet.' : '.')
               : 'Each state’s seats are allocated by its projected statewide vote share.'}{' '}
             <Link to="/methodology" className="underline underline-offset-2 hover:text-brand-navy">

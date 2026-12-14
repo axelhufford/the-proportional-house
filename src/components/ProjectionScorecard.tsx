@@ -28,8 +28,8 @@ export function ProjectionScorecard({ results }: Props) {
     >
       <h2 className="font-serif text-xl sm:text-2xl text-brand-navy">How the final projection compares</h2>
       <p className="text-xs text-stone-500">
-        The projection frozen {frozenOn} vs. the {meta.cycle} votes counted
-        {vs.provisional ? ' so far (provisional)' : ' (certified)'}
+        The projection frozen {frozenOn} vs. the {meta.cycle}{' '}
+        {vs.provisional ? 'votes counted so far (provisional)' : 'certified results'}
       </p>
 
       <dl className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
@@ -37,12 +37,12 @@ export function ProjectionScorecard({ results }: Props) {
           <dt className="text-[11px] uppercase tracking-wider text-stone-500">National margin</dt>
           <dd className="mt-0.5 tabular-nums">
             Final polls <strong>{fmtMargin(vs.final_generic_ballot_margin)}</strong>
-            {' · '}counted <strong>{counted == null ? '—' : fmtMargin(counted)}</strong>
+            {' · '}{vs.provisional ? 'counted' : 'result'} <strong>{counted == null ? '—' : fmtMargin(counted)}</strong>
           </dd>
           {miss != null && (
             <dd className="text-xs text-stone-500 mt-0.5">
               Polls {miss > 0 ? 'overstated Democrats' : miss < 0 ? 'overstated Republicans' : 'matched'}
-              {miss !== 0 && ` by ${Math.abs(miss).toFixed(1)} pts`} so far
+              {miss !== 0 && ` by ${Math.abs(miss).toFixed(1)} pts`}{vs.provisional ? ' so far' : ''}
             </dd>
           )}
         </div>
@@ -55,7 +55,7 @@ export function ProjectionScorecard({ results }: Props) {
           </dd>
         </div>
         <div className="rounded-lg bg-stone-50 border border-stone-200 px-3 py-2">
-          <dt className="text-[11px] uppercase tracking-wider text-stone-500">Votes counted, under PR</dt>
+          <dt className="text-[11px] uppercase tracking-wider text-stone-500">{vs.provisional ? 'Votes counted' : 'Certified vote'}, under PR</dt>
           <dd className="mt-0.5 tabular-nums">
             <span className="text-blue-700 font-semibold">D {vs.pr_on_counted_votes.d_seats}</span>
             {' · '}
@@ -78,9 +78,9 @@ export function ProjectionScorecard({ results }: Props) {
                 <tr className="text-left text-stone-500 border-b border-stone-200">
                   <th scope="col" className="py-1 pr-3 font-medium">State</th>
                   <th scope="col" className="py-1 pr-3 font-medium">Projected D share</th>
-                  <th scope="col" className="py-1 pr-3 font-medium">Counted D share</th>
+                  <th scope="col" className="py-1 pr-3 font-medium">{vs.provisional ? 'Counted' : 'Certified'} D share</th>
                   <th scope="col" className="py-1 pr-3 font-medium">Projected PR</th>
-                  <th scope="col" className="py-1 pr-3 font-medium">Counted PR</th>
+                  <th scope="col" className="py-1 pr-3 font-medium">{vs.provisional ? 'Counted' : 'Certified'} PR</th>
                   <th scope="col" className="py-1 font-medium">Status</th>
                 </tr>
               </thead>
@@ -111,7 +111,7 @@ export function ProjectionScorecard({ results }: Props) {
         The final projection is republished exactly as it stood before any votes were counted.
         To explore it on the map, open the{' '}
         <Link to="/sandbox" className="underline hover:text-brand-navy">Sandbox</Link>, which starts
-        at the final polling average. “Counted” shares are two-party House votes; a state with an
+        at the final polling average. {vs.provisional ? '“Counted”' : '“Certified”'} shares are two-party House votes; a state with an
         uncontested race counts only the votes cast, as in the past-cycle retrospectives.
       </p>
     </section>

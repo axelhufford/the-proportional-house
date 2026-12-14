@@ -105,15 +105,21 @@ export function ResultsSummary({ results, composition }: Props) {
         </div>
 
         <div className="mt-2.5 text-xs text-stone-500">
-          Counted two-party House vote:{' '}
+          {meta.all_certified ? 'Two-party' : 'Counted two-party'} House vote:{' '}
           <span className="font-medium text-stone-700">
             {national.two_party_d_margin_points == null ? '—' : fmtMargin(national.two_party_d_margin_points)}
           </span>
           {' · '}
-          {meta.status_counts.certified} certified · {meta.status_counts.provisional} provisional
-          {meta.status_counts.pending ? ` · ${meta.status_counts.pending} not yet reporting` : ''}
-          {meta.as_of && <> · latest update {fmtAsOf(meta.as_of)}</>}
-          {checkedLabel(meta) && <> · {checkedLabel(meta)}</>}
+          {meta.all_certified ? (
+            'all 50 states certified'
+          ) : (
+            <>
+              {meta.status_counts.certified} certified · {meta.status_counts.provisional} provisional
+              {meta.status_counts.pending ? ` · ${meta.status_counts.pending} not yet reporting` : ''}
+              {meta.as_of && <> · latest update {fmtAsOf(meta.as_of)}</>}
+              {checkedLabel(meta) && <> · {checkedLabel(meta)}</>}
+            </>
+          )}
           {' · '}Method:{' '}
           <span className="font-medium text-stone-700"><Term id="sainte-lague">Sainte-Laguë</Term></span>
         </div>

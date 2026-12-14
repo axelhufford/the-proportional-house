@@ -93,11 +93,15 @@ def test_all_certified(tmp_path):
 
 def test_resolve_is_memoized_and_env_marks_rehearsal(monkeypatch):
     monkeypatch.setenv("PH_FREEZE_AT", "2020-01-01T00:00:00Z")
+    # A fixture, not the live results file: that one ends the count for real
+    # once all 50 states certify, and this test gates the deploy.
+    monkeypatch.setenv("PH_RESULTS_CSV", "tests/fixtures/results_2026_synthetic_election_night.csv")
     el = election.resolve(now=datetime(2026, 9, 29, tzinfo=timezone.utc))
     assert el.rehearsal is True
     assert el.phase == "counting" and el.frozen
     # Memoized: a later env change within the same process has no effect.
     monkeypatch.delenv("PH_FREEZE_AT")
+    monkeypatch.delenv("PH_RESULTS_CSV")
     assert election.resolve() is el
     election.reset()
     el2 = election.resolve(now=datetime(2026, 9, 29, tzinfo=timezone.utc))

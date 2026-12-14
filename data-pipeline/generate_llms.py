@@ -40,8 +40,10 @@ def build_results_section(r: dict) -> str | None:
     status = "certified" if meta["all_certified"] else "provisional"
     ae, pr = nat["as_elected"], nat["under_pr"]
     other = f", other {ae['other_seats']}" if ae["other_seats"] else ""
+    detail = ("certified by all 50 states" if status == "certified" else
+              f"provisional; latest update {str(meta.get('as_of') or '')[:16]}")
     lines = [
-        f"## {meta['cycle']} election results ({status}; latest update {str(meta.get('as_of') or '')[:16]})",
+        f"## {meta['cycle']} election results ({detail})",
         f"- Races called: {meta['seats_called']} of 435 (D {ae['d_seats']}, R {ae['r_seats']}{other}).",
         (f"- Proportional allocation of the certified vote: D {pr['d_seats']}, R {pr['r_seats']}"
          if status == "certified" else
@@ -50,7 +52,7 @@ def build_results_section(r: dict) -> str | None:
         + (f", with {pr['pending_seats']} seats in states not yet reporting." if pr["pending_seats"] else "."),
     ]
     if nat.get("two_party_d_margin_points") is not None:
-        lines.append(f"- Counted two-party House vote: {_fmt_margin(nat['two_party_d_margin_points'])}.")
+        lines.append(f"- {'Two-party' if status == 'certified' else 'Counted two-party'} House vote: {_fmt_margin(nat['two_party_d_margin_points'])}.")
     if status == "provisional":
         lines.append("- All results are provisional until each state certifies; partial counts move.")
     lines.append(f"- Machine-readable: https://proportionalhouse.org/data/results_{meta['cycle']}.json")
