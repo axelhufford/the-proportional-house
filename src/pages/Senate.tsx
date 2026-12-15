@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { geoAlbersUsa, geoPath } from 'd3-geo';
-import { feature } from 'topojson-client';
+import { feature, merge } from 'topojson-client';
 import type { FeatureCollection, Geometry } from 'geojson';
-import type { Topology } from 'topojson-specification';
+import type { GeometryCollection, MultiPolygon, Polygon, Topology } from 'topojson-specification';
 import { Reveal } from '../components/Reveal';
 import { distortionColor } from '../lib/colors';
 import { fetchJson } from '../lib/fetchJson';
@@ -282,6 +282,18 @@ function SenateMap({
   );
   const pathGen = useMemo(() => geoPath(geoAlbersUsa().fitSize([MAP_W, MAP_H], geojson)), [geojson]);
   const hovered = hover ? byName.get(hover) ?? null : null;
+  // One outline around the whole selected majority, not one per state: where
+  // two selected states meet, their border stays white like every other.
+  const majorityOutline = useMemo(() => {
+    const object = topology.objects.states as GeometryCollection<{ name: string }>;
+    const picked = object.geometries.filter((g): g is Polygon<{ name: string }> | MultiPolygon<{ name: string }> => {
+      if (g.type !== 'Polygon' && g.type !== 'MultiPolygon') return false;
+      const st = g.properties ? byName.get(g.properties.name) : undefined;
+      return st ? highlight.has(st.code) : false;
+    });
+    return picked.length ? pathGen(merge(topology, picked)) || '' : '';
+  }, [topology, byName, highlight, pathGen]);
+  const hoverFeature = hover ? geojson.features.find((f) => f.properties.name === hover) : undefined;
 
   return (
     <div className="relative mt-4">
@@ -293,16 +305,14 @@ function SenateMap({
         {geojson.features.map((f, i) => {
           const st = byName.get(f.properties.name);
           const fill = st ? distortionColor(repSignal(st.representation_index)) : '#e5e7eb';
-          const hi = st ? highlight.has(st.code) : false;
-          const isHover = hover === f.properties.name;
           return (
             <path
               key={i}
               d={pathGen(f) || ''}
               fill={fill}
-              stroke={hi || isHover ? '#1F2E4D' : '#fff'}
-              strokeWidth={hi ? 2 : isHover ? 1.5 : 0.75}
-              className="cursor-pointer transition-[stroke-width] duration-150"
+              stroke="#fff"
+              strokeWidth={0.75}
+              className="cursor-pointer"
               onMouseEnter={() => setHover(f.properties.name)}
               onMouseLeave={() => setHover(null)}
               onFocus={() => setHover(f.properties.name)}
@@ -316,6 +326,13 @@ function SenateMap({
             />
           );
         })}
+        {/* Drawn last so neighbors' white borders can't cover them. */}
+        {majorityOutline && (
+          <path d={majorityOutline} fill="none" stroke="#1F2E4D" strokeWidth={1.25} strokeLinejoin="round" pointerEvents="none" />
+        )}
+        {hoverFeature && (
+          <path d={pathGen(hoverFeature) || ''} fill="none" stroke="#1F2E4D" strokeWidth={1.5} strokeLinejoin="round" pointerEvents="none" />
+        )}
       </svg>
 
       {/* Screen-reader-only tabular fallback for the map. */}
