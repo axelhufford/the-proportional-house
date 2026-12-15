@@ -289,7 +289,6 @@ function CircuitMap({
           const cid = code ? group.by_state[code] : undefined;
           const info = code ? labelByState.get(code) : undefined;
           const fill = cid ? colors[cid] : '#e5e7eb';
-          const isHover = hover === f.properties.name;
           const ppj = info ? peoplePerJudge(info.population, info.active, info.senior) : null;
           const aria = info
             ? `${f.properties.name}: ${info.circuit}, ${fmt(info.population)} people${
@@ -301,9 +300,9 @@ function CircuitMap({
               key={i}
               d={pathGen(f) || ''}
               fill={fill}
-              stroke={isHover ? '#1F2E4D' : '#fff'}
-              strokeWidth={isHover ? 1.5 : 0.75}
-              className="cursor-pointer transition-[fill,stroke-width] duration-150"
+              stroke="#fff"
+              strokeWidth={0.75}
+              className="cursor-pointer transition-[fill] duration-150"
               onMouseEnter={() => setHover(f.properties.name)}
               onMouseLeave={() => setHover(null)}
               onFocus={() => setHover(f.properties.name)}
@@ -313,6 +312,17 @@ function CircuitMap({
             />
           );
         })}
+        {/* Hover outline last, so neighbors' white borders can't cover it. */}
+        {hover && (
+          <path
+            d={pathGen(geojson.features.find((f) => f.properties.name === hover)!) || ''}
+            fill="none"
+            stroke="#1F2E4D"
+            strokeWidth={1.5}
+            strokeLinejoin="round"
+            pointerEvents="none"
+          />
+        )}
       </svg>
 
       {/* Screen-reader-only tabular fallback for the map. */}

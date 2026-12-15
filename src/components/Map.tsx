@@ -407,12 +407,24 @@ function USMapInner({ topology, states, colorMode, selectedFips, onSelect, sandb
               key={v.fips}
               d={pathByFips.get(v.fips) ?? ''}
               fill={v.fillRef}
-              stroke={isSelected ? '#1F2E4D' : '#fff'}
-              strokeWidth={isSelected ? 2 : isHover ? 1.5 : 0.75}
+              stroke="#fff"
+              strokeWidth={isHover && !isSelected ? 1.5 : 0.75}
               className="transition-[fill,stroke-width] duration-200 ease-out motion-reduce:transition-none [pointer-events:none]"
             />
           );
         })}
+        {/* The selected state's outline, drawn after every state so its
+          * neighbors' white borders can't cover part of it. */}
+        {selectedFips && pathByFips.get(selectedFips) && (
+          <path
+            d={pathByFips.get(selectedFips)}
+            fill="none"
+            stroke="#1F2E4D"
+            strokeWidth={2}
+            strokeLinejoin="round"
+            className="[pointer-events:none]"
+          />
+        )}
         {/* Hit layer: one transparent, never-transitioning path per state,
           * stacked on top of the visual layer. Owns the interaction handlers
           * and a11y. data-fips lives here (not on the visual paths) so the

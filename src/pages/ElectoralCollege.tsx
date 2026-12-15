@@ -469,9 +469,9 @@ function ECMap({ topology, states, view }: { topology: Topology; states: Compute
               key={i}
               d={pathGen(f) || ''}
               fill={fill}
-              stroke={hover === f.properties.name ? '#1F2E4D' : '#fff'}
-              strokeWidth={hover === f.properties.name ? 1.5 : 0.75}
-              className="cursor-pointer transition-[stroke-width,fill] duration-150"
+              stroke="#fff"
+              strokeWidth={0.75}
+              className="cursor-pointer transition-[fill] duration-150"
               onMouseEnter={() => setHover(f.properties.name)}
               onMouseLeave={() => setHover(null)}
               onFocus={() => setHover(f.properties.name)}
@@ -481,6 +481,17 @@ function ECMap({ topology, states, view }: { topology: Topology; states: Compute
             />
           );
         })}
+        {/* Hover outline last, so neighbors' white borders can't cover it. */}
+        {hover && (
+          <path
+            d={pathGen(geojson.features.find((f) => f.properties.name === hover)!) || ''}
+            fill="none"
+            stroke="#1F2E4D"
+            strokeWidth={1.5}
+            strokeLinejoin="round"
+            pointerEvents="none"
+          />
+        )}
       </svg>
       {hovered && (
         <div className="absolute top-2 right-2 w-52 bg-white/95 backdrop-blur-sm border border-stone-200 rounded-xl px-3 py-2.5 shadow-lg text-sm pointer-events-none">
