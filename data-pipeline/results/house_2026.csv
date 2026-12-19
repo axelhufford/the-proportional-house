@@ -1,7 +1,7 @@
 code,status,d_votes,r_votes,other_votes,d_seats,r_seats,other_seats,reporting_pct,reporting_source,uncontested_districts,source_url,as_of,note
 AK,certified,22734,136402,127882,0,1,,,,,https://www.elections.alaska.gov/enr/26GENR/results/ElectionSummaryReportRPT.pdf,2026-11-23T12:00:00-05:00,
 AL,certified,764046,915319,1829,2,5,,,,,https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf,2026-11-23T12:00:00-05:00,
-AR,provisional,349872,513912,15382,0,4,,100,AP,,https://www.nbcnews.com/politics/2026-elections/arkansas-house-results,2026-11-19T23:41:54Z,
+AR,certified,349872,513912,15382,0,4,,,,,https://arkansas.tally-enr.com/,2026-11-24T12:00:00-05:00,
 AZ,certified,1394467,1116624,49027,5,4,,,,,https://app.enhancedvoting.com/results/public/Arizona/110326GeneralElection,2026-11-23T12:00:00-05:00,
 CA,certified,8940675,3817468,114581,48,4,,,,10,https://elections.cdn.sos.ca.gov/statewide-elections/2026-general/sov/43-us-rep.pdf,2026-12-11T12:00:00-05:00,
 CO,certified,1608749,969257,98042,7,1,,,,,https://www.coloradosos.gov/pubs/elections/Results/2026/2026GeneralStateAbstractofResultsCast.pdf,2026-11-27T12:00:00-05:00,

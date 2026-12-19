@@ -1,6 +1,7 @@
 code,source_url,official_on,basis
 AK,https://www.elections.alaska.gov/enr/26GENR/results/ElectionSummaryReportRPT.pdf,2026-11-23,"Headed ""Official Results""; certified Nov 23 (Anchorage Daily News). First-choice votes"
 AL,https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf,2026-11-23,State Canvassing Board certification
+AR,https://arkansas.tally-enr.com/,2026-11-24,"Secretary of State results site, flagged official in its data; governor's Nov 24 proclamation cites the Secretary of State's certification. The proclamation prints 192,101 for Womack (AR-03), a misprint: it would put House votes above the 895,505 ballots cast, so the results site's 127,497 is used"
 AZ,https://app.enhancedvoting.com/results/public/Arizona/110326GeneralElection,2026-11-23,Marked official by the state; certified Nov 23
 CA,https://elections.cdn.sos.ca.gov/statewide-elections/2026-general/sov/43-us-rep.pdf,2026-12-11,"Statement of Vote, certified by the Secretary of State; votes from its data file csv-voter-nominated.xlsx"
 CO,https://www.coloradosos.gov/pubs/elections/Results/2026/2026GeneralStateAbstractofResultsCast.pdf,2026-11-27,Certified state abstract of votes cast
