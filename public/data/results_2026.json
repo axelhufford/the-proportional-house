@@ -1,17 +1,17 @@
 {
   "meta": {
-    "generated_at": "2026-12-13T20:58:22.494374+00:00",
+    "generated_at": "2026-12-20T11:42:28.754404+00:00",
     "cycle": 2026,
     "election_date": "2026-11-03",
     "source_file": "data-pipeline/results/house_2026.csv",
     "method": "sainte-lague",
-    "as_of": "2026-12-10T19:19:49Z",
-    "checked_at": "2026-12-13T14:27:40Z",
+    "as_of": "2026-12-17T12:00:00-05:00",
+    "checked_at": "2026-12-19T14:05:26Z",
     "rehearsal": false,
     "status_counts": {
       "pending": 0,
-      "provisional": 50,
-      "certified": 0
+      "provisional": 2,
+      "certified": 48
     },
     "seats_called": 435,
     "all_called": true,
@@ -31,11 +31,11 @@
       "pending_seats": 0
     },
     "votes": {
-      "d": 67233183,
-      "r": 50285153,
+      "d": 67331022,
+      "r": 50339771,
       "other": null
     },
-    "two_party_d_margin_points": 14.422,
+    "two_party_d_margin_points": 14.44,
     "all_votes_d_margin_points": null
   },
   "states": [
@@ -44,7 +44,7 @@
       "code": "AK",
       "name": "Alaska",
       "seats": 1,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 0,
         "r_seats": 1,
@@ -52,22 +52,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 22669,
-        "r": 136215,
-        "other": 127661
+        "d": 22734,
+        "r": 136402,
+        "other": 127882
       },
       "two_party_share": {
-        "d_share": 0.142676,
-        "r_share": 0.857324
+        "d_share": 0.142859,
+        "r_share": 0.857141
       },
       "under_pr": {
         "d_seats": 0,
         "r_seats": 1
       },
-      "reporting_pct": 99.3,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/alaska-house-results",
-      "as_of": "2026-11-18T05:23:27Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://www.elections.alaska.gov/enr/26GENR/results/ElectionSummaryReportRPT.pdf",
+      "as_of": "2026-11-23T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -83,7 +83,7 @@
       "code": "AL",
       "name": "Alabama",
       "seats": 7,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 2,
         "r_seats": 5,
@@ -93,7 +93,7 @@
       "votes": {
         "d": 764046,
         "r": 915319,
-        "other": null
+        "other": 1829
       },
       "two_party_share": {
         "d_share": 0.454961,
@@ -103,10 +103,10 @@
         "d_seats": 3,
         "r_seats": 4
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/alabama-house-results",
-      "as_of": "2026-11-25T05:16:36Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf",
+      "as_of": "2026-11-23T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -122,7 +122,7 @@
       "code": "AR",
       "name": "Arkansas",
       "seats": 4,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 0,
         "r_seats": 4,
@@ -142,10 +142,10 @@
         "d_seats": 2,
         "r_seats": 2
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/arkansas-house-results",
-      "as_of": "2026-11-19T23:41:54Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://arkansas.tally-enr.com/",
+      "as_of": "2026-11-24T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -161,7 +161,7 @@
       "code": "AZ",
       "name": "Arizona",
       "seats": 9,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 5,
         "r_seats": 4,
@@ -171,7 +171,7 @@
       "votes": {
         "d": 1394467,
         "r": 1116624,
-        "other": 44618
+        "other": 49027
       },
       "two_party_share": {
         "d_share": 0.555323,
@@ -181,10 +181,10 @@
         "d_seats": 5,
         "r_seats": 4
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/arizona-house-results",
-      "as_of": "2026-11-25T05:16:36Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://app.enhancedvoting.com/results/public/Arizona/110326GeneralElection",
+      "as_of": "2026-11-23T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -200,7 +200,7 @@
       "code": "CA",
       "name": "California",
       "seats": 52,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 48,
         "r_seats": 4,
@@ -208,7 +208,7 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 8940673,
+        "d": 8940675,
         "r": 3817468,
         "other": 114581
       },
@@ -220,10 +220,10 @@
         "d_seats": 36,
         "r_seats": 16
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/california-house-results",
-      "as_of": "2026-12-07T22:20:45Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://elections.cdn.sos.ca.gov/statewide-elections/2026-general/sov/43-us-rep.pdf",
+      "as_of": "2026-12-11T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": 10,
@@ -239,7 +239,7 @@
       "code": "CO",
       "name": "Colorado",
       "seats": 8,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 7,
         "r_seats": 1,
@@ -247,22 +247,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 1608744,
-        "r": 969169,
-        "other": 97827
+        "d": 1608749,
+        "r": 969257,
+        "other": 98042
       },
       "two_party_share": {
-        "d_share": 0.624049,
-        "r_share": 0.375951
+        "d_share": 0.624028,
+        "r_share": 0.375972
       },
       "under_pr": {
         "d_seats": 5,
         "r_seats": 3
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/colorado-house-results",
-      "as_of": "2026-12-01T14:12:22Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://www.coloradosos.gov/pubs/elections/Results/2026/2026GeneralStateAbstractofResultsCast.pdf",
+      "as_of": "2026-11-27T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -278,7 +278,7 @@
       "code": "CT",
       "name": "Connecticut",
       "seats": 5,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 5,
         "r_seats": 0,
@@ -286,22 +286,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 806418,
-        "r": 460277,
-        "other": 16351
+        "d": 806354,
+        "r": 460270,
+        "other": 17122
       },
       "two_party_share": {
-        "d_share": 0.636632,
-        "r_share": 0.363368
+        "d_share": 0.636617,
+        "r_share": 0.363383
       },
       "under_pr": {
         "d_seats": 3,
         "r_seats": 2
       },
-      "reporting_pct": 98.4,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/connecticut-house-results",
-      "as_of": "2026-11-27T15:50:24Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://ctemspublic.tgstg.net/",
+      "as_of": "2026-11-25T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -317,7 +317,7 @@
       "code": "DE",
       "name": "Delaware",
       "seats": 1,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 1,
         "r_seats": 0,
@@ -337,10 +337,10 @@
         "d_seats": 1,
         "r_seats": 0
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/delaware-house-results",
-      "as_of": "2026-11-11T00:32:19Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://elections.delaware.gov/results/enr/GE2026.html",
+      "as_of": "2026-11-10T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -356,7 +356,7 @@
       "code": "FL",
       "name": "Florida",
       "seats": 28,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 8,
         "r_seats": 20,
@@ -366,7 +366,7 @@
       "votes": {
         "d": 3868278,
         "r": 4041906,
-        "other": 94670
+        "other": 94871
       },
       "two_party_share": {
         "d_share": 0.489025,
@@ -376,10 +376,10 @@
         "d_seats": 14,
         "r_seats": 14
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/florida-house-results",
-      "as_of": "2026-11-17T05:43:30Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://floridaelectionwatch.gov/FederalOffices/USRepresentative",
+      "as_of": "2026-11-17T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": 1,
@@ -395,7 +395,7 @@
       "code": "GA",
       "name": "Georgia",
       "seats": 14,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 5,
         "r_seats": 9,
@@ -405,7 +405,7 @@
       "votes": {
         "d": 2344946,
         "r": 1826685,
-        "other": 338
+        "other": null
       },
       "two_party_share": {
         "d_share": 0.562117,
@@ -415,10 +415,10 @@
         "d_seats": 8,
         "r_seats": 6
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/georgia-house-results",
-      "as_of": "2026-11-21T14:04:23Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://results.sos.ga.gov/results/public/Georgia/elections/11032026GeneralAndSpecialElection",
+      "as_of": "2026-11-20T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -434,7 +434,7 @@
       "code": "HI",
       "name": "Hawaii",
       "seats": 2,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 2,
         "r_seats": 0,
@@ -454,10 +454,10 @@
         "d_seats": 1,
         "r_seats": 1
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/hawaii-house-results",
-      "as_of": "2026-11-24T21:10:41Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://elections.hawaii.gov/wp-content/results/2026%20General/histatewide.pdf",
+      "as_of": "2026-11-24T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -473,7 +473,7 @@
       "code": "IA",
       "name": "Iowa",
       "seats": 4,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 3,
         "r_seats": 1,
@@ -483,7 +483,7 @@
       "votes": {
         "d": 669151,
         "r": 651142,
-        "other": 29358
+        "other": 31142
       },
       "two_party_share": {
         "d_share": 0.50682,
@@ -493,10 +493,10 @@
         "d_seats": 2,
         "r_seats": 2
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/iowa-house-results",
-      "as_of": "2026-12-01T14:23:25Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://electionresults.iowa.gov/IA/127077/",
+      "as_of": "2026-11-24T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -512,7 +512,7 @@
       "code": "ID",
       "name": "Idaho",
       "seats": 2,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 0,
         "r_seats": 2,
@@ -532,10 +532,10 @@
         "d_seats": 1,
         "r_seats": 1
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/idaho-house-results",
-      "as_of": "2026-11-19T23:41:54Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://results.voteidaho.gov/results/public/id/elections/nov2026",
+      "as_of": "2026-11-24T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -551,7 +551,7 @@
       "code": "IL",
       "name": "Illinois",
       "seats": 17,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 14,
         "r_seats": 3,
@@ -559,22 +559,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 2643646,
-        "r": 1535231,
-        "other": 21052
+        "d": 2650582,
+        "r": 1539199,
+        "other": 21541
       },
       "two_party_share": {
-        "d_share": 0.632621,
-        "r_share": 0.367379
+        "d_share": 0.63263,
+        "r_share": 0.36737
       },
       "under_pr": {
         "d_seats": 11,
         "r_seats": 6
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/illinois-house-results",
-      "as_of": "2026-12-05T02:04:48Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://www.elections.il.gov/electionoperations/ElectionVoteTotals.aspx",
+      "as_of": "2026-12-04T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -629,7 +629,7 @@
       "code": "KS",
       "name": "Kansas",
       "seats": 4,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 1,
         "r_seats": 3,
@@ -637,22 +637,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 531893,
-        "r": 551423,
-        "other": 29815
+        "d": 532613,
+        "r": 552548,
+        "other": 29886
       },
       "two_party_share": {
-        "d_share": 0.490986,
-        "r_share": 0.509014
+        "d_share": 0.490815,
+        "r_share": 0.509185
       },
       "under_pr": {
         "d_seats": 2,
         "r_seats": 2
       },
-      "reporting_pct": 99.9,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/kansas-house-results",
-      "as_of": "2026-11-18T05:23:27Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://sos.ks.gov/elections/26elec/2026-General-Election-Official-Vote-Totals.pdf",
+      "as_of": "2026-11-30T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -668,7 +668,7 @@
       "code": "KY",
       "name": "Kentucky",
       "seats": 6,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 2,
         "r_seats": 4,
@@ -678,7 +678,7 @@
       "votes": {
         "d": 622448,
         "r": 765230,
-        "other": 34692
+        "other": 35181
       },
       "two_party_share": {
         "d_share": 0.448554,
@@ -688,10 +688,10 @@
         "d_seats": 3,
         "r_seats": 3
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/kentucky-house-results",
-      "as_of": "2026-12-08T22:49:51Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://elect.ky.gov/results/2020-2029/Documents/2026%20General%20Certification%20of%20Vote%20Totals%20Final.pdf",
+      "as_of": "2026-11-18T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -707,7 +707,7 @@
       "code": "LA",
       "name": "Louisiana",
       "seats": 6,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 1,
         "r_seats": 5,
@@ -727,11 +727,11 @@
         "d_seats": 3,
         "r_seats": 3
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/louisiana-house-results",
-      "as_of": "2026-11-19T23:41:54Z",
-      "note": null,
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://voterportal.sos.la.gov/graphical",
+      "as_of": "2026-12-13T12:00:00-05:00",
+      "note": "Votes are from the November 3 election. Districts 5 and 6 were decided in a December 12 runoff; the seats shown are the runoff winners, but the runoff votes are not counted here, so every state is measured on the same day\u2019s vote.",
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
       "final_projection": {
@@ -746,7 +746,7 @@
       "code": "MA",
       "name": "Massachusetts",
       "seats": 9,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 9,
         "r_seats": 0,
@@ -756,7 +756,7 @@
       "votes": {
         "d": 1850587,
         "r": 519477,
-        "other": 112625
+        "other": 133865
       },
       "two_party_share": {
         "d_share": 0.780817,
@@ -766,10 +766,10 @@
         "d_seats": 7,
         "r_seats": 2
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/massachusetts-house-results",
-      "as_of": "2026-12-04T01:24:32Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://electionstats.state.ma.us/elections/search/year_from:2026/year_to:2026/office_id:5/stage:General",
+      "as_of": "2026-12-13T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": 4,
@@ -785,7 +785,7 @@
       "code": "MD",
       "name": "Maryland",
       "seats": 8,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 7,
         "r_seats": 1,
@@ -794,21 +794,21 @@
       },
       "votes": {
         "d": 1566918,
-        "r": 651280,
-        "other": 22621
+        "r": 651312,
+        "other": 29405
       },
       "two_party_share": {
-        "d_share": 0.706392,
-        "r_share": 0.293608
+        "d_share": 0.706382,
+        "r_share": 0.293618
       },
       "under_pr": {
         "d_seats": 6,
         "r_seats": 2
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/maryland-house-results",
-      "as_of": "2026-12-04T01:24:32Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://elections.maryland.gov/elections/2026/general_results/gen_results_2026_4.html",
+      "as_of": "2026-12-09T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -824,7 +824,7 @@
       "code": "ME",
       "name": "Maine",
       "seats": 2,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 1,
         "r_seats": 1,
@@ -832,22 +832,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 415297,
-        "r": 299882,
+        "d": 417083,
+        "r": 300574,
         "other": 125
       },
       "two_party_share": {
-        "d_share": 0.58069,
-        "r_share": 0.41931
+        "d_share": 0.581173,
+        "r_share": 0.418827
       },
       "under_pr": {
         "d_seats": 1,
         "r_seats": 1
       },
-      "reporting_pct": 98.4,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/maine-house-results",
-      "as_of": "2026-11-11T00:32:19Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://www.maine.gov/sos/elections-voting/election-results-data",
+      "as_of": "2026-11-23T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -863,7 +863,7 @@
       "code": "MI",
       "name": "Michigan",
       "seats": 13,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 9,
         "r_seats": 4,
@@ -873,7 +873,7 @@
       "votes": {
         "d": 2534125,
         "r": 2108297,
-        "other": 102690
+        "other": 102744
       },
       "two_party_share": {
         "d_share": 0.545863,
@@ -883,10 +883,10 @@
         "d_seats": 7,
         "r_seats": 6
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/michigan-house-results",
-      "as_of": "2026-12-01T14:23:25Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://mvic.sos.state.mi.us/votehistory/",
+      "as_of": "2026-11-23T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -902,7 +902,7 @@
       "code": "MN",
       "name": "Minnesota",
       "seats": 8,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 5,
         "r_seats": 3,
@@ -922,10 +922,10 @@
         "d_seats": 5,
         "r_seats": 3
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/minnesota-house-results",
-      "as_of": "2026-12-09T21:11:24Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://electionresultsfiles.sos.mn.gov/20261103/ushouse.txt",
+      "as_of": "2026-12-08T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -941,7 +941,7 @@
       "code": "MO",
       "name": "Missouri",
       "seats": 8,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 3,
         "r_seats": 5,
@@ -951,7 +951,7 @@
       "votes": {
         "d": 1011886,
         "r": 1024151,
-        "other": 59821
+        "other": 59943
       },
       "two_party_share": {
         "d_share": 0.496988,
@@ -961,10 +961,10 @@
         "d_seats": 4,
         "r_seats": 4
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/missouri-house-results",
-      "as_of": "2026-12-05T16:50:50Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://www.sos.mo.gov/CMSImages/ElectionResultsStatistics/ActualResults-November32026.pdf",
+      "as_of": "2026-12-10T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -980,7 +980,7 @@
       "code": "MS",
       "name": "Mississippi",
       "seats": 4,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 1,
         "r_seats": 3,
@@ -1000,10 +1000,10 @@
         "d_seats": 2,
         "r_seats": 2
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/mississippi-house-results",
-      "as_of": "2026-11-17T05:43:30Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://www.sos.ms.gov/Content/documents/Elections/results/Statewide%20Recapitulation%20Report2026.pdf",
+      "as_of": "2026-11-30T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1019,7 +1019,7 @@
       "code": "MT",
       "name": "Montana",
       "seats": 2,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 1,
         "r_seats": 1,
@@ -1039,10 +1039,10 @@
         "d_seats": 1,
         "r_seats": 1
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/montana-house-results",
-      "as_of": "2026-12-01T14:12:22Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://electionresults.mt.gov/resultsSW.aspx?type=FED&map=CTY",
+      "as_of": "2026-11-30T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1058,7 +1058,7 @@
       "code": "NC",
       "name": "North Carolina",
       "seats": 14,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 11,
         "r_seats": 3,
@@ -1066,9 +1066,9 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 2397772,
-        "r": 1758693,
-        "other": 52767
+        "d": 2397783,
+        "r": 1758700,
+        "other": 53038
       },
       "two_party_share": {
         "d_share": 0.576878,
@@ -1078,10 +1078,10 @@
         "d_seats": 8,
         "r_seats": 6
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/north-carolina-house-results",
-      "as_of": "2026-11-24T21:16:32Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip",
+      "as_of": "2026-11-30T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1097,7 +1097,7 @@
       "code": "ND",
       "name": "North Dakota",
       "seats": 1,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 0,
         "r_seats": 1,
@@ -1107,7 +1107,7 @@
       "votes": {
         "d": 86088,
         "r": 134636,
-        "other": 13904
+        "other": 14246
       },
       "two_party_share": {
         "d_share": 0.390026,
@@ -1117,10 +1117,10 @@
         "d_seats": 0,
         "r_seats": 1
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/north-dakota-house-results",
-      "as_of": "2026-11-19T08:48:55Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://resultsnd.sos.nd.gov/#election=348",
+      "as_of": "2026-11-18T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1136,7 +1136,7 @@
       "code": "NE",
       "name": "Nebraska",
       "seats": 3,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 1,
         "r_seats": 2,
@@ -1156,10 +1156,10 @@
         "d_seats": 1,
         "r_seats": 2
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/nebraska-house-results",
-      "as_of": "2026-12-01T14:12:22Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://electionresults.nebraska.gov/resultsSW.aspx?type=CG&map=DIST",
+      "as_of": "2026-11-30T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1214,7 +1214,7 @@
       "code": "NJ",
       "name": "New Jersey",
       "seats": 12,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 11,
         "r_seats": 1,
@@ -1234,10 +1234,10 @@
         "d_seats": 8,
         "r_seats": 4
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/new-jersey-house-results",
-      "as_of": "2026-12-09T21:11:24Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://www.nj.gov/state/elections/assets/pdf/election-results/2026/2026-official-general-results-us-house.pdf",
+      "as_of": "2026-12-02T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": 1,
@@ -1253,7 +1253,7 @@
       "code": "NM",
       "name": "New Mexico",
       "seats": 3,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 3,
         "r_seats": 0,
@@ -1273,10 +1273,10 @@
         "d_seats": 2,
         "r_seats": 1
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/new-mexico-house-results",
-      "as_of": "2026-11-25T05:16:36Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://electionresults.sos.nm.gov/resultsSW.aspx?type=FED&map=CTY&eid=2917",
+      "as_of": "2026-11-24T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1292,7 +1292,7 @@
       "code": "NV",
       "name": "Nevada",
       "seats": 4,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 4,
         "r_seats": 0,
@@ -1312,10 +1312,10 @@
         "d_seats": 2,
         "r_seats": 2
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/nevada-house-results",
-      "as_of": "2026-12-02T22:58:49Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://silverstateelection.nv.gov/",
+      "as_of": "2026-12-17T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1331,7 +1331,7 @@
       "code": "NY",
       "name": "New York",
       "seats": 26,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 20,
         "r_seats": 6,
@@ -1339,22 +1339,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 3845444,
-        "r": 2293009,
-        "other": 43239
+        "d": 3878975,
+        "r": 2310091,
+        "other": 43270
       },
       "two_party_share": {
-        "d_share": 0.626452,
-        "r_share": 0.373548
+        "d_share": 0.626746,
+        "r_share": 0.373254
       },
       "under_pr": {
         "d_seats": 16,
         "r_seats": 10
       },
-      "reporting_pct": 99.8,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/new-york-house-results",
-      "as_of": "2026-12-10T19:19:49Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://elections.ny.gov/certified-november-3-2026-general-election-results",
+      "as_of": "2026-12-09T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1370,7 +1370,7 @@
       "code": "OH",
       "name": "Ohio",
       "seats": 15,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 8,
         "r_seats": 7,
@@ -1380,7 +1380,7 @@
       "votes": {
         "d": 2373288,
         "r": 2205956,
-        "other": 53760
+        "other": 54290
       },
       "two_party_share": {
         "d_share": 0.518271,
@@ -1390,10 +1390,10 @@
         "d_seats": 8,
         "r_seats": 7
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/ohio-house-results",
-      "as_of": "2026-12-07T22:20:45Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://www.ohiosos.gov/assets/2026-11-03-certified-election-results.pdf",
+      "as_of": "2026-12-06T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1409,7 +1409,7 @@
       "code": "OK",
       "name": "Oklahoma",
       "seats": 5,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 0,
         "r_seats": 5,
@@ -1429,10 +1429,10 @@
         "d_seats": 2,
         "r_seats": 3
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/oklahoma-house-results",
-      "as_of": "2026-11-12T13:48:36Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://results.okelections.gov/OKER/?elecDate=20261103",
+      "as_of": "2026-11-10T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1448,7 +1448,7 @@
       "code": "OR",
       "name": "Oregon",
       "seats": 6,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 5,
         "r_seats": 1,
@@ -1456,22 +1456,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 1099604,
-        "r": 757204,
-        "other": 21660
+        "d": 1154665,
+        "r": 788134,
+        "other": 22799
       },
       "two_party_share": {
-        "d_share": 0.592201,
-        "r_share": 0.407799
+        "d_share": 0.594331,
+        "r_share": 0.405669
       },
       "under_pr": {
         "d_seats": 4,
         "r_seats": 2
       },
-      "reporting_pct": 93.9,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/oregon-house-results",
-      "as_of": "2026-11-11T00:32:19Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://sos.oregon.gov/elections/Documents/statistics/2026-November-General-Election-Official-Results.pdf",
+      "as_of": "2026-12-10T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1487,7 +1487,7 @@
       "code": "PA",
       "name": "Pennsylvania",
       "seats": 17,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 11,
         "r_seats": 6,
@@ -1507,10 +1507,10 @@
         "d_seats": 10,
         "r_seats": 7
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/pennsylvania-house-results",
-      "as_of": "2026-12-08T22:49:51Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://www.electionreturns.pa.gov/General/OfficeResults?officeId=11&ElectionID=117&ElectionType=G&IsActive=1",
+      "as_of": "2026-12-08T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": 1,
@@ -1526,7 +1526,7 @@
       "code": "RI",
       "name": "Rhode Island",
       "seats": 2,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 2,
         "r_seats": 0,
@@ -1546,10 +1546,10 @@
         "d_seats": 1,
         "r_seats": 1
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/rhode-island-house-results",
-      "as_of": "2026-11-25T05:16:36Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://electionresults.ri.gov/results/public/rhodeisland/elections/2026StatewideGeneralElection",
+      "as_of": "2026-11-24T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1565,7 +1565,7 @@
       "code": "SC",
       "name": "South Carolina",
       "seats": 7,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 2,
         "r_seats": 5,
@@ -1585,10 +1585,10 @@
         "d_seats": 3,
         "r_seats": 4
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/south-carolina-house-results",
-      "as_of": "2026-11-24T21:16:32Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://www.enr-scvotes.org/SC/127300/",
+      "as_of": "2026-11-16T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1604,7 +1604,7 @@
       "code": "SD",
       "name": "South Dakota",
       "seats": 1,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 0,
         "r_seats": 1,
@@ -1624,10 +1624,10 @@
         "d_seats": 0,
         "r_seats": 1
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/south-dakota-house-results",
-      "as_of": "2026-11-17T05:43:30Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://sdsos.gov/elections-voting/upcoming-elections/general-information/2026%20Election%20Assets/General/2026GeneralElectionStateCanvassandCertificate.pdf",
+      "as_of": "2026-11-10T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1643,7 +1643,7 @@
       "code": "TN",
       "name": "Tennessee",
       "seats": 9,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 1,
         "r_seats": 8,
@@ -1653,7 +1653,7 @@
       "votes": {
         "d": 896990,
         "r": 1096346,
-        "other": 39398
+        "other": 39412
       },
       "two_party_share": {
         "d_share": 0.449994,
@@ -1663,10 +1663,10 @@
         "d_seats": 4,
         "r_seats": 5
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/tennessee-house-results",
-      "as_of": "2026-12-02T21:44:43Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://sos-prod.tnsosgovfiles.com/s3fs-public/document/20261103ResultsbyOffice.pdf",
+      "as_of": "2026-12-01T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1682,7 +1682,7 @@
       "code": "TX",
       "name": "Texas",
       "seats": 38,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 14,
         "r_seats": 24,
@@ -1692,7 +1692,7 @@
       "votes": {
         "d": 5169219,
         "r": 4606430,
-        "other": 43733
+        "other": 43809
       },
       "two_party_share": {
         "d_share": 0.528785,
@@ -1702,10 +1702,10 @@
         "d_seats": 20,
         "r_seats": 18
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/texas-house-results",
-      "as_of": "2026-12-09T21:11:24Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://goelect.txelections.civixapps.com/ivis-enr-ui/races",
+      "as_of": "2026-12-08T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1721,7 +1721,7 @@
       "code": "UT",
       "name": "Utah",
       "seats": 4,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 1,
         "r_seats": 3,
@@ -1741,10 +1741,10 @@
         "d_seats": 2,
         "r_seats": 2
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/utah-house-results",
-      "as_of": "2026-11-24T21:16:32Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://electionresults.utah.gov/results/public/utah/elections/General11032026",
+      "as_of": "2026-12-07T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1760,7 +1760,7 @@
       "code": "VA",
       "name": "Virginia",
       "seats": 11,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 8,
         "r_seats": 3,
@@ -1780,10 +1780,10 @@
         "d_seats": 7,
         "r_seats": 4
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/virginia-house-results",
-      "as_of": "2026-12-07T22:20:45Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://enr.elections.virginia.gov/results/public/Virginia/elections/2026-November-General",
+      "as_of": "2026-12-07T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1799,7 +1799,7 @@
       "code": "VT",
       "name": "Vermont",
       "seats": 1,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 1,
         "r_seats": 0,
@@ -1809,7 +1809,7 @@
       "votes": {
         "d": 198758,
         "r": 94078,
-        "other": 11839
+        "other": 11828
       },
       "two_party_share": {
         "d_share": 0.678735,
@@ -1819,10 +1819,10 @@
         "d_seats": 1,
         "r_seats": 0
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/vermont-house-results",
-      "as_of": "2026-11-24T21:16:32Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://electionresults.vermont.gov/",
+      "as_of": "2026-11-17T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1838,7 +1838,7 @@
       "code": "WA",
       "name": "Washington",
       "seats": 10,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 8,
         "r_seats": 2,
@@ -1846,7 +1846,7 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 2013805,
+        "d": 2013806,
         "r": 1159963,
         "other": 13849
       },
@@ -1858,10 +1858,10 @@
         "d_seats": 6,
         "r_seats": 4
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/washington-house-results",
-      "as_of": "2026-12-01T14:12:22Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://www.sos.wa.gov/sites/default/files/2026-12/Official%20canvass%20of%20returns%20G2026_Certification%2012%2003%202026.pdf",
+      "as_of": "2026-12-03T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1877,7 +1877,7 @@
       "code": "WI",
       "name": "Wisconsin",
       "seats": 8,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 4,
         "r_seats": 4,
@@ -1885,22 +1885,22 @@
         "uncalled_seats": 0
       },
       "votes": {
-        "d": 1454885,
-        "r": 1106269,
-        "other": 25219
+        "d": 1454670,
+        "r": 1106783,
+        "other": 34784
       },
       "two_party_share": {
-        "d_share": 0.568058,
-        "r_share": 0.431942
+        "d_share": 0.567908,
+        "r_share": 0.432092
       },
       "under_pr": {
         "d_seats": 5,
         "r_seats": 3
       },
-      "reporting_pct": 99.9,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/wisconsin-house-results",
-      "as_of": "2026-12-01T14:12:22Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://elections.wi.gov/election-result/november-3-2026-general-election-results",
+      "as_of": "2026-11-30T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": 1,
@@ -1916,7 +1916,7 @@
       "code": "WV",
       "name": "West Virginia",
       "seats": 2,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 0,
         "r_seats": 2,
@@ -1936,10 +1936,10 @@
         "d_seats": 1,
         "r_seats": 1
       },
-      "reporting_pct": 99.3,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/west-virginia-house-results",
-      "as_of": "2026-11-11T00:32:19Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://results.enr.clarityelections.com/WV/127496/web.345435/#/summary",
+      "as_of": "2026-12-14T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1955,7 +1955,7 @@
       "code": "WY",
       "name": "Wyoming",
       "seats": 1,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 0,
         "r_seats": 1,
@@ -1965,7 +1965,7 @@
       "votes": {
         "d": 61689,
         "r": 99906,
-        "other": 21628
+        "other": 22659
       },
       "two_party_share": {
         "d_share": 0.381751,
@@ -1975,10 +1975,10 @@
         "d_seats": 0,
         "r_seats": 1
       },
-      "reporting_pct": 100.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/wyoming-house-results",
-      "as_of": "2026-11-11T00:32:19Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://sos.wyo.gov/Elections/Docs/2026/Results/General/2026_Wyoming_General_Election_Results.pdf",
+      "as_of": "2026-12-13T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -2002,7 +2002,7 @@
       "r_seats": 185,
       "pending_seats": 0
     },
-    "counted_two_party_d_margin_points": 14.422,
+    "counted_two_party_d_margin_points": 14.44,
     "provisional": true
   }
 }
