@@ -24,7 +24,7 @@ export function StateRetroHistory({ points }: { points: StateRetroPoint[] }) {
             <div
               key={p.year}
               className="flex-1 flex flex-col items-center gap-1"
-              title={`${p.year}: actual D ${p.actual_d}/R ${p.actual_r} · under PR D ${p.pr_d}/R ${p.pr_r}`}
+              title={`${p.year}: as elected D ${p.actual_d} / R ${p.actual_r}; under PR D ${p.pr_d} / R ${p.pr_r}`}
             >
               <span
                 className="text-xs font-semibold tabular-nums leading-none"
@@ -45,8 +45,8 @@ export function StateRetroHistory({ points }: { points: StateRetroPoint[] }) {
         })}
       </div>
       <p className="mt-2 text-xs text-stone-500">
-        Seats proportional allocation would have added each cycle, vs. the actual result (+D toward
-        Democrats, +R toward Republicans).
+        Seats each party would have gained under PR in each election, compared with the House
+        delegation voters elected.
       </p>
     </div>
   );
