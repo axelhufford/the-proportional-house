@@ -112,7 +112,8 @@ async function settle(root) {
   throw new Error(`not settled after ${LIMIT_MS / 1000} seconds`);
 }
 
-const DROP = 'script:not([type="application/ld+json"]), style, svg, canvas, input, select, textarea, label, [aria-hidden="true"], [role="tablist"], [role="radiogroup"], [role="tooltip"], [hidden]';
+// Controls and their labels ([data-interactive-hint]) mean nothing without JavaScript.
+const DROP = 'script:not([type="application/ld+json"]), style, svg, canvas, input, select, textarea, label, [aria-hidden="true"], [role="tablist"], [role="radiogroup"], [role="tooltip"], [hidden], [data-interactive-hint]';
 const KEEP_ATTRS = new Set(['href', 'scope', 'colspan', 'rowspan', 'datetime', 'type']);
 const ID_TAGS = new Set(['SECTION', 'LI', 'H2', 'H3']);
 const INLINE = new Set(['A', 'STRONG', 'EM', 'B', 'I', 'CODE', 'SUP', 'SUB', 'ABBR', 'TIME', 'BR']);

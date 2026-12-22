@@ -61,20 +61,16 @@ def _largest(cycle: dict, sign: int) -> tuple[int, list[str]]:
 
 
 def _largest_shifts(cycle: dict) -> str:
-    """'The largest shifts toward Democrats were three seats each in …; the
-    largest toward Republicans was five seats, in California.'"""
-    parts = []
-    for sign, party in ((1, "Democrats"), (-1, "Republicans")):
-        n, states = _largest(cycle, sign)
-        if n <= 0:
-            continue
-        count = f"{WORDS.get(n, n)} {seats_word(n)}"
-        parts.append(
-            f"the largest shift toward {party} was {count}, in {states[0]}" if len(states) == 1
-            else f"the largest shifts toward {party} were {count} each, in {_names(states)}"
-        )
-    text = "; ".join(parts)
-    return text[:1].upper() + text[1:] + "." if text else ""
+    """'The largest shifts toward Democrats were three seats each in …. Other
+    states moved the other way, led by California with five seats toward
+    Republicans.' The same sentences as the 2016 note in src/pages/Home.tsx."""
+    d, d_states = _largest(cycle, 1)
+    r, r_states = _largest(cycle, -1)
+    d_count, r_count = (f"{WORDS.get(n, n)} {seats_word(n)}" for n in (d, r))
+    first = (f"The largest shift toward Democrats was {d_count} in {d_states[0]}." if len(d_states) == 1
+             else f"The largest shifts toward Democrats were {d_count} each in {_names(d_states)}.")
+    each = " each" if len(r_states) > 1 else ""
+    return f"{first} Other states moved the other way, led by {_names(r_states)} with {r_count}{each} toward Republicans."
 
 
 def _latest_results_html(results: dict | None) -> str:
@@ -96,10 +92,6 @@ def _latest_results_html(results: dict | None) -> str:
         f"    same votes give {split(pr['d_seats'], pr['r_seats'])}, {shift}.{status}\n"
         f'    See the <a href="/">{cycle} results</a>.</p>\n\n'
     )
-
-
-def _lower_first(text: str) -> str:
-    return text[:1].lower() + text[1:]
 
 
 def build_html(retro: dict, results: dict | None = None) -> str:
@@ -172,21 +164,20 @@ def build_html(retro: dict, results: dict | None = None) -> str:
 {rows}    </tbody>
   </table>
 
-  <p>In 2018, 2020, 2022 and 2024 the proportional result is within two seats of the actual one. The
-    exception is <strong>2016</strong>.</p>
+  <p>In four of these five elections the shift is two seats or fewer. The exception is <strong>2016</strong>.</p>
 
   <h2>Why 2016 is the exception</h2>
   <p>In 2016, Democrats won about {d_vote}% of the two-party House vote but {d_seats}% of the seats: {seats16["actual"]["d_seats"]}
     of {seats16["seats"]}. Under proportional representation they would have won {seats16["projected_pr"]["d_seats"]}.
     {_largest_shifts(c16)}</p>
-  <p>District lines are part of the explanation, and so is where voters live. Democratic voters are
-    concentrated in cities, which gives the party very large margins in some districts and fewer votes
-    elsewhere. Some races also had no Democrat or no Republican, which changes the statewide vote the
-    seats are divided by.</p>
+  <p>District lines are only part of the explanation. Democratic voters are concentrated in cities, so the
+    party wins some districts by very large margins. Some races also had only one major party on the
+    ballot. Pennsylvania&rsquo;s map was struck down and redrawn before the 2018 election.</p>
 
   <h2>After 2016</h2>
-  <p>From 2018 to 2024, shifts toward each party in different states nearly cancelled out nationally. They
-    were still large in some states. In 2024 {_lower_first(_largest_shifts(retro["cycles"]["2024"]))}</p>
+  <p>From 2018 to 2024, shifts toward each party in different states nearly canceled out, and the
+    proportional result was within two seats of the actual one each time. Some states
+    still shifted by more than that in 2024. {_largest_shifts(retro["cycles"]["2024"])}</p>
 
 {_latest_results_html(results)}  <p><a class="cta" href="/retrospective">Open the retrospective map&nbsp;&rarr;</a></p>
 

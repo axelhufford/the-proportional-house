@@ -28,8 +28,8 @@ def text(**kw) -> str:
 def test_the_2016_text_is_computed_from_the_data():
     page = text()
     assert "about 49% of the two-party House vote but 45% of the seats: 194 of 435" in page
-    assert "three seats each, in North Carolina, Ohio, Pennsylvania and Texas" in page
-    assert "five seats, in California" in page
+    assert "three seats each in North Carolina, Ohio, Pennsylvania and Texas" in page
+    assert "led by California with five seats toward Republicans" in page
 
 
 def test_2026_is_provisional_until_every_state_certifies():

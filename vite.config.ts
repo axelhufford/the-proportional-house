@@ -306,7 +306,7 @@ function writeEmbedShells(outDir: string, template: string): void {
  * public/data/meta.json — makes the URL change whenever the numbers do, so they
  * re-fetch. Runs in transformIndexHtml, so the per-route clones that
  * prerenderRouteMeta makes from the built index.html inherit the stamped URL.
- * (The pipeline stamps the same date on the retrospectives + per-state pages.)
+ * (The pipeline stamps the same date on the per-state pages.)
  */
 function ogCacheBust(): Plugin {
   let version = '';
