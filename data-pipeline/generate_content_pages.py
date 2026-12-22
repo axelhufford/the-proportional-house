@@ -156,8 +156,8 @@ def build_html(retro: dict, results: dict | None = None) -> str:
   <p>For each U.S. House election from 2016 to 2024, this page takes the <strong>actual statewide
     vote</strong> and asks how the seats would have split if every state had divided its seats
     <strong>in proportion to it</strong>, using the Sainte-Lagu&euml; method (a standard formula for turning
-    votes into whole seats). No polling or projection is involved. The last column shows how far
-    winner-take-all districts moved the result from a proportional one.</p>
+    votes into whole seats). No polling or projection is involved. The last column shows the
+    net change in seats nationwide under proportional representation, and which party gains.</p>
 
   <table>
     <thead><tr><th scope="col">Election</th><th scope="col">As elected</th><th scope="col">Under PR</th><th scope="col">Shift under PR</th></tr></thead>
