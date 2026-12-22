@@ -61,6 +61,17 @@ describe('stateShare', () => {
     expect(s.url).toBe(currentUrl);
   });
 
+  it('names an extra party even when it wins no seat in the state', () => {
+    const party = { id: 'PROG', label: 'Progressive', color: '#15803d', draw_from: { D: 0.85, R: 0.15 } };
+    const sandboxState = buildSandboxPayload(projection, [{ party, national_share: 0.06 }], 0).states.find(
+      (x) => x.code === 'WY',
+    )!;
+    const state = projection.states.find((x) => x.code === 'WY')!;
+    expect(share(projection, 'sandbox', { sandboxState }, state).text).toContain(
+      'national House vote and votes for Progressive, proportional representation would give Wyoming D 0 / R 1',
+    );
+  });
+
   it('calls the frozen projection final', () => {
     expect(share(projection, 'current').text).toMatch(/^The final projection for 2026: /);
   });

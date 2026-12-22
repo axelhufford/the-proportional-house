@@ -40,10 +40,12 @@ export function stateShare(p: StateShareParams): { text: string; url: string } {
 
   if (viewMode === 'sandbox' && sandboxState) {
     const margin = fmtMargin(meta.generic_ballot_margin);
-    const scenario = [
+    const minors = sandboxState.parties.filter((x) => isMinorParty(x.party.id));
+    const scenario = new Intl.ListFormat('en-US').format([
       margin === 'Tie' ? 'a tied national House vote' : `${margin.startsWith('R') ? 'an' : 'a'} ${margin} national House vote`,
       ...(p.houseSize === DEFAULT_HOUSE_SIZE ? [] : [`a ${p.houseSize}-seat House`]),
-    ].join(' and ');
+      ...minors.map((x) => `votes for ${x.party.label}`),
+    ]);
     const won = sandboxState.parties.filter((x) => x.seats > 0);
     const seats = won.some((x) => isMinorParty(x.party.id))
       ? won.map((x) => `${isMinorParty(x.party.id) ? x.party.label : x.party.id} ${x.seats}`).join(' · ')
