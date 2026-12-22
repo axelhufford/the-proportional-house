@@ -41,10 +41,7 @@ async function load(url: string, timeoutMs: number): Promise<unknown> {
     controller.abort();
   }, timeoutMs);
   try {
-    // The mode and credentials let the browser use the early download that
-    // vite.config.ts puts in the page (PAGE_DATA). Without them it fetches the
-    // file again. They also mean this only works for the site's own files.
-    const res = await fetch(url, { signal: controller.signal, mode: 'no-cors', credentials: 'include' });
+    const res = await fetch(url, { signal: controller.signal, ...matchPreload() });
     if (!res.ok) {
       throw new Error(`Failed to load ${url}: ${res.status} ${res.statusText}`);
     }
@@ -57,4 +54,14 @@ async function load(url: string, timeoutMs: number): Promise<unknown> {
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * Safari uses the early downloads that vite.config.ts puts in the page (PAGE_DATA)
+ * only for a request with this mode and credentials; otherwise it fetches the file
+ * again. They work for the site's own files, so not in an embed whose sandboxed
+ * iframe takes away the site's origin.
+ */
+function matchPreload(): RequestInit {
+  return window.origin === 'null' ? {} : { mode: 'no-cors', credentials: 'include' };
 }

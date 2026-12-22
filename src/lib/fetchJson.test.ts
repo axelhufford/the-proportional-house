@@ -20,6 +20,16 @@ describe('fetchJson', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it('matches the page’s preloads, except in a sandboxed embed, where that would hide the data', async () => {
+    const fetch = vi.fn(async (_url: string, _init: RequestInit) => new Response('{}'));
+    vi.stubGlobal('fetch', fetch);
+    await fetchJson('/own.json');
+    expect(fetch.mock.calls[0][1]).toMatchObject({ mode: 'no-cors', credentials: 'include' });
+    vi.stubGlobal('origin', 'null');
+    await fetchJson('/sandboxed.json');
+    expect(fetch.mock.calls[1][1].mode).toBeUndefined();
+  });
+
   it('rejects on an HTTP error', async () => {
     vi.stubGlobal('fetch', async () => new Response('', { status: 404, statusText: 'Not Found' }));
     await expect(fetchJson('/x.json')).rejects.toThrow('Failed to load /x.json: 404 Not Found');
