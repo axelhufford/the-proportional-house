@@ -30,7 +30,8 @@ function build(topology: Topology) {
 const cache = new WeakMap<Topology, ReturnType<typeof build>>();
 
 /**
- * State outlines projected into the shared frame. Projecting them is the
+ * State outlines projected into the shared frame, from /data/states-10m.json (a
+ * copy of us-atlas@3's states-10m.json, from npm). Projecting them is the
  * slowest part of drawing a map, so it happens once per topology: Home's two
  * maps share the result, and no map repeats it when it redraws.
  */

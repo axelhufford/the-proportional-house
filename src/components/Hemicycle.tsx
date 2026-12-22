@@ -68,5 +68,3 @@ export function Hemicycle({ parties, ariaLabel, className }: Props) {
     </svg>
   );
 }
-
-export default Hemicycle;

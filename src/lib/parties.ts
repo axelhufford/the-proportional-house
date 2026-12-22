@@ -92,11 +92,6 @@ export function buildCustomParty(opts: {
   };
 }
 
-/** Convenience: look up a preset minor by id. */
-export function getPresetMinor(id: PresetMinorId): Party {
-  return PRESET_MINORS[id];
-}
-
 /**
  * Human-readable short name for a party. Used at display sites that want
  * a compact label:
