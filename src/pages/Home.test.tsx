@@ -138,11 +138,16 @@ describe('Home on a network that stalls files', () => {
   });
 
   it('shows a clear error when an essential file never arrives', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     stubFetch(['states-10m']);
     await open('/');
     expect(loading()).toBe(true);
     await settle(FETCH_TIMEOUT_MS);
-    expect(el.textContent).toContain('Timed out loading /data/states-10m.json');
+    expect(el.textContent).toContain('Couldn’t load the projection');
+    // The file path is for the console, not the reader.
+    expect(el.textContent).not.toContain('/data/');
+    expect(String(log.mock.calls[0][0])).toContain('Timed out loading /data/states-10m.json');
+    log.mockRestore();
   });
 
   it('never labels the 2024 fallback as another cycle', async () => {

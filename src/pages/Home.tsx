@@ -392,7 +392,7 @@ function HomeView({ onMetaChange }: HomeProps) {
 
   const [payload, setPayload] = useState<ProjectionPayload | null>(null);
   const [topology, setTopology] = useState<Topology | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
   const [selectedFips, setSelectedFips] = useState<string | null>(null);
   // Initialize view + color from URL on first render so deep links land in
   // the right mode without an intermediate flash. View comes from the path
@@ -553,7 +553,9 @@ function HomeView({ onMetaChange }: HomeProps) {
         onMetaChange?.(proj);
       })
       .catch((e) => {
-        if (alive) setError(e instanceof Error ? e.message : String(e));
+        if (!alive) return;
+        console.error(e);
+        setError(true);
       });
 
     // Optional: each fills in when it arrives, so one stalled file can't hold
@@ -1083,8 +1085,7 @@ function HomeView({ onMetaChange }: HomeProps) {
       <div className="max-w-2xl mx-auto px-6 py-12">
         <div className="bg-white border border-red-200 rounded-lg shadow-sm p-5">
           <h2 className="font-serif text-lg text-red-800">Couldn’t load the projection</h2>
-          <p className="text-sm text-stone-600 mt-1">{error}</p>
-          <p className="text-xs text-stone-500 mt-3">
+          <p className="text-sm text-stone-600 mt-1">
             Try refreshing. If this keeps happening, your network may be blocking or slowing this
             site, or an update may be in progress.
           </p>
