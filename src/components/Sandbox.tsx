@@ -152,7 +152,7 @@ export function Sandbox({
       {/* Quick scenarios — the approachable entry point. Navy outline pills set
         * them apart from the stone preset/method buttons below. */}
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-stone-500 font-medium self-center">Examples:</span>
+        <span data-interactive-hint="" className="text-stone-500 font-medium self-center">Examples:</span>
         {SANDBOX_SCENARIOS.map((s) => (
           <button
             key={s.id}
@@ -215,7 +215,7 @@ export function Sandbox({
         </div>
 
         <div className="mt-3 flex flex-wrap gap-2 text-xs">
-          <span className="text-stone-500 uppercase tracking-wider self-center">Presets:</span>
+          <span data-interactive-hint="" className="text-stone-500 uppercase tracking-wider self-center">Presets:</span>
           {PRESETS.map((p) => {
             const active = Math.abs(p.value - genericBallot) < STEP / 2;
             return (
