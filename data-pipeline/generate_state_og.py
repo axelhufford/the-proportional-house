@@ -611,7 +611,8 @@ def build_html_page(
   .states a, .states strong {{ white-space: nowrap; }}
   .states strong {{ color: var(--ink); }}
   @media (max-width: 480px) {{ tbody th .mut {{ display: block; }} tbody .mut {{ font-size: .72rem; }} }}
-  @media (min-width: 375px) and (max-width: 480px) {{ th, td {{ padding: .45rem .28rem; }} thead th, td:nth-child(2) {{ white-space: nowrap; }} }}
+  @media (min-width: 375px) and (max-width: 480px) {{ th, td {{ padding: .45rem .28rem; }} thead th {{ white-space: nowrap; }} }}
+  @media (min-width: 390px) and (max-width: 480px) {{ table {{ font-size: .8rem; }} td:nth-child(2) {{ white-space: nowrap; }} }}
 </style>
 </head>
 <body>
