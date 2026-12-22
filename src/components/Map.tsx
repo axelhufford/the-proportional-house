@@ -1,7 +1,5 @@
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { geoAlbersUsa, geoPath } from 'd3-geo';
-import { feature } from 'topojson-client';
-import type { FeatureCollection, Geometry } from 'geojson';
+import { MAP_H, MAP_W, stateShapes, type StateFeature } from '../lib/stateShapes';
 import type { Topology } from 'topojson-specification';
 import type { StateProjection, ColorMode } from '../lib/types';
 import type { PartyShare, SandboxPayload } from '../lib/sandboxTypes';
@@ -50,10 +48,6 @@ interface MapProps {
   smallStateButtons?: boolean;
 }
 
-interface StateFeatureProps {
-  name: string;
-}
-
 /** States with no data — and, on election results, states not yet reporting. */
 const NO_DATA_FILL = '#e5e7eb';
 /** Distortion-mode fill for a results state whose races aren't all called. */
@@ -62,8 +56,6 @@ const UNCALLED_FILL = '#d6d3d1';
 /** Northeast states a few pixels wide on a phone, north to south. */
 const SMALL_STATES = ['VT', 'NH', 'MA', 'RI', 'CT', 'NJ', 'DE', 'MD'];
 
-const WIDTH = 975;
-const HEIGHT = 610;
 
 function USMapInner({
   topology,
@@ -128,34 +120,11 @@ function USMapInner({
     return m;
   }, [sandboxPayload]);
 
-  const geojson = useMemo(() => {
-    return feature(topology, topology.objects.states) as unknown as FeatureCollection<
-      Geometry,
-      StateFeatureProps
-    >;
-  }, [topology]);
-
-  const pathGen = useMemo(() => {
-    const projection = geoAlbersUsa().fitSize([WIDTH, HEIGHT], geojson);
-    return geoPath(projection);
-  }, [geojson]);
-
-  // Serialized path data, keyed by FIPS. The geometry never changes, so these
-  // strings are computed once per topology — deliberately in their own memo
-  // rather than folded into `visuals` below, which also depends on colorMode
-  // and the sandbox payload.
-  //
-  // These used to be generated inline in the JSX, twice per state (visual layer
-  // + hit layer). That re-serialized all 102 paths out of the 114 KB topology
-  // on every render — including every mouse move across the map (setHoverFips)
-  // and every tick of the sandbox ballot slider.
-  const pathByFips = useMemo(() => {
-    const m = new Map<string, string>();
-    for (const f of geojson.features) {
-      m.set(String(f.id).padStart(2, '0'), pathGen(f) || '');
-    }
-    return m;
-  }, [geojson.features, pathGen]);
+  const { features, pathOf } = stateShapes(topology);
+  const pathByFips = useMemo(
+    () => new Map(features.map((f) => [String(f.id).padStart(2, '0'), pathOf(f)])),
+    [features, pathOf],
+  );
 
   const hovered = hoverFips ? projectionByFips.get(hoverFips) : null;
   // Place the card as soon as it mounts or its contents (and size) change.
@@ -169,7 +138,7 @@ function USMapInner({
   // Returning fillRef as a final string lets the JSX below stay simple.
   type StateVisual = {
     fips: string;
-    feature: (typeof geojson.features)[number];
+    feature: StateFeature;
     state: StateProjection | null;
     fillRef: string;
     ariaLabel?: string;
@@ -181,7 +150,7 @@ function USMapInner({
     const seenPatterns = new Map<string, PatternKey>();
     const hasMinors = !!sandboxPayload && sandboxPayload.minors.length > 0;
 
-    for (const f of geojson.features) {
+    for (const f of features) {
       const fips = String(f.id).padStart(2, '0');
       const state = projectionByFips.get(fips);
       if (!state) {
@@ -259,7 +228,7 @@ function USMapInner({
     }
 
     return { visuals: out, patterns: Array.from(seenPatterns.values()) };
-  }, [geojson.features, projectionByFips, sandboxByFips, colorMode, sandboxPayload, retroYear]);
+  }, [features, projectionByFips, sandboxByFips, colorMode, sandboxPayload, retroYear]);
 
   return (
     <>
@@ -271,7 +240,7 @@ function USMapInner({
           * an sr-only table with the same numbers as a linear summary. */}
         <svg
           role={onSelect ? undefined : 'img'}
-          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          viewBox={`0 0 ${MAP_W} ${MAP_H}`}
           className="w-full h-auto"
           aria-label={mapLabel({ sandboxPayload, retroYear })}
         >

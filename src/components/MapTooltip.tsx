@@ -1,8 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-
-/** The size of the drawing space the companion maps share. */
-export const MAP_W = 975;
-export const MAP_H = 610;
+import { MAP_H, MAP_W } from '../lib/stateShapes';
 
 /** The part of the drawing the card covers when it sits in the top right corner. */
 export function underCard([x, y]: [number, number]): boolean {

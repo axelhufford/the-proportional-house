@@ -1,11 +1,9 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { geoAlbersUsa, geoPath } from 'd3-geo';
-import { feature } from 'topojson-client';
-import type { FeatureCollection, Geometry } from 'geojson';
 import type { Topology } from 'topojson-specification';
 import { Hemicycle, type HemicycleParty } from '../components/Hemicycle';
-import { MAP_H, MAP_W, MapSpace, MapTooltip } from '../components/MapTooltip';
+import { MapSpace, MapTooltip } from '../components/MapTooltip';
+import { MAP_H, MAP_W, stateShapes } from '../lib/stateShapes';
 import { Reveal } from '../components/Reveal';
 import { ScrollArea } from '../components/ScrollArea';
 import { allocateN, type AllocationMethod } from '../lib/allocation';
@@ -458,14 +456,10 @@ function ECMap({ topology, states, view }: { topology: Topology; states: Compute
   const [hover, setHover] = useState<string | null>(null);
   const byName = useMemo(() => new Map(states.map((s) => [s.name, s])), [states]);
 
-  const geojson = useMemo(
-    () => feature(topology, topology.objects.states) as unknown as FeatureCollection<Geometry, { name: string }>,
-    [topology],
-  );
-  const pathGen = useMemo(() => geoPath(geoAlbersUsa().fitSize([MAP_W, MAP_H], geojson)), [geojson]);
+  const { features, pathGen, pathOf } = stateShapes(topology);
 
   const hovered = hover ? byName.get(hover) ?? null : null;
-  const hoverFeature = hover ? geojson.features.find((f) => f.properties.name === hover) : undefined;
+  const hoverFeature = hover ? features.find((f) => f.properties.name === hover) : undefined;
   const actualFill = (p: 'D' | 'R' | 'O') => (p === 'D' ? D_COLOR : p === 'R' ? R_COLOR : '#d6d3d1');
 
   return (
@@ -480,7 +474,7 @@ function ECMap({ topology, states, view }: { topology: Topology; states: Compute
             : 'Map of the actual Electoral College result by state'
         }
       >
-        {geojson.features.map((f, i) => {
+        {features.map((f, i) => {
           const st = byName.get(f.properties.name);
           let fill = '#e5e7eb';
           if (st) {
@@ -503,7 +497,7 @@ function ECMap({ topology, states, view }: { topology: Topology; states: Compute
           return (
             <path
               key={i}
-              d={pathGen(f) || ''}
+              d={pathOf(f)}
               fill={fill}
               stroke="#fff"
               strokeWidth={0.75}
@@ -521,7 +515,7 @@ function ECMap({ topology, states, view }: { topology: Topology; states: Compute
         {/* Hover outline last, so neighbors' white borders can't cover it. */}
         {hoverFeature && (
           <path
-            d={pathGen(hoverFeature) || ''}
+            d={pathOf(hoverFeature)}
             fill="none"
             stroke="#1F2E4D"
             strokeWidth={1.5}

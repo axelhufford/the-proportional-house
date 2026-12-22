@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { geoAlbersUsa, geoPath } from 'd3-geo';
-import { feature, merge } from 'topojson-client';
-import type { FeatureCollection, Geometry } from 'geojson';
+import { merge } from 'topojson-client';
 import type { GeometryCollection, MultiPolygon, Polygon, Topology } from 'topojson-specification';
-import { MAP_H, MAP_W, MapSpace, MapTooltip } from '../components/MapTooltip';
+import { MapSpace, MapTooltip } from '../components/MapTooltip';
+import { MAP_H, MAP_W, stateShapes } from '../lib/stateShapes';
 import { Reveal } from '../components/Reveal';
 import { ScrollArea } from '../components/ScrollArea';
 import { distortionColor } from '../lib/colors';
@@ -281,11 +280,7 @@ function SenateMap({
 }) {
   const [hover, setHover] = useState<string | null>(null);
   const byName = useMemo(() => new Map(states.map((s) => [s.name, s])), [states]);
-  const geojson = useMemo(
-    () => feature(topology, topology.objects.states) as unknown as FeatureCollection<Geometry, { name: string }>,
-    [topology],
-  );
-  const pathGen = useMemo(() => geoPath(geoAlbersUsa().fitSize([MAP_W, MAP_H], geojson)), [geojson]);
+  const { features, pathGen, pathOf } = stateShapes(topology);
   const hovered = hover ? byName.get(hover) ?? null : null;
   // One outline around the whole selected majority, not one per state: where
   // two selected states meet, their border stays white like every other.
@@ -298,7 +293,7 @@ function SenateMap({
     });
     return picked.length ? pathGen(merge(topology, picked)) || '' : '';
   }, [topology, byName, highlight, pathGen]);
-  const hoverFeature = hover ? geojson.features.find((f) => f.properties.name === hover) : undefined;
+  const hoverFeature = hover ? features.find((f) => f.properties.name === hover) : undefined;
 
   return (
     <div className="relative mt-3">
@@ -307,13 +302,13 @@ function SenateMap({
         * leaving them in the tab order. See the note in src/components/Map.tsx.
         * The sr-only table below is the linear fallback. */}
       <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="w-full h-auto" aria-label="Map of U.S. Senate representation per person by state">
-        {geojson.features.map((f, i) => {
+        {features.map((f, i) => {
           const st = byName.get(f.properties.name);
           const fill = st ? distortionColor(repSignal(st.representation_index)) : '#e5e7eb';
           return (
             <path
               key={i}
-              d={pathGen(f) || ''}
+              d={pathOf(f)}
               fill={fill}
               stroke="#fff"
               strokeWidth={0.75}
@@ -336,7 +331,7 @@ function SenateMap({
           <path d={majorityOutline} fill="none" stroke="#1F2E4D" strokeWidth={1.25} strokeLinejoin="round" pointerEvents="none" />
         )}
         {hoverFeature && (
-          <path d={pathGen(hoverFeature) || ''} fill="none" stroke="#1F2E4D" strokeWidth={1.5} strokeLinejoin="round" pointerEvents="none" />
+          <path d={pathOf(hoverFeature)} fill="none" stroke="#1F2E4D" strokeWidth={1.5} strokeLinejoin="round" pointerEvents="none" />
         )}
       </svg>
 

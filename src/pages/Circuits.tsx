@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { geoAlbersUsa, geoPath } from 'd3-geo';
-import { feature } from 'topojson-client';
-import type { FeatureCollection, Geometry } from 'geojson';
 import type { Topology } from 'topojson-specification';
-import { MAP_H, MAP_W, MapSpace, MapTooltip } from '../components/MapTooltip';
+import { MapSpace, MapTooltip } from '../components/MapTooltip';
+import { MAP_H, MAP_W, stateShapes } from '../lib/stateShapes';
 import { Reveal } from '../components/Reveal';
 import { ScrollArea } from '../components/ScrollArea';
 import { fetchJson } from '../lib/fetchJson';
@@ -258,20 +256,16 @@ function CircuitMap({
 
   // states-10m features carry a 2-digit FIPS id and a name; we color by postal
   // code, so map name → postal via the by_state keys is indirect. Use FIPS→code.
-  const geojson = useMemo(
-    () => feature(topology, topology.objects.states) as unknown as FeatureCollection<Geometry, { name: string }>,
-    [topology],
-  );
-  const pathGen = useMemo(() => geoPath(geoAlbersUsa().fitSize([MAP_W, MAP_H], geojson)), [geojson]);
+  const { features, pathGen, pathOf } = stateShapes(topology);
 
   const codeForName = (name: string) => NAME_TO_CODE[name];
   const hovered = hover ? labelByState.get(codeForName(hover) ?? '') ?? null : null;
-  const hoverFeature = hover ? geojson.features.find((f) => f.properties.name === hover) : undefined;
+  const hoverFeature = hover ? features.find((f) => f.properties.name === hover) : undefined;
 
   // Screen-reader / keyboard tabular fallback: every mapped state with its
   // circuit, circuit population, and people per judge (respecting the seniors
   // toggle). Mirrors what a sighted user reads by hovering each state.
-  const srRows = geojson.features
+  const srRows = features
     .map((f) => {
       const info = labelByState.get(codeForName(f.properties.name) ?? '');
       return info ? { name: f.properties.name, ...info } : null;
@@ -292,7 +286,7 @@ function CircuitMap({
         * focusable per-state paths from the accessibility tree while leaving
         * them in the tab order. See the note in src/components/Map.tsx. */}
       <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="w-full h-auto" aria-label="Map of the U.S. courts of appeals circuits by state">
-        {geojson.features.map((f, i) => {
+        {features.map((f, i) => {
           const code = codeForName(f.properties.name);
           const cid = code ? group.by_state[code] : undefined;
           const info = code ? labelByState.get(code) : undefined;
@@ -306,7 +300,7 @@ function CircuitMap({
           return (
             <path
               key={i}
-              d={pathGen(f) || ''}
+              d={pathOf(f)}
               fill={fill}
               stroke="#fff"
               strokeWidth={0.75}
@@ -324,7 +318,7 @@ function CircuitMap({
         {/* Hover outline last, so neighbors' white borders can't cover it. */}
         {hoverFeature && (
           <path
-            d={pathGen(hoverFeature) || ''}
+            d={pathOf(hoverFeature)}
             fill="none"
             stroke="#1F2E4D"
             strokeWidth={1.5}

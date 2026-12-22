@@ -1,7 +1,6 @@
-import { geoAlbersUsa, geoPath } from 'd3-geo';
-import { feature } from 'topojson-client';
-import type { FeatureCollection, Geometry, Position } from 'geojson';
+import type { Position } from 'geojson';
 import type { Topology } from 'topojson-specification';
+import { MAP_H, MAP_W, stateShapes } from './stateShapes';
 
 /**
  * Seat-dot map geometry — one dot per House seat, drawn inside its own state.
@@ -18,12 +17,10 @@ import type { Topology } from 'topojson-specification';
  * states need one is computed from capacity, not hardcoded; the test pins the
  * resulting set so a pitch retune can't silently move a state.
  *
- * Coordinate space: the main map's 975×610 geoAlbersUsa frame (see Map.tsx
- * and stateSilhouettes.ts), widened on the right to fit the callouts.
+ * Coordinate space: the main map's 975×610 geoAlbersUsa frame
+ * (stateShapes.ts), widened on the right to fit the callouts.
  */
 
-const FRAME_WIDTH = 975;
-const FRAME_HEIGHT = 610;
 
 /** Center-to-center distance between neighboring dots, in frame units. */
 export const DOT_PITCH = 9;
@@ -241,15 +238,13 @@ function fitInState(geo: StateDotGeometry, n: number): Pt[] | null {
  * the topology, so callers compute it once and reuse it across data changes.
  */
 export function buildSeatDotGeometry(topology: Topology): SeatDotGeometry {
-  const geojson = feature(topology, topology.objects.states) as unknown as FeatureCollection<Geometry>;
-  const projection = geoAlbersUsa().fitSize([FRAME_WIDTH, FRAME_HEIGHT], geojson);
-  const pathGen = geoPath(projection);
+  const { features, projection, pathGen, pathOf } = stateShapes(topology);
   const project = (p: Position): Pt | null => projection([p[0], p[1]]) as Pt | null;
 
   const states = new Map<string, StateDotGeometry>();
-  for (const f of geojson.features) {
+  for (const f of features) {
     const fips = String(f.id ?? '').padStart(2, '0');
-    const path = pathGen(f);
+    const path = pathOf(f);
     if (!path) continue;
 
     const g = f.geometry;
@@ -321,14 +316,14 @@ export function placeSeatDots(
   // state reaching into that column (Maine) sets the floor the stack starts
   // below, so a callout never sits on top of another state.
   const callouts: SeatCallout[] = [];
-  let width = FRAME_WIDTH;
+  let width = MAP_W;
   if (overflow.length > 0) {
     const overflowFips = new Set(overflow.map((o) => o.del.fips));
     const columnX = Math.max(...overflow.map((o) => o.geo.bounds[1][0])) + CALLOUT_OFFSET_X;
     let floorY = 0;
     for (const geo of geometry.states.values()) {
       if (overflowFips.has(geo.fips)) continue;
-      if (geo.bounds[1][0] > columnX && geo.bounds[0][1] < FRAME_HEIGHT / 2) {
+      if (geo.bounds[1][0] > columnX && geo.bounds[0][1] < MAP_H / 2) {
         floorY = Math.max(floorY, geo.bounds[1][1] + CALLOUT_GAP_Y);
       }
     }
@@ -387,5 +382,5 @@ export function placeSeatDots(
     }
   }
 
-  return { dots, callouts, width: Math.ceil(width), height: FRAME_HEIGHT };
+  return { dots, callouts, width: Math.ceil(width), height: MAP_H };
 }

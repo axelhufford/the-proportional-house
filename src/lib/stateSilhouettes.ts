@@ -1,12 +1,10 @@
-import { geoAlbersUsa, geoPath } from 'd3-geo';
-import { feature } from 'topojson-client';
-import type { FeatureCollection, Geometry } from 'geojson';
 import type { Topology } from 'topojson-specification';
+import { stateShapes } from './stateShapes';
 
 /**
  * Per-state geographic silhouettes for small "shape chips" (e.g. the
  * /rankings rows). We reuse the *exact* projection the main choropleth uses
- * (geoAlbersUsa fit to a 975×610 frame — see src/components/Map.tsx) so:
+ * (geoAlbersUsa fit to a 975×610 frame, see stateShapes.ts) so:
  *
  *   - Alaska and Hawaii land in their familiar inset positions/scales.
  *   - The shapes match what users see on the big map (no second projection
@@ -17,8 +15,6 @@ import type { Topology } from 'topojson-specification';
  * little padding), so one path renders as a standalone silhouette.
  */
 
-const WIDTH = 975;
-const HEIGHT = 610;
 const PAD_FRACTION = 0.08; // breathing room around each shape, as a fraction of its larger side
 
 export interface StateSilhouette {
@@ -34,17 +30,12 @@ export interface StateSilhouette {
  * `fips` field on `StateProjection` and the map's lookup.
  */
 export function buildStateSilhouettes(topology: Topology): Map<string, StateSilhouette> {
-  const geojson = feature(
-    topology,
-    topology.objects.states,
-  ) as unknown as FeatureCollection<Geometry>;
-
-  const pathGen = geoPath(geoAlbersUsa().fitSize([WIDTH, HEIGHT], geojson));
+  const { features, pathGen, pathOf } = stateShapes(topology);
 
   const out = new Map<string, StateSilhouette>();
-  for (const f of geojson.features) {
+  for (const f of features) {
     const fips = String(f.id ?? '').padStart(2, '0');
-    const d = pathGen(f);
+    const d = pathOf(f);
     if (!d) continue;
 
     const [[x0, y0], [x1, y1]] = pathGen.bounds(f);
