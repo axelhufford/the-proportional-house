@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -130,6 +130,31 @@ function buildStateIndexNoscript(): string {
 }
 
 /**
+ * The data files a page shows nothing without. The browser asks for them as
+ * soon as the HTML arrives, alongside the scripts, instead of after the scripts
+ * have run (about half a second sooner on a slow phone).
+ *
+ * Only for pages that wait for their data. Rankings, Circuits and Senate show
+ * their text first, and there the early downloads delayed it by 0.2 seconds.
+ */
+const PAGE_DATA: Record<string, string[]> = {
+  '/': ['projection', 'states-10m', 'results'],
+  '/retrospective': ['projection', 'states-10m', 'retrospectives'],
+  '/sandbox': ['projection', 'states-10m'],
+  '/electoral-college': ['electoral_college', 'states-10m'],
+};
+
+function preloadPageData(html: string, page: string): string {
+  const cycle = readPublicMetaJson()?.election?.cycle;
+  const links = (PAGE_DATA[page] ?? [])
+    .map((name) => (name === 'results' ? `results_${cycle}` : name))
+    .filter((name) => existsSync(resolve(`public/data/${name}.json`)))
+    .map((name) => `    <link rel="preload" href="/data/${name}.json" as="fetch" crossorigin />\n`)
+    .join('');
+  return html.replace('  </head>', `${links}  </head>`);
+}
+
+/**
  * Build-time per-route meta prerender.
  *
  * This writes the head and a short <noscript> fallback; scripts/prerender.mjs then
@@ -211,7 +236,7 @@ function prerenderRouteMeta(): Plugin {
         if (!isHome) html = html.replace(/\/og-card\.png(\?v=[^"]*)?(?=")/g, '/og-site.png');
         const file =
           route.canonicalPath === '/' ? 'index.html' : `${route.canonicalPath.slice(1)}.html`;
-        writeFileSync(resolve(outDir, file), html);
+        writeFileSync(resolve(outDir, file), preloadPageData(html, route.canonicalPath));
       }
       writeEmbedShells(outDir, template);
     },
