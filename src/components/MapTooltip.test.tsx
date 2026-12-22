@@ -8,6 +8,7 @@ import { MapTooltip, underCard } from './MapTooltip';
 describe('MapTooltip', () => {
   it('moves to the left corner only for states the right corner would cover', () => {
     expect(underCard([920, 90])).toBe(true); // Maine
+    expect(underCard([650, 180])).toBe(true); // Michigan
     expect(underCard([110, 300])).toBe(false); // California
     expect(underCard([800, 520])).toBe(false); // Florida
   });

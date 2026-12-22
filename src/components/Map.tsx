@@ -1,4 +1,4 @@
-import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { MAP_H, MAP_W, stateShapes, type StateFeature } from '../lib/stateShapes';
 import type { Topology } from 'topojson-specification';
 import type { StateProjection, ColorMode } from '../lib/types';
@@ -95,6 +95,15 @@ function USMapInner({
     tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     tip.style.visibility = 'visible';
   }, []);
+  // iOS sends no mouseleave when a reader taps outside the map.
+  useEffect(() => {
+    if (!hoverFips || onSelect) return;
+    const dismiss = (e: PointerEvent) => {
+      if (!wrapRef.current?.contains(e.target as Node)) setHoverFips(null);
+    };
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [hoverFips, onSelect]);
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       const r = wrapRef.current?.getBoundingClientRect();
@@ -345,8 +354,21 @@ function USMapInner({
                 data-fips={v.fips}
                 onMouseEnter={() => setHoverFips(v.fips)}
                 onMouseLeave={() => setHoverFips(null)}
+                {...(!onSelect && {
+                  // In an embed a tap has only this card to show, and it sends no
+                  // pointermove to say where the card goes.
+                  onClick: (e: React.MouseEvent) => {
+                    const r = wrapRef.current?.getBoundingClientRect();
+                    if (r) pointer.current = { x: e.clientX - r.left, y: e.clientY - r.top };
+                    setHoverFips(v.fips);
+                    placeTip();
+                  },
+                })}
                 {...(onSelect && {
-                  onClick: () => onSelect(v.fips),
+                  onClick: () => {
+                    setHoverFips(null);
+                    onSelect(v.fips);
+                  },
                   role: 'button',
                   tabIndex: 0,
                   'aria-label': v.ariaLabel,

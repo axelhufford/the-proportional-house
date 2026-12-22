@@ -1,9 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { MAP_H, MAP_W } from '../lib/stateShapes';
 
-/** The part of the drawing the card covers when it sits in the top right corner. */
+/** The part of the drawing the card can cover from the top right corner. On tablets it takes a third of the width. */
 export function underCard([x, y]: [number, number]): boolean {
-  return x > MAP_W * 0.76 && y < MAP_H * 0.45;
+  return x > MAP_W * 0.55 && y < MAP_H * 0.55;
 }
 
 /** Holds the map's place while its outlines load, so nothing below it moves. */
@@ -24,7 +24,7 @@ interface Props {
  * parent must be the map's `relative` box. On phones the card is wider than
  * half the map, so it hangs below it (the surrounding card needs a z-index to
  * keep the next one from covering it); from sm up it takes the top right
- * corner, or the top left one when the state itself is in the Northeast.
+ * corner, or the top left one when the state itself is in the northeastern part of the map.
  */
 export function MapTooltip({ anchor, onDismiss, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);

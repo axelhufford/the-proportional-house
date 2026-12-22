@@ -109,6 +109,11 @@ function DelegationDotMapInner({ topology, title, proportional, actual, onSelect
     [geometry, shown.delegations],
   );
   const [hoverFips, setHoverFips] = useState<string | null>(null);
+  // The hover card would stay over the map after the state's panel closes.
+  const open = (fips: string) => {
+    setHoverFips(null);
+    onSelect(fips);
+  };
   const frameRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
 
@@ -283,7 +288,7 @@ function DelegationDotMapInner({ topology, title, proportional, actual, onSelect
                 className="cursor-pointer"
                 onMouseEnter={() => setHoverFips(geo.fips)}
                 onMouseLeave={() => setHoverFips(null)}
-                onClick={() => onSelect(geo.fips)}
+                onClick={() => open(geo.fips)}
               />
             ) : null,
           )}
@@ -298,7 +303,7 @@ function DelegationDotMapInner({ topology, title, proportional, actual, onSelect
               className="cursor-pointer"
               onMouseEnter={() => setHoverFips(c.fips)}
               onMouseLeave={() => setHoverFips(null)}
-              onClick={() => onSelect(c.fips)}
+              onClick={() => open(c.fips)}
             />
           ))}
         </svg>

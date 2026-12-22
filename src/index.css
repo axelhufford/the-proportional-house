@@ -145,6 +145,10 @@ svg :is(path, rect, circle, polygon)[role="button"]:focus-visible {
   stroke-width: 3;
   outline: none;
 }
+/* Chrome draws a blue box around a shape on any focus, a mouse click included. */
+svg :is(path, rect, circle, polygon, g)[tabindex]:focus:not(:focus-visible) {
+  outline: none;
+}
 /* Grouped chart bars (RetrospectiveTrend) outline their first shape, the
  * full-column hit target. A stroke on the <g> would be inherited by its text
  * and thicken the letters. */
