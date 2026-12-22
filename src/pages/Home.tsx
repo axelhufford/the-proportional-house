@@ -1289,7 +1289,6 @@ function HomeView({ onMetaChange }: HomeProps) {
               threshold={threshold}
               onMinorsChange={setMinors}
               onThresholdChange={setThreshold}
-              method={method}
               onMethodChange={handleMethodChange}
               effective={effective}
               onMmdMagnitudeChange={setMmdMagnitude}
