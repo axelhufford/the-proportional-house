@@ -13,8 +13,27 @@ export const FETCH_TIMEOUT_MS = 30_000;
  * Nor does plain fetch give up on a stalled connection by itself (some proxies hold
  * a response open indefinitely). The limit covers the body as well as the
  * headers, so the timer is cleared only after parsing.
+ *
+ * Callers that ask for the same file while it is still on its way share one
+ * request (the header search, the footer and the page all read
+ * projection.json). A later call asks again, so a retry gets fresh data. The
+ * result is shared too: treat it as read-only.
  */
-export async function fetchJson<T>(url: string, timeoutMs = FETCH_TIMEOUT_MS): Promise<T> {
+export function fetchJson<T>(url: string, timeoutMs = FETCH_TIMEOUT_MS): Promise<T> {
+  let request = inFlight.get(url);
+  if (!request) {
+    request = load(url, timeoutMs).finally(() => inFlight.delete(url));
+    inFlight.set(url, request);
+  }
+  return request as Promise<T>;
+}
+
+const inFlight = new Map<string, Promise<unknown>>();
+
+/** For tests that leave a request hanging on purpose. */
+export const forgetRequests = () => inFlight.clear();
+
+async function load(url: string, timeoutMs: number): Promise<unknown> {
   const controller = new AbortController();
   let timedOut = false;
   const timer = setTimeout(() => {
@@ -26,7 +45,7 @@ export async function fetchJson<T>(url: string, timeoutMs = FETCH_TIMEOUT_MS): P
     if (!res.ok) {
       throw new Error(`Failed to load ${url}: ${res.status} ${res.statusText}`);
     }
-    return (await res.json()) as T;
+    return await res.json();
   } catch (e) {
     if (timedOut) {
       throw new Error(`Timed out loading ${url} after ${Math.round(timeoutMs / 1000)} seconds`);

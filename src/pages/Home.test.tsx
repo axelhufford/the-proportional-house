@@ -3,7 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { Link, MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FETCH_TIMEOUT_MS } from '../lib/fetchJson';
+import { FETCH_TIMEOUT_MS, forgetRequests } from '../lib/fetchJson';
 import { Home } from './Home';
 
 // The shipped data files, with chosen ones stalled the way a filtering proxy
@@ -94,6 +94,7 @@ function setup() {
     el.remove();
     vi.useRealTimers();
     vi.unstubAllGlobals();
+    forgetRequests();
   });
 }
 

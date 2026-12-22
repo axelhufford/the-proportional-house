@@ -51,3 +51,17 @@ describe('fetchJson', () => {
     await check;
   });
 });
+
+describe('fetchJson, same file asked for twice', () => {
+  it('shares a request in flight, and asks again afterwards', async () => {
+    const fetchMock = vi.fn(async () => new Response('{"a":1}'));
+    vi.stubGlobal('fetch', fetchMock);
+    const [one, two] = await Promise.all([fetchJson('/data/x.json'), fetchJson('/data/x.json')]);
+    expect(one).toEqual({ a: 1 });
+    expect(two).toBe(one);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await fetchJson('/data/x.json');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    vi.unstubAllGlobals();
+  });
+});
