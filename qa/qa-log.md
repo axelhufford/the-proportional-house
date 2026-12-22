@@ -15,6 +15,8 @@ The owner's decisions in the final report. Not tested: real phones, Firefox, a r
 - **Vermont 2024:** pages about the 2024 election use the votes cast, D 67.6% / R 32.4%, not the presidential vote (66.0% / 34.0%). Seats are the same. The frozen projection, its 2024 baseline and the API keep the published figure, and so does the national margin of R+2.51; with Vermont's votes it would be R+2.48.
 - **Sandbox embeds:** `?ballot=8.9` is the 8.933 polling average, as in the Sandbox: 240/195, not 238/197.
 - **Past shares, rounded once:** retrospectives.json stored shares to four decimals and pages rounded again. It now stores six, like the baseline files. In the map's state panel 11 past results change by 0.1: DE 2016, IA 2018, CT and SC 2020, AR and KS 2022, CA, ID, KS, NY and PA 2024. On the state pages, four do: DE 2016, CT and SC 2020, PA 2024. All 250 now print the same in both places. No seats change.
+- **Rankings on the 2026 results:** the boards and table compare the House elected in 2026 with PR of the same vote, from results_2026.json only. Uncertified states are marked provisional and the marks clear by themselves. Three reviewers recomputed every rank and figure from the raw votes: no mismatches; four wording points fixed.
+- **One analytics property:** the state pages, retrospectives and 404 page carry the same Cloudflare tag as the app. Cloudflare's automatic tag, which reports to a second property, is to be turned off once these are live.
 
 ## Final review findings (full text: qa/local/fix/result3.json)
 | Sev | Problem | Status |
