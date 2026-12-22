@@ -3,7 +3,7 @@ import { geoAlbersUsa, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { FeatureCollection, Geometry } from 'geojson';
 import type { Topology } from 'topojson-specification';
-import { MAP_H, MAP_W, MapTooltip } from '../components/MapTooltip';
+import { MAP_H, MAP_W, MapSpace, MapTooltip } from '../components/MapTooltip';
 import { Reveal } from '../components/Reveal';
 import { ScrollArea } from '../components/ScrollArea';
 import { fetchJson } from '../lib/fetchJson';
@@ -63,6 +63,7 @@ export function Circuits() {
 
   const [data, setData] = useState<CircuitsPayload | null>(null);
   const [topology, setTopology] = useState<Topology | null>(null);
+  const [noMap, setNoMap] = useState(false);
   const [error, setError] = useState(false);
   const [view, setView] = useState<CircuitView>('current');
   const [showSeniors, setShowSeniors] = useState(false);
@@ -74,7 +75,7 @@ export function Circuits() {
         console.error(e);
         setError(true);
       });
-    fetchJson<Topology>('/data/states-10m.json').then(setTopology).catch(() => null);
+    fetchJson<Topology>('/data/states-10m.json').then(setTopology).catch(() => setNoMap(true));
   }, []);
 
   const group = data ? data[view] : null;
@@ -105,7 +106,6 @@ export function Circuits() {
         </p>
       </header>
 
-      {/* z-10: on phones the map's tooltip hangs over the card below. */}
       <Reveal className="relative z-10">
         <div className="mt-8 bg-white rounded-xl border border-stone-200 shadow-sm p-4 sm:p-6">
           <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-3">
@@ -122,7 +122,11 @@ export function Circuits() {
             <ViewToggle value={view} onChange={setView} />
           </div>
 
-          {topology && <CircuitMap topology={topology} group={group} colors={colors} showSeniors={showSeniors} view={view} />}
+          {topology ? (
+            <CircuitMap topology={topology} group={group} colors={colors} showSeniors={showSeniors} view={view} />
+          ) : (
+            !noMap && <MapSpace />
+          )}
         </div>
       </Reveal>
 
@@ -156,13 +160,13 @@ export function Circuits() {
             </p>
           )}
           <ScrollArea label="Circuits by population and judges" className="mt-3">
-            <table className="w-full text-[13px] sm:text-sm">
+            <table className="w-full text-[13px] max-[359px]:text-xs sm:text-sm">
               <thead className="text-xs sm:text-sm">
                 <tr className="text-left text-stone-500 border-b border-stone-200">
                   <th scope="col" className="py-1.5 pr-1 sm:pr-3 font-medium align-bottom">Circuit</th>
                   <th scope="col" className="py-1.5 px-1 sm:px-2 font-medium text-right align-bottom">Population</th>
                   <th scope="col" className="py-1.5 px-1 sm:px-2 font-medium text-right align-bottom">{showSeniors ? 'Judges (active + senior)' : 'Active judges'}</th>
-                  <th scope="col" className="py-1.5 pl-1 sm:pl-2 font-medium text-right align-bottom">People per judge</th>
+                  <th scope="col" className="py-1.5 pl-2 font-medium text-right align-bottom">People per judge</th>
                 </tr>
               </thead>
               <tbody>
@@ -184,7 +188,7 @@ export function Circuits() {
                         {judges}
                         {showSeniors && <span className="block text-[11px] text-stone-500">{c.active_judges} + {c.senior_judges}</span>}
                       </td>
-                      <td className="py-1.5 pl-1 sm:pl-2 text-right tabular-nums text-stone-700">
+                      <td className="py-1.5 pl-2 text-right tabular-nums text-stone-700">
                         {ppj ? fmt(ppj) : '—'}
                         {isDC && <span className="block text-[11px] text-stone-500">federal cases</span>}
                       </td>

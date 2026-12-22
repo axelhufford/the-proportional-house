@@ -4,7 +4,9 @@ import { geoAlbersUsa, geoPath } from 'd3-geo';
 import { feature, merge } from 'topojson-client';
 import type { FeatureCollection, Geometry } from 'geojson';
 import type { GeometryCollection, MultiPolygon, Polygon, Topology } from 'topojson-specification';
+import { MAP_H, MAP_W, MapSpace, MapTooltip } from '../components/MapTooltip';
 import { Reveal } from '../components/Reveal';
+import { ScrollArea } from '../components/ScrollArea';
 import { distortionColor } from '../lib/colors';
 import { fetchJson } from '../lib/fetchJson';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
@@ -16,6 +18,8 @@ const OVER_COLOR = '#5e3c99'; // purple — overrepresented (small states)
 const UNDER_COLOR = '#e66101'; // orange — underrepresented (big states)
 
 const fmt = (n: number) => n.toLocaleString('en-US');
+/** Always three decimals, so the table's figures line up: 9.02 → "9.020×". */
+const fmtIndex = (n: number) => `${n.toFixed(3)}×`;
 
 /** representation_index (~0.17–11.5) → a diverging signal in [-1, 1], log-scaled
  *  around the national average (1.0). index 8× → +1 (deep purple), 1/8× → −1 (deep orange). */
@@ -32,6 +36,7 @@ export function Senate() {
 
   const [data, setData] = useState<SenatePayload | null>(null);
   const [topology, setTopology] = useState<Topology | null>(null);
+  const [noMap, setNoMap] = useState(false);
   const [error, setError] = useState(false);
   const [n, setN] = useState<number | null>(null); // # of smallest states selected
 
@@ -45,7 +50,7 @@ export function Senate() {
         console.error(e);
         setError(true);
       });
-    fetchJson<Topology>('/data/states-10m.json').then(setTopology).catch(() => null);
+    fetchJson<Topology>('/data/states-10m.json').then(setTopology).catch(() => setNoMap(true));
   }, []);
 
   const sortedAsc = useMemo(
@@ -88,7 +93,7 @@ export function Senate() {
       </header>
 
       {/* Build-a-majority interactive + representation map */}
-      <Reveal>
+      <Reveal className="relative z-10">
         <div className="mt-8 bg-white rounded-xl border border-stone-200 shadow-sm p-4 sm:p-6">
           <h2 className="font-serif text-xl text-brand-navy">Build a Senate majority from the smallest states</h2>
           <p className="text-xs text-stone-500 mt-0.5">
@@ -119,7 +124,7 @@ export function Senate() {
             </div>
             <div className="sm:w-56 text-sm tabular-nums">
               <div>
-                <span className="font-semibold">{n}</span> smallest {n === 1 ? 'state' : 'states'}
+                <span className="font-semibold">{n}</span> {n === 50 ? 'states' : n === 1 ? 'smallest state' : 'smallest states'}
               </div>
               <div className="mt-0.5">
                 <span className={'font-semibold ' + (isMajority ? 'text-brand-navy' : 'text-stone-700')}>
@@ -139,7 +144,9 @@ export function Senate() {
               (isMajority ? 'bg-amber-50 border border-amber-200 text-amber-900' : 'bg-stone-50 border border-stone-200 text-stone-700')
             }
           >
-            {isMajority ? (
+            {n === 50 ? (
+              <>All 50 states elect all 100 senators.</>
+            ) : isMajority ? (
               <>
                 The <strong>{n} smallest states</strong> elect {cumSenators} of 100 senators, a majority, with{' '}
                 <strong>{(cumShare * 100).toFixed(1)}%</strong> of the population.
@@ -153,7 +160,11 @@ export function Senate() {
             )}
           </div>
 
-          {topology && <SenateMap topology={topology} states={data.states} highlight={selectedCodes} />}
+          {topology ? (
+            <SenateMap topology={topology} states={data.states} highlight={selectedCodes} />
+          ) : (
+            !noMap && <MapSpace />
+          )}
 
           {/* legend */}
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-stone-500">
@@ -257,9 +268,6 @@ export function Senate() {
 
 // --- Map -------------------------------------------------------------------
 
-const MAP_W = 975;
-const MAP_H = 610;
-
 function SenateMap({
   topology,
   states,
@@ -291,7 +299,7 @@ function SenateMap({
   const hoverFeature = hover ? geojson.features.find((f) => f.properties.name === hover) : undefined;
 
   return (
-    <div className="relative mt-4">
+    <div className="relative mt-3">
       {/* role="img" omitted deliberately — it would prune the labeled,
         * focusable per-state paths inside from the accessibility tree while
         * leaving them in the tab order. See the note in src/components/Map.tsx.
@@ -315,7 +323,7 @@ function SenateMap({
               role={st ? 'img' : undefined}
               aria-label={
                 st
-                  ? `${st.name}: ${st.representation_index}× the national-average Senate representation, ${fmt(st.people_per_senator)} people per senator`
+                  ? `${st.name}: ${fmtIndex(st.representation_index)} the national-average Senate representation, ${fmt(st.people_per_senator)} people per senator`
                   : undefined
               }
             />
@@ -353,21 +361,21 @@ function SenateMap({
                   <th scope="row">{s.name}</th>
                   <td>{fmt(s.population)}</td>
                   <td>{fmt(s.people_per_senator)}</td>
-                  <td>{s.representation_index}×</td>
+                  <td>{fmtIndex(s.representation_index)}</td>
                 </tr>
               ))}
           </tbody>
         </table>
       </div>
-      {hovered && (
-        <div className="absolute top-2 right-2 w-56 bg-white/95 backdrop-blur-sm border border-stone-200 rounded-xl px-3 py-2.5 shadow-lg text-sm pointer-events-none">
+      {hovered && hoverFeature && (
+        <MapTooltip anchor={pathGen.centroid(hoverFeature)} onDismiss={() => setHover(null)}>
           <div className="font-semibold text-stone-900">{hovered.name}</div>
           <div className="text-xs text-stone-500">{fmt(hovered.population)} people</div>
           <div className="mt-1 text-stone-700">{fmt(hovered.people_per_senator)} per senator</div>
           <div className="text-stone-700">
-            <span className="font-semibold">{hovered.representation_index}×</span> the national average
+            <span className="font-semibold">{fmtIndex(hovered.representation_index)}</span> the national average
           </div>
-        </div>
+        </MapTooltip>
       )}
     </div>
   );
@@ -377,33 +385,35 @@ function SenateMap({
 
 function RepTable({ title, states, color }: { title: string; states: SenateState[]; color: string }) {
   return (
-    <div>
+    <div className="min-w-0">
       <h3 className="text-sm font-semibold text-stone-900 flex items-center gap-2">
         <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: color }} aria-hidden="true" />
         {title}
       </h3>
-      <table className="w-full mt-2 text-sm">
-        <thead>
-          <tr className="text-left text-xs text-stone-500 border-b border-stone-200">
-            <th scope="col" className="py-1.5 pr-2 font-medium align-bottom">State</th>
-            <th scope="col" className="py-1.5 px-2 font-medium text-right align-bottom">Compared with average</th>
-            <th scope="col" className="py-1.5 pl-2 font-medium text-right align-bottom">People per senator</th>
-          </tr>
-        </thead>
-        <tbody>
-          {states.map((s) => (
-            <tr key={s.code} className="border-b border-stone-100">
-              <th scope="row" className="py-1.5 pr-2 text-left font-normal text-stone-800">{s.name}</th>
-              <td className="py-1.5 px-2 text-right tabular-nums font-semibold text-stone-900">
-                {s.representation_index}×
-              </td>
-              <td className="py-1.5 pl-2 text-right tabular-nums text-stone-500">
-                {fmt(s.people_per_senator)}
-              </td>
+      <ScrollArea label={title} className="mt-2">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-xs text-stone-500 border-b border-stone-200">
+              <th scope="col" className="py-1.5 pr-2 font-medium align-bottom">State</th>
+              <th scope="col" className="py-1.5 px-2 font-medium text-right align-bottom">Compared with average</th>
+              <th scope="col" className="py-1.5 pl-2 font-medium text-right align-bottom">People per senator</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {states.map((s) => (
+              <tr key={s.code} className="border-b border-stone-100">
+                <th scope="row" className="py-1.5 pr-2 text-left font-normal text-stone-800">{s.name}</th>
+                <td className="py-1.5 px-2 text-right tabular-nums font-semibold text-stone-900">
+                  {fmtIndex(s.representation_index)}
+                </td>
+                <td className="py-1.5 pl-2 text-right tabular-nums text-stone-500">
+                  {fmt(s.people_per_senator)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ScrollArea>
     </div>
   );
 }

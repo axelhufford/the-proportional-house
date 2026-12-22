@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { geoAlbersUsa, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { FeatureCollection, Geometry } from 'geojson';
 import type { Topology } from 'topojson-specification';
 import { Hemicycle, type HemicycleParty } from '../components/Hemicycle';
-import { MAP_H, MAP_W, MapTooltip } from '../components/MapTooltip';
+import { MAP_H, MAP_W, MapSpace, MapTooltip } from '../components/MapTooltip';
 import { Reveal } from '../components/Reveal';
 import { ScrollArea } from '../components/ScrollArea';
 import { allocateN, type AllocationMethod } from '../lib/allocation';
@@ -154,6 +154,7 @@ export function ElectoralCollege() {
 
   const [payload, setPayload] = useState<ElectoralCollegePayload | null>(null);
   const [topology, setTopology] = useState<Topology | null>(null);
+  const [noMap, setNoMap] = useState(false);
   const [error, setError] = useState(false);
   const [year, setYear] = useState<number | null>(null);
   const [method, setMethod] = useState<AllocationMethod>('sainte-lague');
@@ -181,7 +182,7 @@ export function ElectoralCollege() {
       });
     fetchJson<Topology>('/data/states-10m.json')
       .then(setTopology)
-      .catch(() => null); // map is best-effort; table still works
+      .catch(() => setNoMap(true)); // map is best-effort; table still works
   }, []);
 
   const cycle = payload && year != null ? payload.cycles[String(year)] : null;
@@ -378,7 +379,7 @@ export function ElectoralCollege() {
                   { name: rName, color: R_COLOR, electors: aR, party: 'R' as const },
                 ].sort((a, b) => b.electors - a.electors)
             ).map((c) => (
-              <span key={c.name} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span key={c.name} className="inline-flex flex-wrap items-center gap-x-1.5">
                 <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: c.color }} aria-hidden="true" />
                 <span className="text-stone-700">{c.name}</span>
                 <span className="font-semibold tabular-nums text-stone-900">{c.electors}</span>
@@ -390,9 +391,9 @@ export function ElectoralCollege() {
       </Reveal>
 
       {/* Map + table */}
-      <Reveal>
+      <Reveal className="relative z-10">
         <div className="mt-4 bg-white rounded-xl border border-stone-200 shadow-sm p-4 sm:p-6">
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <h2 className="font-serif text-xl text-brand-navy">State by state</h2>
             <ViewToggle value={mapView} onChange={setMapView} label="Map: proportional or actual" />
           </div>
@@ -413,7 +414,11 @@ export function ElectoralCollege() {
               </>
             )}
           </p>
-          {topology && <ECMap topology={topology} states={computed.states} view={mapView} />}
+          {topology ? (
+            <ECMap topology={topology} states={computed.states} view={mapView} />
+          ) : (
+            !noMap && <MapSpace />
+          )}
           <ECMapKey view={mapView} />
           <ECTable states={computed.states} />
         </div>
@@ -574,7 +579,7 @@ function ECMapKey({ view }: { view: ECView }) {
   }
   const stops = [-1, -0.66, -0.33, 0, 0.33, 0.66, 1].map(balanceColor);
   return (
-    <div className="mt-2 max-w-md">
+    <div className="mt-2 max-w-md break-inside-avoid">
       <div className="h-3 rounded-full" style={{ background: `linear-gradient(to right, ${stops.join(', ')})` }} aria-hidden="true" />
       <div className="mt-1 flex justify-between gap-2 text-xs text-stone-600">
         <span>More R electoral votes</span>
@@ -591,6 +596,22 @@ function ECMapKey({ view }: { view: ECView }) {
 function proportionalSplit(s: ComputedState): string {
   const parts = s.candidates.filter((c) => c.electors > 0).map((c) => `${lastName(c.name)}\u00a0${c.electors}`);
   return parts.join(parts.length > 2 ? ' · ' : ' / ');
+}
+
+/** "D", or "D 1 / R 4" where the state split its votes by district. */
+function ActualVotes({ state }: { state: ComputedState }) {
+  const colors = { D: 'text-dem', R: 'text-rep', O: 'text-stone-600' };
+  const split = splitLabel(state.actual_split);
+  if (!split) {
+    const winner = state.actual_winner_party;
+    return <span className={colors[winner]}>{winner === 'O' ? '—' : winner}</span>;
+  }
+  return split.split('\u00a0/\u00a0').map((part, i) => (
+    <Fragment key={part}>
+      {i > 0 && <span className="text-stone-500">{'\u00a0/ '}</span>}
+      <span className={colors[part[0] as 'D' | 'R' | 'O']}>{part}</span>
+    </Fragment>
+  ));
 }
 
 function ECTable({ states }: { states: ComputedState[] }) {
@@ -615,10 +636,8 @@ function ECTable({ states }: { states: ComputedState[] }) {
               <td className="py-1.5 pl-2 pr-1 sm:pr-2 text-stone-700">
                 {proportionalSplit(s)}
               </td>
-              <td className="py-1.5 pl-1 sm:pl-2 whitespace-nowrap">
-                <span className={s.actual_winner_party === 'D' ? 'text-dem' : s.actual_winner_party === 'R' ? 'text-rep' : 'text-stone-600'}>
-                  {splitLabel(s.actual_split) ?? (s.actual_winner_party === 'O' ? '—' : s.actual_winner_party)}
-                </span>
+              <td className="py-1.5 pl-1 sm:pl-2 whitespace-nowrap max-[359px]:whitespace-normal">
+                <ActualVotes state={s} />
               </td>
             </tr>
           ))}
