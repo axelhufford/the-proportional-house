@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
@@ -28,16 +28,25 @@ const ElectoralCollege = lazy(() =>
 );
 const Senate = lazy(() => import('./pages/Senate').then((m) => ({ default: m.Senate })));
 const Circuits = lazy(() => import('./pages/Circuits').then((m) => ({ default: m.Circuits })));
-const EmbedNational = lazy(() =>
-  import('./pages/EmbedNational').then((m) => ({ default: m.EmbedNational })),
-);
-const EmbedState = lazy(() =>
-  import('./pages/EmbedState').then((m) => ({ default: m.EmbedState })),
-);
+const EmbedNational = () => usePage(loadEmbedNational);
+const EmbedState = () => usePage(loadEmbedState);
+const loadEmbedNational = () => import('./pages/EmbedNational').then((m) => m.EmbedNational);
+const loadEmbedState = () => import('./pages/EmbedState').then((m) => m.EmbedState);
 
-/** Placeholder while an embed's chunk loads. No reserved height: it sits in someone else's frame. */
-function EmbedFallback() {
-  return <div className="max-w-5xl mx-auto px-4 py-12 text-stone-500">Loading…</div>;
+/**
+ * lazy() without Suspense, for the embeds: React keeps a Suspense placeholder up
+ * for at least 0.3 seconds, most of the time an embed takes to appear.
+ */
+function usePage(load: () => Promise<ComponentType>): ReactNode {
+  const [page, setPage] = useState<{ Page?: ComponentType; error?: unknown }>({});
+  useEffect(() => {
+    load().then(
+      (Page) => setPage({ Page }),
+      (error) => setPage({ error }),
+    );
+  }, [load]);
+  if (page.error) throw page.error; // to the route's ErrorBoundary
+  return page.Page ? <page.Page /> : null;
 }
 
 /** Routes rendered by Home, which loads the projection itself. */
@@ -82,9 +91,7 @@ export default function App() {
           path="/embed/national"
           element={
             <ErrorBoundary>
-              <Suspense fallback={<EmbedFallback />}>
-                <EmbedNational />
-              </Suspense>
+              <EmbedNational />
             </ErrorBoundary>
           }
         />
@@ -92,9 +99,7 @@ export default function App() {
           path="/embed/state/:code"
           element={
             <ErrorBoundary>
-              <Suspense fallback={<EmbedFallback />}>
-                <EmbedState />
-              </Suspense>
+              <EmbedState />
             </ErrorBoundary>
           }
         />
