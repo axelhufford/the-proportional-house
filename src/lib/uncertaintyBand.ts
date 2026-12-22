@@ -6,6 +6,7 @@
  * Shifts are D-positive, the same convention as the hero's dGain: a shift
  * of +19 means "19 seats toward Democrats relative to today's House".
  */
+import { seatCount } from './format';
 import type { UncertaintyBand } from './types';
 
 export interface SeatShiftBand {
@@ -24,38 +25,33 @@ export function seatShiftBand(band: UncertaintyBand, actualDSeats: number): Seat
   return { lowShift, highShift, degenerate: lowShift === highShift };
 }
 
-function seats(n: number): string {
-  return n === 1 ? 'seat' : 'seats';
-}
-
 /**
- * The clause completing "If the polls miss by the historical ±ε points, …".
+ * The clause completing "If the polls missed by the historical ±ε points, …".
  * Covers both-D, both-R, sign-crossing, zero-endpoint, and degenerate bands.
  */
 export function describeSeatShiftBand(b: SeatShiftBand): string {
   const { lowShift: lo, highShift: hi } = b;
 
   if (b.degenerate) {
-    if (lo === 0) return 'the projection barely moves — still no net shift';
+    if (lo === 0) return 'there would still be no net shift';
     const party = lo > 0 ? 'Democrats' : 'Republicans';
-    const n = Math.abs(lo);
-    return `the projection barely moves — still about ${n} ${seats(n)} toward ${party}`;
+    return `the shift would still be ${seatCount(Math.abs(lo))} toward ${party}`;
   }
 
   if (lo > 0) {
     // Entire band toward D (lo < hi numerically ⇒ magnitudes ordered).
-    return `the shift lands anywhere between ${lo} and ${hi} seats toward Democrats`;
+    return `the shift would be between ${lo} and ${hi} seats toward Democrats`;
   }
   if (hi < 0) {
     // Entire band toward R: magnitudes flip (hi is the smaller miss).
-    return `the shift lands anywhere between ${Math.abs(hi)} and ${Math.abs(lo)} seats toward Republicans`;
+    return `the shift would be between ${Math.abs(hi)} and ${Math.abs(lo)} seats toward Republicans`;
   }
   if (lo === 0) {
-    return `the shift lands anywhere from no net shift to ${hi} ${seats(hi)} toward Democrats`;
+    return `the shift would be anywhere from zero to ${seatCount(hi)} toward Democrats`;
   }
   if (hi === 0) {
-    return `the shift lands anywhere from ${Math.abs(lo)} ${seats(Math.abs(lo))} toward Republicans to no net shift`;
+    return `the shift would be anywhere from zero to ${seatCount(Math.abs(lo))} toward Republicans`;
   }
   // Sign crossing: lo < 0 < hi.
-  return `the shift lands anywhere from ${Math.abs(lo)} ${seats(Math.abs(lo))} toward Republicans to ${hi} ${seats(hi)} toward Democrats`;
+  return `the shift would be anywhere from ${seatCount(Math.abs(lo))} toward Republicans to ${seatCount(hi)} toward Democrats`;
 }

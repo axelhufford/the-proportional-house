@@ -2,10 +2,10 @@ import { Link } from 'react-router-dom';
 import type { BallotVariant, ProjectionPayload, ViewMode } from '../lib/types';
 import type { SandboxPayload } from '../lib/sandboxTypes';
 import { projectionCopy } from '../lib/election';
-import { fmtMargin } from '../lib/format';
+import { fmtMargin, fmtSigned, seatCount } from '../lib/format';
 import { majorityTippingSentence } from '../lib/majorityTipping';
-import { topMinorWithSeats } from '../lib/colors';
-import { PARTY_D, PARTY_R } from '../lib/parties';
+import { isMinorParty, readableTextColor } from '../lib/colors';
+import { displayName, PARTY_D, PARTY_R } from '../lib/parties';
 import { describeSeatShiftBand, seatShiftBand } from '../lib/uncertaintyBand';
 import { useCountUp } from '../lib/useCountUp';
 import type { WeeklyDelta } from '../lib/weeklyDelta';
@@ -19,8 +19,8 @@ import { Term } from './Term';
  *
  * The lede is computed from the live national totals so it stays accurate as
  * the user toggles view modes and drags the sandbox slider. The exact D/R
- * splits live in the NationalSummary cards just below, so the hook only states
- * the magnitude + direction (no number duplication).
+ * splits live in the NationalSummary cards just below, so the hook states the
+ * magnitude + direction, or the new parties' seats when the Sandbox has any.
  */
 interface Props {
   payload: ProjectionPayload;
@@ -46,8 +46,6 @@ interface Props {
    * minors / House size shown in the cards below.
    */
   sandboxPayload?: SandboxPayload | null;
-  /** Active method label (e.g. "Pure PR", "MMD-5") — named in the Sandbox lede. */
-  methodLabel?: string;
   /** Selected cycle for the Retrospective view (e.g. 2016…2024). */
   retroYear?: number;
   /**
@@ -73,7 +71,6 @@ export function HomeHero({
   structuralDGain,
   onSelectView,
   sandboxPayload,
-  methodLabel,
   retroYear = 2024,
   weeklyDelta,
   ballotVariants,
@@ -91,111 +88,135 @@ export function HomeHero({
     ? (sandboxNational.parties[0]?.seats ?? 0) - sandboxNational.actual_scaled.d_seats
     : national.projected.d_seats - national.actual.d_seats;
   const absGain = Math.abs(dGain);
+  // Extra parties take seats from both majors, so "N seats toward X" would be
+  // false: the headline counts the seats the new parties win instead.
+  const minorsActive = !!sandboxNational && (sandboxPayload?.minors.length ?? 0) > 0;
+  const minorParties = minorsActive
+    ? sandboxNational.parties.filter((p) => isMinorParty(p.party.id))
+    : [];
+  const minorWinners = minorParties.filter((p) => p.seats > 0).sort((a, b) => b.seats - a.seats);
+  const minorSeats = minorWinners.reduce((n, p) => n + p.seats, 0);
+  /** "PR", "MMD-4", "MMP-30": the method behind the numbers shown. */
+  const reform = sandboxPayload && viewMode === 'sandbox' ? sandboxPayload.method_label : 'PR';
 
-  // All three views frame PR's effect as a shift *toward* a party, so the
-  // highlighted phrase is colored by that party: blue when PR helps Democrats
-  // (dGain > 0), red when it helps Republicans (dGain < 0).
-  const towardColor = dGain > 0 ? 'text-dem' : dGain < 0 ? 'text-rep' : 'text-stone-700';
-  const seats = (n: number) => (n === 1 ? 'seat' : 'seats');
-  // Zero is neither direction. Without this branch a dead-even swing read
-  // "+0 seats toward Republicans" in red — the rest of the app (RankingRow,
-  // StateRetroHistory, RetrospectiveTrend) already handles the zero case.
-  const towardWord = (v: number) =>
-    v > 0 ? 'toward Democrats' : v < 0 ? 'toward Republicans' : 'in either direction';
-  const swingColor = (v: number) =>
+  // The highlighted phrase is colored by the party PR's shift favors: blue when
+  // it helps Democrats (dGain > 0), red when it helps Republicans (dGain < 0).
+  const partyColor = (v: number) =>
     v > 0 ? 'text-dem' : v < 0 ? 'text-rep' : 'text-stone-700';
+  const towardColor = partyColor(dGain);
   const towardParty = dGain > 0 ? 'Democrats' : 'Republicans';
-  const animatedGain = useCountUp(absGain);
+  const animatedGain = useCountUp(minorsActive ? minorSeats : absGain);
+  const shiftPhrase = (
+    <strong className={towardColor}>
+      {seatCount(absGain)} toward {towardParty}
+    </strong>
+  );
 
   // Hemicycle composition for the active view: Sandbox uses the N-party totals;
   // otherwise the two-party projected-under-PR split. Drives the hero diagram.
   const hemiParties = sandboxNational
     ? sandboxNational.parties
         .filter((p) => p.seats > 0)
-        .map((p) => ({ id: p.party.id, color: p.party.color, seats: p.seats }))
+        .map((p) => ({
+          id: p.party.id,
+          label: displayName(p.party),
+          color: p.party.color,
+          seats: p.seats,
+        }))
     : [
-        { id: 'D', color: PARTY_D.color, seats: national.projected.d_seats },
-        { id: 'R', color: PARTY_R.color, seats: national.projected.r_seats },
+        { id: 'D', label: 'D', color: PARTY_D.color, seats: national.projected.d_seats },
+        { id: 'R', label: 'R', color: PARTY_R.color, seats: national.projected.r_seats },
       ];
-  const hemiAria =
-    'Projected U.S. House composition under proportional representation: ' +
-    hemiParties.map((p) => `${p.id} ${p.seats}`).join(', ') +
-    '.';
   const hemiCaption =
     viewMode === 'retrospective'
-      ? `Projected ${retroYear} House under PR`
+      ? `${retroYear} House under PR`
       : viewMode === 'sandbox'
-        ? 'Projected House — your scenario'
+        ? 'The House in your scenario'
         : 'Projected U.S. House under PR';
+  const hemiAria = `${hemiCaption}: ${hemiParties.map((p) => `${p.label} ${p.seats}`).join(', ')}.`;
   const subLabel =
     viewMode === 'retrospective'
       ? `${retroYear} election, under PR`
       : viewMode === 'sandbox'
-        ? 'In your sandbox scenario'
+        ? `In your scenario, under ${reform}`
         : 'Under proportional representation';
 
   let lede: React.ReactNode;
   let caveat: React.ReactNode = null;
 
   if (viewMode === 'retrospective') {
-    // The clean comparison: PR of the *actual* 2024 vote vs. the 2024 House.
-    lede =
-      dGain === 0 ? (
-        <>
-          In the {retroYear} election, the House matched what proportional representation of the vote
-          would have produced. The map shows where individual states diverged.
-        </>
-      ) : (
-        <>
-          In the {retroYear} election, proportional representation would have shifted the House about{' '}
-          <strong className={towardColor}>
-            {absGain} {seats(absGain)} {towardWord(dGain)}
-          </strong>
-          : the pure effect of winner-take-all districts, with no polling or projection.
-        </>
-      );
+    // The clean comparison: PR of the *actual* vote vs. the House it elected.
+    lede = (
+      <>
+        {dGain === 0 ? (
+          <>
+            In the {retroYear} election, the House voters elected had the same party split that
+            proportional representation would have produced. Individual states still differ; see the
+            map.
+          </>
+        ) : (
+          <>
+            In the {retroYear} election, proportional representation would have shifted the House{' '}
+            {shiftPhrase}.
+          </>
+        )}{' '}
+        This uses the actual votes, not polls.
+      </>
+    );
   } else if (viewMode === 'sandbox') {
-    const generic = meta.generic_ballot_margin;
-    const genericLabel = fmtMargin(generic);
-    const reform = methodLabel ?? 'proportional representation';
-    // With extra parties active, "toward Democrats/Republicans" is misleading
-    // (both majors can lose seats to a minor), so describe the multi-party
-    // result instead of a single two-party shift.
-    const minorsActive = !!sandboxNational && (sandboxPayload?.minors.length ?? 0) > 0;
-    // topMinorWithSeats filters by party id rather than assuming D and R are
-    // exactly indices 0 and 1, which the previous .slice(2) did.
-    const topMinor = sandboxNational ? topMinorWithSeats(sandboxNational.parties) : undefined;
+    const margin = fmtMargin(meta.generic_ballot_margin);
+    const ifVote = (
+      <>
+        If the national vote were <strong>{margin === 'Tie' ? 'tied' : margin}</strong>
+      </>
+    );
+    const method = reform === 'PR' ? 'proportional representation' : reform;
+    const resized = national.seats !== sandboxNational?.total_seats;
+    const baseline = resized
+      ? `the 2024 result scaled to ${sandboxNational?.total_seats} seats`
+      : 'the 2024 result';
     if (minorsActive) {
-      lede = topMinor ? (
+      const threshold = sandboxPayload!.threshold;
+      const partiesWithSeats = sandboxNational.parties.filter((p) => p.seats > 0).length;
+      lede = (
         <>
-          In a hypothetical <strong>{genericLabel}</strong> national vote, {reform} splits the House
-          across {sandboxNational!.parties.length} parties —{' '}
-          <strong style={{ color: topMinor.party.color }}>
-            {topMinor.party.label} would win about {topMinor.seats} {seats(topMinor.seats)}
-          </strong>
-          . Adjust the controls to build your own scenario.
-        </>
-      ) : (
-        <>
-          In a hypothetical <strong>{genericLabel}</strong> national vote with extra parties added,
-          none clears your threshold to win seats. Adjust the controls to build your own scenario.
+          {minorWinners.length > 0 ? (
+            <>
+              {ifVote}, {method} would divide the House among {partiesWithSeats} parties:{' '}
+              {minorWinners.map((p, i) => (
+                <span key={p.party.id}>
+                  {i > 0 && (i === minorWinners.length - 1 ? ' and ' : ', ')}
+                  <strong
+                    className="[overflow-wrap:anywhere]"
+                    style={{ color: readableTextColor(p.party.color) }}
+                  >
+                    {p.party.label}
+                  </strong>{' '}
+                  would win {seatCount(p.seats)}
+                </span>
+              ))}
+              .
+            </>
+          ) : (
+            <>
+              {ifVote}, {minorParties.length === 1 ? 'the new party' : 'the new parties'} (
+              {minorParties.map((p) => p.party.label).join(', ')}) would win no seats under {method}.
+            </>
+          )}{' '}
+          {threshold > 0
+            ? `A party needs at least ${Number((threshold * 100).toFixed(1))}% of a state’s vote to win seats there.`
+            : 'No minimum vote share is set.'}
         </>
       );
     } else {
       lede =
         dGain === 0 ? (
           <>
-            In a hypothetical <strong>{genericLabel}</strong> national vote, {reform} produces the
-            same split the 2024 election did. Adjust the controls to explore.
+            {ifVote}, {method} would give the same party split as {baseline}.
           </>
         ) : (
           <>
-            In a hypothetical <strong>{genericLabel}</strong> national vote, {reform} would shift the
-            House about{' '}
-            <strong className={towardColor}>
-              {absGain} {seats(absGain)} {towardWord(dGain)}
-            </strong>{' '}
-            from the 2024 result. Adjust the controls to build your own scenario.
+            {ifVote}, {method} would shift the House {shiftPhrase}, compared with {baseline}.
           </>
         );
     }
@@ -213,26 +234,25 @@ export function HomeHero({
     const under = copy.frozen ? 'Under the final pre-election polling' : 'Under today’s polling';
     const frozenNote = copy.frozen ? (
       <>
-        {' '}This is the final projection, made{copy.frozenOn ? ` on ${copy.frozenOn}` : ''} before
-        any votes were counted and frozen since; {copy.cycle} results replace it as they come in.
+        {' '}This is the final projection
+        {copy.frozenOnLong && `, published ${copy.frozenOnLong}`}, before any votes were counted.
       </>
     ) : null;
     if (dGain === 0) {
       lede = (
         <>
           {under} (<strong>{genericLabel}</strong>), a proportional U.S. House would
-          give both parties about the same number of seats they won in 2024.
+          give both parties the same number of seats they won in 2024.
           {frozenNote}
         </>
       );
     } else {
-      const gainParty = dGain > 0 ? 'Democrats' : 'Republicans';
       lede = (
         <>
           {under} (<strong>{genericLabel}</strong>), a proportional U.S. House would
           give{' '}
           <strong className={towardColor}>
-            {gainParty} about {absGain} more {seats(absGain)}
+            {towardParty} {absGain} more {absGain === 1 ? 'seat' : 'seats'}
           </strong>{' '}
           than they won in 2024.
           {frozenNote}
@@ -242,20 +262,19 @@ export function HomeHero({
         const swing = dGain - structuralDGain;
         // Signed in the same D-positive convention as the "Difference under PR"
         // card (+ toward Democrats, − toward Republicans). Splitting the gap
-        // shows that it's mostly the post-2024 polling swing, while PR applied
-        // to the 2024 vote itself barely moves it.
-        const signed = (n: number) => `${n >= 0 ? '+' : '−'}${Math.abs(n)}`;
+        // shows how much is the post-2024 polling swing and how much is PR
+        // applied to the 2024 vote itself.
+        const part = (v: number) => (
+          <strong className={partyColor(v)}>
+            {v === 0
+              ? 'no seats'
+              : `${seatCount(Math.abs(v))} toward ${v > 0 ? 'Democrats' : 'Republicans'}`}
+          </strong>
+        );
         caveat = (
           <>
-            That splits into roughly{' '}
-            <strong className={swingColor(swing)}>
-              {signed(swing)} {seats(Math.abs(swing))}
-            </strong>{' '}
-            from the polling swing {towardWord(swing)} since 2024 and{' '}
-            <strong className={swingColor(structuralDGain)}>
-              {signed(structuralDGain)}
-            </strong>{' '}
-            from{' '}
+            That combines {part(swing)} from the polling swing since 2024 and{' '}
+            {part(structuralDGain)} from{' '}
             <button
               type="button"
               onClick={() => onSelectView?.('retrospective')}
@@ -284,17 +303,22 @@ export function HomeHero({
           <div className="flex items-end gap-3">
             <span
               className={`font-serif font-semibold tabular-nums leading-[0.85] text-6xl sm:text-7xl ${
-                dGain === 0 ? 'text-stone-500' : towardColor
+                minorsActive ? 'text-stone-700' : dGain === 0 ? 'text-stone-500' : towardColor
               }`}
             >
               {animatedGain}
             </span>
             <span className="pb-1.5 text-sm sm:text-base font-medium leading-snug">
-              {dGain === 0 ? (
-                <span className="text-stone-600">seats — no net shift under PR</span>
+              {minorsActive ? (
+                <span className="text-stone-700">
+                  {minorSeats === 1 ? 'seat' : 'seats'} won by{' '}
+                  {minorParties.length === 1 ? 'the new party' : 'new parties'}
+                </span>
+              ) : dGain === 0 ? (
+                <span className="text-stone-600">seats: no net shift under {reform}</span>
               ) : (
                 <>
-                  <span className="text-stone-700">{seats(absGain)}</span>{' '}
+                  <span className="text-stone-700">{absGain === 1 ? 'seat' : 'seats'}</span>{' '}
                   <span className={towardColor}>toward {towardParty}</span>
                 </>
               )}
@@ -317,7 +341,7 @@ export function HomeHero({
             <p className="mt-3 text-sm text-stone-600 leading-relaxed">
               {meta.uncertainty && (
                 <>
-                  If the polls miss by the{' '}
+                  If the polls {copy.frozen ? 'missed' : 'miss'} by the{' '}
                   <Term id="polling-error">
                     historical ±{meta.uncertainty.epsilon_points.toFixed(1)} points
                   </Term>
@@ -374,10 +398,13 @@ export function HomeHero({
             <span aria-hidden="true" className="text-stone-300">·</span>
             <span className="inline-flex flex-wrap items-baseline gap-x-2">
               {hemiParties.map((p, i) => (
-                <span key={p.id} className="inline-flex items-baseline gap-1">
-                  {i > 0 && <span aria-hidden="true" className="text-stone-300">·</span>}
-                  <span className="font-semibold tabular-nums" style={{ color: p.color }}>
-                    {p.id} {p.seats}
+                <span key={p.id} className="inline-flex items-baseline gap-x-2">
+                  {i > 0 && <span className="text-stone-500">{hemiParties.length === 2 ? '/' : '·'}</span>}
+                  <span
+                    className="font-semibold tabular-nums"
+                    style={{ color: readableTextColor(p.color) }}
+                  >
+                    {p.label} {p.seats}
                   </span>
                 </span>
               ))}
@@ -389,8 +416,8 @@ export function HomeHero({
       {/* Newcomer hook, kept but compact, spanning under the hero. */}
       <aside className="mt-5 rounded-xl border border-stone-200 bg-white/70 px-4 py-3 text-sm text-stone-600 leading-relaxed">
         <span className="font-semibold text-stone-900">What is proportional representation?</span>{' '}
-        It ties each party’s House seats to its share of the statewide vote, instead of the
-        winner-take-all districts we use now — this map projects what that would change.
+        It gives each party a share of a state’s House seats that matches its share of the statewide
+        vote. Today each district elects one member, usually the candidate with the most votes.
       </aside>
     </section>
   );
@@ -398,7 +425,7 @@ export function HomeHero({
 
 /** Chip date: "Jun 12" / with year on the endpoint ("Jun 19, 2026"). */
 function fmtChipDate(iso: string, withYear = false): string {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
     ...(withYear ? { year: 'numeric' as const } : {}),
@@ -409,7 +436,7 @@ function fmtChipDate(iso: string, withYear = false): string {
 /**
  * Small pill under the headline: how the Current projection moved over the
  * past week. The ▲ always means "gained seats" — it points up for whichever
- * party benefited; the party is conveyed by the D+/R+ label and the text
+ * party benefited; the party is conveyed by the D/R label and the text
  * color (blue vs red), not by the arrow direction. The window can
  * legitimately be 5–10 days when a nightly run was skipped, so the title
  * tooltip carries the exact from → to dates backing the "week" claim.
@@ -426,11 +453,11 @@ function WeeklyDeltaChip({ delta }: { delta: WeeklyDelta }) {
   let srText: string;
   let color: string;
   if (delta.seatDelta > 0) {
-    visible = `▲ D+${n} ${seats} since last week ${marginPart}`;
+    visible = `▲ ${fmtSigned(n)} D ${seats} since last week ${marginPart}`;
     srText = `Democrats gained ${n} ${seats} in the proportional projection since last week; the generic-ballot margin moved from ${fromLabel} to ${toLabel}.`;
     color = 'text-dem';
   } else if (delta.seatDelta < 0) {
-    visible = `▲ R+${n} ${seats} since last week ${marginPart}`;
+    visible = `▲ ${fmtSigned(n)} R ${seats} since last week ${marginPart}`;
     srText = `Republicans gained ${n} ${seats} in the proportional projection since last week; the generic-ballot margin moved from ${fromLabel} to ${toLabel}.`;
     color = 'text-rep';
   } else {
