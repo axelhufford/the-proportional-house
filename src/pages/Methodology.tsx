@@ -572,8 +572,8 @@ projected_r_share = baseline_r_share − (state_swing / 2 / 100)`}</pre>
                 national margin.
               </li>
               <li>
-                <code>current_composition</code> is the membership of the House today, including vacancies, from
-                the House Clerk.
+                <code>current_composition</code> is the sitting House, including vacancies, from the House
+                Clerk, as of the date it gives.
               </li>
               <li>
                 <code>api_version</code>, <code>generated_at</code> (when the projection was published),{' '}
