@@ -4,7 +4,7 @@ on:
   # Code pushes to main redeploy the site immediately. The data pipeline runs
   # on every trigger (push, schedule, dispatch) so the deployed site always
   # carries fresh data — otherwise a push deploy would ship the stale committed
-  # public/data and clobber the daily scheduled refresh.
+  # public/data and clobber the last refresh.
   push:
     branches: [main]
     paths:
@@ -20,19 +20,14 @@ on:
       - "tsconfig*.json"
       - ".github/workflows/update-data.yml"
   schedule:
-    # 06:00 UTC daily = 01:00 EST / 22:00 PST prev day — nominally. GitHub
-    # starts scheduled runs late under load: through Oct 2026 this one began
-    # 4–8.5 hours after the hour. Anything time-critical (the election-eve
-    # final projection) is triggered by hand with workflow_dispatch instead;
-    # see data-pipeline/results/README.md.
-    - cron: "0 6 * * *"
-    # 10:10 UTC on Nov 3 — ten minutes after the 2026 election's freeze_at
-    # (data-pipeline/election.json). The site and API flip to the frozen phase
-    # on the clock by themselves; this run regenerates the static outputs (OG
-    # cards, llms.txt, prerendered copy) and captures the frozen projection,
-    # whenever GitHub gets to it (likely hours late — see above).
-    # Fires every Nov 3; in other years it is just an extra daily run.
-    - cron: "10 10 3 11 *"
+    # Sundays, 06:00 UTC (GitHub usually starts it hours late). The projection
+    # is frozen and results deploy when they are pushed, so all this run renews
+    # is the House's current membership and the weekly data snapshot below,
+    # which only runs on Sundays.
+    # Before the next election's projection starts, make it daily again
+    # ("0 6 * * *"): polls, the history chart and the freeze step's 30-hour
+    # window all assume a run a day.
+    - cron: "0 6 * * 0"
   workflow_dispatch:
     inputs:
       refresh_baseline:
@@ -269,7 +264,7 @@ jobs:
 
       # Runs after the deploy so the site still gets last-good data, but marks
       # the run red. A warning annotation on a green check is invisible: the
-      # pipeline could fail every night for weeks and the only signal would be a
+      # pipeline could fail for weeks and the only signal would be a
       # visitor noticing the stale-data banner.
       - name: Report pipeline failure
         if: always() && (steps.pipeline.outputs.failed == 'true' || steps.pipeline.outputs.degraded == 'true')

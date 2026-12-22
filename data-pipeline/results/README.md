@@ -124,6 +124,9 @@ public URL, preview deploys included.
 
 ## Election week (ET; EST = UTC−5 from Nov 1)
 
+(The job ran daily until December 2026 and is weekly now. Make it daily again
+before the next cycle: see `.github/workflows/update-data.yml`.)
+
 GitHub runs the nightly "06:00 UTC" job late: through October 2026 it started
 between about 5 and 9:30 AM ET. So Tuesday's scheduled run will almost certainly
 start after the 5 AM freeze, and the last scheduled pre-election run is Monday
