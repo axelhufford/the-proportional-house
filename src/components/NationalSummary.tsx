@@ -354,7 +354,7 @@ export function NationalSummary({
               'rounded-full h-9 px-2.5 flex items-center gap-1.5 text-xs font-medium tracking-wide transition-colors',
               copied ? 'text-green-700' : 'text-stone-500 hover:text-stone-900 hover:bg-stone-100',
             ].join(' ')}
-            title="Copy a link to this view (captures the current scenario)"
+            title="Copy a link to this view, with the settings you see"
           >
             {copied ? (
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

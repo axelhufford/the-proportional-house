@@ -58,7 +58,7 @@ export function RetrospectiveTrend({ series, selectedYear, onSelect }: Props) {
               role="button"
               tabIndex={0}
               aria-pressed={selected}
-              aria-label={`${p.year}: proportional representation ${
+              aria-label={`${p.year} ${label}: proportional representation ${
                 p.d_gain === 0 ? 'matched the actual result' :
                 `would have shifted ${seatCount(Math.abs(p.d_gain))} toward ${up ? 'Democrats' : 'Republicans'}`
               }`}
@@ -91,15 +91,16 @@ export function RetrospectiveTrend({ series, selectedYear, onSelect }: Props) {
                 stroke={selected ? '#1F2E4D' : 'none'}
                 strokeWidth={selected ? 1.5 : 0}
               />
-              <text x={cx} y={labelY} textAnchor="middle" fontSize={14}
-                className="max-sm:text-[20px]"
-                fontWeight={selected ? 700 : 600} fill={color}
-                fontFamily="'Inter Variable', sans-serif">{label}</text>
+              {/* Year first, in the order the button's spoken name gives them. */}
               <text x={cx} y={H - 8} textAnchor="middle" fontSize={13}
                 className="max-sm:text-[20px]"
                 fontWeight={selected ? 700 : 400}
                 fill={selected ? '#1F2E4D' : '#5C5C5A'}
                 fontFamily="'Inter Variable', sans-serif">{p.year}</text>
+              <text x={cx} y={labelY} textAnchor="middle" fontSize={14}
+                className="max-sm:text-[20px]"
+                fontWeight={selected ? 700 : 600} fill={color}
+                fontFamily="'Inter Variable', sans-serif">{label}</text>
             </g>
           );
         })}
