@@ -26,10 +26,10 @@ BASE_CSS = """  @font-face { font-family: "Source Serif 4 Variable"; src: url("/
                font-weight: 100 900; font-display: swap; }
   /* System fonts scaled to the web fonts' widths, so the text keeps its line breaks when those load.
      The same numbers as in src/index.css. */
-  @font-face { font-family: "Inter Fallback"; font-weight: 100 500; size-adjust: 106.4%;
+  @font-face { font-family: "Inter Fallback"; unicode-range: U+0000-218F, U+2200-FFFF; font-weight: 100 500; size-adjust: 106.4%;
                ascent-override: 91.1%; descent-override: 22.7%; line-gap-override: 0%;
                src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Roboto"); }
-  @font-face { font-family: "Inter Fallback"; font-weight: 600 900; size-adjust: 101.5%;
+  @font-face { font-family: "Inter Fallback"; unicode-range: U+0000-218F, U+2200-FFFF; font-weight: 600 900; size-adjust: 101.5%;
                ascent-override: 95.4%; descent-override: 23.8%; line-gap-override: 0%;
                src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"); }
   @font-face { font-family: "Source Serif Fallback"; size-adjust: 107.5%; ascent-override: 96.4%;

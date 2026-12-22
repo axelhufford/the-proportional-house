@@ -22,6 +22,11 @@ describe('stand-in fonts', () => {
     expect(app.match(/'Source Serif 4 Variable', 'Source Serif Fallback'/g)).toHaveLength(2);
   });
 
+  it('leave arrows to the system font', () => {
+    // Inter’s Latin file has no →, so without a range every one became Arial’s long arrow.
+    for (const css of [app, page]) expect(css.match(/unicode-range: U\+0000-218F, U\+2200-FFFF;/g)).toHaveLength(2);
+  });
+
   it('have the same scale in the app and on the static pages', () => {
     const inApp = scales(app);
     const onPage = scales(page);
