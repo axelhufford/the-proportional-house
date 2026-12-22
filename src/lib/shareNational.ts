@@ -84,11 +84,13 @@ export function buildNationalCardSvg({ national, meta, viewMode, retroYear = 202
   <text x="${x}" y="393" font-family="${SANS}" font-size="42" font-weight="600"><tspan fill="#2166ac">D ${s.d_seats}</tspan><tspan fill="#5C5C5A" font-weight="400"> / </tspan><tspan fill="#b2182b">R ${s.r_seats}</tspan></text>`;
 
   // Explicit width and height: Firefox won't draw an SVG image without them.
+  // The headline is smaller than the site card's: this one is drawn in whatever
+  // serif the reader's device has, and "+31 seats toward Republicans" must fit.
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#F4EDE0"/>
   ${LOGOMARK_SVG}
   <text x="500" y="150" font-family="${SANS}" font-size="16" letter-spacing="3" fill="#5C5C5A">THE PROPORTIONAL HOUSE</text>
-  <text x="500" y="218" font-family="${SERIF}" font-size="46" font-weight="600" fill="${headlineColor}" letter-spacing="-0.01em">${headline}</text>
+  <text x="500" y="218" font-family="${SERIF}" font-size="42" font-weight="600" fill="${headlineColor}" letter-spacing="-0.01em">${headline}</text>
   <text x="500" y="258" font-family="${SERIF}" font-size="22" font-style="italic" fill="#5C5C5A">${basis}</text>
 ${column(500, leftLabel, actual)}
 ${column(820, rightLabel, projected)}
