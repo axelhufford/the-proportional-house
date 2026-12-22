@@ -33,8 +33,7 @@ interface Props {
   threshold: number;
   onMinorsChange: (minors: MinorState[]) => void;
   onThresholdChange: (threshold: number) => void;
-  /** Allocation method (Pure PR / MMD-3 / MMD-5 / MMP-50). */
-  method: AllocationMethodKind;
+  /** Picks a preset method (Pure PR, MMD-3, MMP-50…). */
   onMethodChange: (next: AllocationMethodKind) => void;
   /** Resolved active method (family + magnitude/share + canonical key). */
   effective: EffectiveMethod;
@@ -44,9 +43,9 @@ interface Props {
   onMmpSmdShareChange: (fraction: number) => void;
   /** Total House size — 435 default; reform proposals expand. */
   houseSize: number;
-  /** Wyoming Rule preset (~573 today). */
+  /** Wyoming Rule preset. */
   wyomingRuleHouseSize: number;
-  /** Cube root rule preset (~692 today). */
+  /** Cube root rule preset. */
   cubeRootHouseSize: number;
   onHouseSizeChange: (next: number) => void;
 }
