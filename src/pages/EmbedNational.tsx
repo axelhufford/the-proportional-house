@@ -181,7 +181,7 @@ export function EmbedNational() {
       : 'Projected under PR';
 
   return (
-    <div ref={containerRef} className="relative bg-white text-stone-900 font-sans p-4">
+    <div ref={containerRef} role="main" className="relative bg-white text-stone-900 font-sans p-4">
       <header className="pb-3 border-b border-stone-200">
         <div className="text-xs uppercase tracking-wider text-stone-500 font-medium">{modeLabel}</div>
         <h1 className="font-serif text-xl mt-0.5 text-brand-navy">U.S. House under proportional representation</h1>

@@ -102,7 +102,7 @@ export function EmbedState() {
   const showsResult = !!state.result && state.result.status !== 'pending';
 
   return (
-    <div ref={containerRef} className="bg-white text-stone-900 font-sans">
+    <div ref={containerRef} role="main" className="bg-white text-stone-900 font-sans">
       {copy.frozen && !state.result && (
         <p className="px-5 pt-4 text-xs text-stone-600">
           The final projection{copy.frozenOn ? `, published ${copy.frozenOn}` : ''}.{' '}
