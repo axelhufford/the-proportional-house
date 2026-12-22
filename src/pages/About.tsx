@@ -3,7 +3,7 @@ import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { ROUTE_META, SITE_ORIGIN } from '../lib/routeMeta';
 
 /**
- * /about — short About section + FAQ. Two SEO purposes:
+ * /about — short About section + FAQ. Two purposes:
  *   1. Trust signal: tells journalists and skeptics who built this and why.
  *   2. FAQPage JSON-LD: lets Google show the Q&As directly under search results.
  *
@@ -22,89 +22,94 @@ interface FaqItem {
 const FAQS: FaqItem[] = [
   {
     q: 'What is proportional representation?',
-    a: 'Proportional representation (PR) means a party’s share of seats roughly matches its share of the vote. Today the U.S. House uses single-member districts, where the candidate with the most votes in each district wins outright and the runner-up’s voters get no representation. PR allocates each state’s seats by vote share: if a state votes 55% Democratic and 45% Republican, a 10-seat delegation would be 6 D + 4 R rather than (say) 8 D + 2 R.',
+    a: 'Proportional representation (PR) means a party’s share of seats roughly matches its share of the vote. Today each U.S. House district elects one member, and votes for the losing candidates elect no one. Under PR, a state’s seats are divided by vote share: in a 10-seat state that votes 60% Democratic and 40% Republican, Democrats win 6 seats and Republicans win 4.',
   },
   {
     q: 'Why does it matter for the U.S. House?',
-    a: 'Single-member districts amplify small vote shifts into large seat shifts and let aggressive line-drawing turn a slim popular-vote loss into a comfortable seat-count win. PR neutralizes that: the seat count tracks the vote count, and the line-drawing process becomes irrelevant to the partisan outcome. The site shows, state by state, how big that distortion is right now.',
+    a: 'Single-member districts can turn a small change in votes into a large change in seats, and district lines can give a party many more seats than its share of the vote. Under statewide PR, seats follow votes, and district lines no longer affect how many seats each party wins. The site shows the size of that gap in every state.',
   },
   {
     q: 'What would the U.S. House look like under proportional representation?',
-    a: 'That’s the question this site answers. Each state’s House seats are reallocated to match its statewide two-party vote share — projected from the generic-ballot polling average, updated daily until the projection is frozen at the final pre-election polls on Election Day — and then summed into a national total. Because seats track votes, the chamber shifts toward whichever party the winner-take-all map underrepresents. The home page shows the projected Democratic–Republican split, the interactive map shows which states move the most, and the rankings page lists the most distorted delegations. The 2016–2024 retrospectives run the same calculation on the actual past results.',
-    link: { to: '/', label: 'See the projected House →' },
+    a: 'The home page shows the answer for 2026: the House voters elected, next to the House the same votes would have produced if each state had divided its seats in proportion to its two-party vote. The map and state pages show the same comparison for each state, and the retrospectives cover 2016 to 2024. The final pre-election projection, made from polls, also stays on the site so it can be compared with the outcome.',
+    link: { to: '/', label: 'See the 2026 results →' },
   },
   {
     q: 'Where does the data come from?',
-    a: 'The 2024 baseline comes from the U.S. House Clerk’s official election statistics PDF. The generic-ballot polling average uses Silver Bulletin’s public polling database. Uncontested districts are imputed from The Downballot’s 2024 presidential-by-congressional-district vote totals. 2026 results come from Wikipedia’s state election articles (vote totals) and the major news decision desks (race calls) until states certify; see “What happens on election night?” below. All sources are linked from the Methodology page.',
+    a: 'The 2026 vote totals are the Associated Press count as published by NBC News until a state certifies, then the state’s official results. The 2024 results come from the U.S. House Clerk, and the 2016 to 2022 results from the MIT Election Data and Science Lab. The final projection also used generic-ballot polls from Silver Bulletin’s public database and presidential votes by congressional district from The Downballot. The Methodology page links to every source.',
+    link: { to: '/methodology#data-sources', label: 'See the sources →' },
   },
   {
-    q: 'How does the generic-ballot polling become proportional House seats?',
-    a: 'In four steps. First, start from each state’s actual 2024 two-party House vote. Second, measure the gap between the generic-ballot polling average and the 2024 national House margin. Third, shift every state’s vote by that gap, scaled by a state-specific elasticity (some states swing more than the nation, some less). Fourth, allocate each state’s seats in proportion to the shifted vote using the Sainte-Laguë method, then sum the states for the national total. There’s no district-by-district modeling — the unit is the statewide vote.',
+    q: 'How are the 2026 results counted and checked?',
+    a: 'Until a state certifies, its totals are the Associated Press count as published by NBC News, added up across its districts. Each update is checked automatically, and anything unusual, such as a count that goes down, is held until a person reviews it. Once a state certifies, its official results are used. A race was marked as called when any one of these news organizations called it: the Associated Press, Decision Desk HQ, NBC, CNN, ABC, CBS or Fox News. The project’s public repository records who made each call and when, with a link.',
+    link: { to: '/methodology#election-day', label: 'More on the 2026 results →' },
+  },
+  {
+    q: 'How did the final projection turn polls into seats?',
+    a: 'In four steps. It started with each state’s two-party House vote in 2024. It measured the gap between the average of generic-ballot polls, which ask which party’s House candidate people would vote for, and the 2024 national margin. It moved each state’s vote by that gap, adjusted for how much the state had moved from 2020 to 2024 compared with the nation. Then it divided each state’s seats by the new shares using the Sainte-Laguë method, a standard formula for turning votes into whole seats, and added up the states. It did not model individual districts.',
     link: { to: '/methodology', label: 'Read the full methodology →' },
   },
   {
-    q: 'Is this a forecast or a prediction of the next House election?',
-    a: 'No — it’s a structural projection, not an election forecast. The site doesn’t predict who will win individual districts or which party controls the next House: there’s no candidate-level modeling, no turnout or fundamentals model, no district ratings. The projection simply takes the generic-ballot polling average and shows what the House would look like if every state allocated its seats proportionally instead of by winner-take-all districts. On Election Day it is frozen at the final pre-election polls, so it can be set against the real results. The goal is to make the structural gap between votes and seats visible, not to call the next election.',
+    q: 'Was the projection a forecast of the 2026 election?',
+    a: 'No. It did not estimate who would win any district or which party would control the House. It showed what the House would look like if the vote matched the polls and every state divided its seats in proportion to its vote. It was published on November 2, 2026, and has not changed since.',
   },
   {
-    q: 'What happens on election night?',
-    a: 'At 5 a.m. Eastern on Election Day the projection freezes: the site stops reading polls and keeps, unchanged, the last projection it published before the polls opened, so it can be set against the results. As votes are counted, the home page switches to the 2026 results. Vote totals are the Associated Press count as published on NBC News’ results pages, summed across each state’s districts, and are checked automatically before they’re published; a count that goes down, for example, is held back until someone looks at it. A race is marked as called as soon as one of the major news decision desks calls it: the Associated Press, Decision Desk HQ, or the NBC, CNN, ABC, CBS or Fox News desks. Every call is recorded with who made it, when, and a link, in the project’s public repository. Each state’s seats are then allocated in proportion to the votes counted so far. Everything stays provisional until the states certify their results, mostly by mid-December, and the headline comparison between the House voters elected and a proportional House appears only once every race has been called.',
-    link: { to: '/methodology#election-day', label: 'How results are sourced →' },
+    q: 'How often is the site updated?',
+    a: 'The final projection does not change. The 2026 results change only when a state certifies or corrects its count.',
   },
   {
     q: 'Is this partisan?',
-    a: 'No. Proportional representation is structural: it shifts seats toward whichever party is underrepresented in a given state, regardless of which one that is. The 2024 baseline shows distortions favoring Democrats in some states (notably blue states with one-sided delegations) and Republicans in others. The point is to make the structural cost of the current system visible, not to advocate for either party.',
+    a: 'No. PR moves seats toward whichever party has fewer seats than its share of the vote, and that differs by state. In 2024 Democrats won all five of Connecticut’s seats with 59% of the two-party House vote, and Republicans won all five of Oklahoma’s with 68%. The site does not advocate for either party.',
   },
   {
-    q: 'What’s the Sandbox view for?',
-    a: 'The Sandbox is the interactive part of the site, a what-if calculator. The Current and 2024 Retrospective views each show one computed outcome; the Sandbox lets you change the assumptions and watch every state’s projected delegation, the national totals, and the map all recompute on the fly. Four knobs: a hypothetical generic-ballot slider (from R+15 to D+15), up to three minor parties (preset coalitions or fully custom), an allocation method (Pure PR, multi-member districts, or mixed-member proportional — with sliders to fine-tune district size and the single-member share), and the size of the House (435, the Wyoming Rule at ~573, the cube root at ~692, or a custom number). If you’d rather see a reform than build one, a row of one-click Quick scenarios sets several knobs at once. A comparison table at the bottom shows national seat totals under every allocation method side-by-side. Every Sandbox setting is captured in the URL, so any scenario you build is a shareable link.',
+    q: 'What is the Sandbox for?',
+    a: 'It is a what-if calculator. You can change the national vote margin (R+15 to D+15), add up to three parties, choose how seats are awarded, and set the size of the House (435 to 800 seats). The map, totals and state panels update as you go, and a table compares the methods. The page’s address stores your settings, so you can share a scenario by copying the link. The Sandbox starts from the final pre-election projection and compares with the House elected in 2024.',
+    link: { to: '/sandbox', label: 'Open the Sandbox →' },
   },
   {
     q: 'Can I see what would happen with a third or fourth party?',
-    a: 'Yes. The Sandbox view (the third button in the mode toggle) lets you add up to three minor parties on top of D and R. Two are preset coalitions: Progressive Left (a Bernie/AOC-style breakaway, draws mostly from Democrats) and America First (a Trump/MAGA-style breakaway, draws mostly from Republicans). The third slot is fully custom: you pick the name, color, draw ratio between D and R, and national vote share. A per-state threshold slider (defaults to 5%, matching real PR systems) sets the minimum vote share a party needs to win any seats. The map then shows each state’s plurality party, with diagonal stripes overlaying when a third party wins seats but a major still leads. This is a client-side what-if tool; the Current and Retrospective views, the public data API, and downloadable CSV/JSON stay strictly two-party.',
+    a: 'Yes. The Sandbox can add up to three parties. Two are ready-made: Progressive Left, which draws mostly from Democrats, and America First, which draws mostly from Republicans. You can also create your own and set its name, color, vote share and which party its votes come from. A party must reach a minimum share of a state’s vote, 5% unless you change it, to win seats there. The other House pages count only Democratic and Republican votes.',
   },
   {
     q: 'What’s the difference between Pure PR, MMD, and MMP?',
-    a: 'They’re three points on the proportionality spectrum between today’s single-member districts and pure statewide PR. Quick decoder for the names: in MMD-3 and MMD-5, the number is the district size in seats; in MMP-50, the number is the percentage of seats that come from single-member districts (so MMP-50 means 50% SMD plus 50% list). Pure PR allocates every state’s seats by total statewide vote share, the most proportional of the four. Multi-member districts (MMD) chop each state into smaller districts of N seats and run PR within each; smaller districts mean less proportionality (a 3-seat district can only really represent two parties; a 5-seat district can fit a third party that clears ~17% of the local vote), so MMD-3 sits closer to today’s SMD outcome while MMD-5 sits closer to Pure PR. Real-world precedent: Ireland uses 3–5 seat STV districts; the Illinois House used 3-seat cumulative voting from 1870 to 1980. Mixed-member proportional (MMP-50) keeps half the seats as single-member districts (using today’s actual delegation as the proxy) and fills the other half with proportional list seats that top each party up to its target. Your congressperson is still elected from your district, with the list seats added on top for proportionality. Germany, New Zealand, Scotland, and Wales all use MMP. The Sandbox method picker lets you toggle between all four, and the comparison table shows totals for every method side-by-side. MMD’s district size (2–10 seats) and MMP’s single-member share (10–90%) are both adjustable with a slider, so MMD-3, MMD-5, and MMP-50 are just the common presets rather than the only options. The Methodology page has more on each model’s caveats.',
+    a: 'They are different ways to make a delegation more proportional. Pure PR divides all of a state’s seats by its statewide vote. Multi-member districts (MMD) split a state into districts that each elect several members, with PR inside each one. The number is the district size, so MMD-3 means three-seat districts; larger districts are usually more proportional. A third party usually needs about 14–20% of the vote to win a seat in a three-seat district, and about 9–11% in a five-seat district. Ireland elects three to five members per district, and the Illinois House elected three from 1870 to 1980. Mixed-member proportional (MMP) keeps some single-member districts and fills the rest from party lists, so that each party’s total comes close to its share of the vote. The number is the percentage of district seats, so MMP-50 is half and half. Germany and New Zealand use versions of it.',
+    link: { to: '/methodology#methods', label: 'More on each method →' },
   },
   {
     q: 'Why are there multiple PR formulas (Sainte-Laguë, D’Hondt, Hamilton)?',
-    a: '“PR” is a family of methods, not one method. Sainte-Laguë (our default) is the most neutral: it neither favors nor penalizes large parties, and is used in Germany, New Zealand, Sweden, and Norway. D’Hondt slightly favors larger parties (used in Spain, Portugal, Belgium, the European Parliament); in a tight 12-seat state at 55/45 a D’Hondt split might be 8-4 where Sainte-Laguë would be 7-5. Hamilton (also called Largest Remainder) is genuinely proportional in the average case but has known mathematical paradoxes, most famously the Alabama paradox, where adding a seat to the legislature can paradoxically cost a state a seat. The U.S. Congress actually used Hamilton for state apportionment until the 1880 census produced paradoxical results; Huntington-Hill replaced it federally in 1941. The Sandbox lets you toggle between all three to see how the formula choice shifts the result by 1–3 seats per state.',
+    a: 'PR needs a rule for turning vote shares into whole seats, and there are several. Sainte-Laguë, the one used here, does not favor large or small parties; Germany, New Zealand, Sweden and Norway use versions of it. D’Hondt slightly favors larger parties; Spain, Portugal and Belgium use it. In a 12-seat state that votes 62% to 38%, D’Hondt gives 8-4 and Sainte-Laguë gives 7-5. Hamilton, also called largest remainder, gives each party the whole number of seats its share earns, then hands out the leftover seats by largest fraction. It can behave oddly: adding a seat to a legislature can cost a state a seat, known as the Alabama paradox. With two parties, Hamilton and Sainte-Laguë give the same result, and D’Hondt differs by at most one seat in any state in every election shown here. The choice matters more when smaller parties compete.',
   },
   {
     q: 'Why is the House 435 seats?',
-    a: 'The number isn’t in the Constitution. The Permanent Apportionment Act of 1929 froze the House at 435 after the politically toxic 1920 reapportionment fight; the House actually skipped reapportionment that decade entirely, the only time in U.S. history, because the urban/rural shift threatened too many incumbents. Before 1929, the House grew with the population. Two prominent expansion proposals: the Wyoming Rule (cap district population at the smallest state’s, putting the House at ~573 today) and the cube root rule (House size ≈ ∛population, ~692 today). The Sandbox House-size slider lets you toggle through both presets or set a custom size; seats reapportion among states via Huntington-Hill, the same method the real U.S. House uses. The comparison table shows how each allocation method behaves under expansion. The actual-today row stays at 435 (it’s still the real House) while the reform rows reflect your chosen size. When the House is expanded, the “difference vs. today” is measured against today’s delegation scaled to the new size, so the extra seats aren’t mistaken for a partisan swing. The Methodology page has the math and the historical context.',
+    a: 'The number is set by law, not the Constitution. The Permanent Apportionment Act of 1929 fixed it after Congress failed to reapportion seats following the 1920 census. Two well-known proposals would raise it: the Wyoming Rule, which sets the average district at the population of the smallest state (573 seats), and the cube root rule, which sets the House at the cube root of the population (692 seats). You can try both in the Sandbox. Seats are divided among states by the Huntington-Hill method, which Congress uses now.',
+    link: { to: '/methodology#house-size', label: 'More on House size →' },
   },
   {
     q: 'Does expanding the House favor one party?',
-    a: 'Not by itself. A bigger chamber gives every party more seats in raw terms, so it’s tempting to read a large “projected minus today” number as a partisan windfall — but at, say, 573 seats both parties gain seats. To avoid that confusion, the site measures every “vs. today” comparison against today’s delegation scaled to the chosen House size, which isolates the proportional shift from the pure growth in the number of seats. Expansion mostly makes outcomes more proportional (smaller districts, a smaller small-state bonus); whether that nets out toward either party depends on the allocation method and the current map, not on the seat count alone.',
+    a: 'Not by itself. A larger House gives both parties more seats, so the Sandbox scales the 2024 House to the size you choose before comparing. Which party gains then depends on the votes and the allocation method.',
   },
   {
     q: 'Why the House and not the Senate?',
-    a: 'The Senate gives every state two senators regardless of population. That’s a fixed feature of the Constitution that can’t be changed without a constitutional amendment. The House is allocated proportionally by population already; the gap between current single-member-district allocation and full PR is a statutory choice, not a constitutional one. So the House is the realistic surface where PR could happen.',
-    link: { to: '/senate', label: 'See how lopsided the Senate’s malapportionment is →' },
+    a: 'Every state elects two senators, and under Article V of the Constitution no state can lose its equal share without its consent. The House is different: single-member districts are required by federal law, which Congress can change.',
+    link: { to: '/senate', label: 'See how unequal Senate representation is →' },
   },
   {
-    q: 'What about the presidency — could you apply this to the Electoral College?',
-    a: 'Yes. A companion experiment recomputes every presidential election since 1976 as if each state awarded its electoral votes in proportion to its popular vote instead of winner-take-all. The striking finding: in 4 of those 13 elections — 1992, 1996, 2000, and 2016 — no candidate would have reached 270, which under the Constitution would throw the choice to a contingent vote in the House.',
-    link: { to: '/electoral-college', label: 'Explore the Proportional Electoral College →' },
+    q: 'Could you apply this to the Electoral College?',
+    a: 'Yes. A separate page recalculates every presidential election since 1976 as if each state split its electoral votes in proportion to its popular vote, with the same Sainte-Laguë formula. In four of the 13 elections (1992, 1996, 2000 and 2016) no candidate would have reached 270, and the House would have chosen the president.',
+    link: { to: '/electoral-college', label: 'See the Proportional Electoral College →' },
   },
   {
     q: 'Does this apply to the federal courts?',
-    a: 'Sort of — just for fun. The U.S. Courts of Appeals are carved into circuits of wildly unequal size: the 9th Circuit covers about 1 in 5 Americans while the 1st barely 14 million — roughly a 5× gap (the long-running “split the 9th” debate). A companion experiment maps the circuits by population and authorized judges, with an illustrative redraw into far more equal circuits. Courts aren’t a representative body, so it’s a structural curiosity, not a reform — a circuit’s real load is caseload, not population.',
+    a: 'Not really: courts do not represent voters. But the federal appeals circuits differ widely in size. The 9th Circuit covers about one in five Americans. The 1st, the smallest apart from the D.C. Circuit, covers about 14 million people, a gap of 4.7 to 1. A separate page maps the circuits by population and judges, with one example of a more even map.',
     link: { to: '/circuits', label: 'See the federal circuit map →' },
   },
   {
     q: 'How are states with only one seat handled?',
-    a: 'There’s no proportional way to split a single seat between two parties; whoever wins the statewide vote gets it. Six states have a single House seat: Alaska, Delaware, North Dakota, South Dakota, Vermont, and Wyoming (Montana was a seventh until the 2020 reapportionment gave it a second seat). For these states the projection just records the winner.',
-  },
-  {
-    q: 'How often is the projection updated?',
-    a: 'A scheduled job re-runs the pipeline nightly, pulling fresh polling data and recomputing every state’s projection. The “Last updated” timestamp in the footer shows when. If it’s been more than 48 hours, a banner appears across the top of the site. On Election Day the projection is frozen at the final pre-election polls and stops updating; from then on the site follows the results as they are counted and certified.',
+    a: 'A single seat can’t be split, so it goes to the party with more of the two-party vote. Six states have one seat: Alaska, Delaware, North Dakota, South Dakota, Vermont and Wyoming. The exception is the Sandbox’s mixed-member model, which may keep the party elected in 2024.',
   },
   {
     q: 'Can I share or cite this?',
-    a: 'Yes. Every page is shareable, and each state has its own URL (e.g., /state/tx) with a brand social-share preview. Cite as: “The Proportional House (proportionalhouse.org), accessed [date].” Source code is on GitHub if you want to dig into the pipeline.',
+    a: 'Yes. Every page has its own link, including each state (for example, proportionalhouse.org/state/tx). Suggested citation: “The Proportional House (proportionalhouse.org), accessed [date].” The data is free to reuse with credit (CC BY 4.0), and the source code is on GitHub.',
+    link: { to: '/methodology#api', label: 'Data, API and embeds →' },
   },
 ];
 
@@ -138,35 +143,28 @@ export function About() {
 
       <section className="mt-5 text-stone-800 leading-relaxed space-y-4">
         <p>
-          <strong>The Proportional House</strong> is a non-partisan visualization of what
-          the U.S. House of Representatives would look like if every state allocated its
-          seats by proportional representation rather than by single-member districts.
+          <strong>The Proportional House</strong> shows what the U.S. House of Representatives would look
+          like if each state divided its seats by proportional representation instead of electing one member
+          per district. It is non-partisan.
         </p>
         <p>
-          The math is intentionally simple: take each state’s two-party House vote share,
-          shift it by the difference between the generic-ballot polling average and the 2024
-          national House margin (scaled by a state-specific elasticity), then allocate
-          that state’s seats by the Sainte-Laguë method. No swing-state magic, no
-          district-by-district modeling, no partisan thumbs on the scale. Full details
-          live on the{' '}
-          <Link to="/methodology" className="underline hover:text-brand-navy">
-            Methodology
-          </Link>{' '}
-          page.
+          For the 2026 results, the site divides each state’s seats by its two-party House vote and compares
+          the outcome with the members voters elected. The{' '}
+          <Link to="/retrospective" className="underline hover:text-brand-navy">Retrospective map</Link>{' '}
+          does the same for 2016 to 2024. The final pre-election projection used polls in place of votes. The{' '}
+          <Link to="/methodology" className="underline hover:text-brand-navy">Methodology</Link> page explains
+          each step.
         </p>
         <p>
-          The point isn’t to predict the next election. It’s to make the structural
-          cost of the current system visible, state by state. The <Link to="/rankings" className="underline hover:text-brand-navy">rankings</Link>{' '}
-          page surfaces which delegations are most distorted, and which states
-          would shift the most under proportional allocation.
+          The <Link to="/rankings" className="underline hover:text-brand-navy">Rankings</Link> page lists the
+          states where the 2024 delegation was furthest from the statewide vote.
         </p>
         <p>
-          A side experiment applies the same idea to the presidency: the{' '}
+          A separate page applies the same idea to the presidency: the{' '}
           <Link to="/electoral-college" className="underline hover:text-brand-navy">
             Proportional Electoral College
           </Link>{' '}
-          recomputes every election since 1976 as if each state split its electoral votes
-          by popular vote — and finds how often nobody reaches 270.
+          recalculates every election since 1976 as if each state split its electoral votes by popular vote.
         </p>
         <p className="text-sm text-stone-600 pt-2 border-t border-stone-200/60">
           Built by{' '}
