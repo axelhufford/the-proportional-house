@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PARTY_D, PARTY_R } from '../lib/parties';
+import { ScrollArea } from './ScrollArea';
 import type { StateProjection } from '../lib/types';
 
 /**
@@ -94,13 +95,15 @@ export function StateTable({ states }: { states: StateProjection[] }) {
       <button
         type="button"
         onClick={() => toggle(col)}
-        className="inline-flex items-center gap-1 text-left uppercase tracking-wider font-medium text-stone-600 hover:text-brand-navy transition-colors"
+        className="print:hidden inline-flex items-center gap-1 text-left uppercase tracking-wider font-medium text-stone-600 hover:text-brand-navy transition-colors"
       >
         {label}
         <span aria-hidden="true" className="text-stone-500 text-[10px]">
           {sort.key === col ? (sort.dir === 'asc' ? '▲' : '▼') : '↕'}
         </span>
       </button>
+      {/* On paper the header repeats on each page, and browsers leave buttons out of the repeats. */}
+      <span className="hidden print:inline font-medium text-stone-600">{label}</span>
     </th>
   );
 
@@ -113,16 +116,16 @@ export function StateTable({ states }: { states: StateProjection[] }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Filter states…"
-          className="w-full sm:w-64 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-brand-navy focus:outline-none"
+          className="w-full sm:w-64 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm placeholder:text-stone-500 focus:border-brand-navy focus:outline-none focus:ring-1 focus:ring-brand-navy"
         />
       </label>
 
       <p className="mt-2 text-xs text-stone-500 sm:hidden">Swipe the table sideways for more columns.</p>
-      <div className="mt-3 overflow-x-auto rounded-xl border border-stone-200 bg-white shadow-sm">
+      <ScrollArea label="Delegations by state" className="mt-3 rounded-xl border border-stone-200 bg-white shadow-sm">
         <table className="w-full min-w-[640px] text-sm tabular-nums">
           <thead className="text-left text-xs uppercase tracking-wider border-b border-stone-200">
             <tr>
-              <SortHeader label="State" col="name" className="sticky left-0 z-10 bg-white" />
+              <SortHeader label="State" col="name" className="sticky left-0 z-10 bg-white print:static" />
               <SortHeader label="Seats" col="seats" className="text-right" />
               <th scope="col" className="px-3 py-2 align-bottom font-medium text-stone-600">As elected, 2024</th>
               <th scope="col" className="px-3 py-2 align-bottom font-medium text-stone-600">Under PR, final projection</th>
@@ -144,14 +147,14 @@ export function StateTable({ states }: { states: StateProjection[] }) {
                 const gapParty = gap > 0 ? 'D' : 'R'; // the party with more seats than votes
                 return (
                   <tr key={s.fips} className="group border-b border-stone-100 last:border-0 hover:bg-stone-50">
-                    <th scope="row" className="sticky left-0 z-10 bg-white group-hover:bg-stone-50 px-3 py-2 text-left font-normal">
+                    <th scope="row" className="sticky left-0 z-10 bg-white print:static group-hover:bg-stone-50 px-3 py-2 text-left font-normal sm:whitespace-nowrap">
                       <Link
                         to={`/state/${s.code.toLowerCase()}`}
                         className="font-medium text-stone-900 hover:text-brand-navy hover:underline"
                       >
                         {s.name}
-                      </Link>
-                      <span className="ml-1.5 text-xs uppercase tracking-wider text-stone-500">{s.code}</span>
+                      </Link>{' '}
+                      <span className="text-xs uppercase tracking-wider text-stone-500">{s.code}</span>
                     </th>
                     <td className="px-3 py-2 text-right text-stone-700">{s.seats}</td>
                     <td className="px-3 py-2 whitespace-nowrap">
@@ -174,7 +177,7 @@ export function StateTable({ states }: { states: StateProjection[] }) {
             )}
           </tbody>
         </table>
-      </div>
+      </ScrollArea>
       <p className="mt-2 text-xs text-stone-500">
         Shift is the number of seats Democrats (+D) or Republicans (+R) gain in the final projection over the
         delegation elected in 2024. Distortion gap is the difference between a party’s share of the seats won in 2024
