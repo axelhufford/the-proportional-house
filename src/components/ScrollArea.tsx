@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /**
  * Wide content that scrolls sideways when it does not fit. While it overflows
@@ -17,12 +17,13 @@ export function ScrollArea({
   const ref = useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = useState(false);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const box = ref.current;
     if (!box) return;
     const measure = () => setOverflows(box.scrollWidth > box.clientWidth);
-    measure();
-    if (typeof ResizeObserver === 'undefined') return;
+    if (typeof ResizeObserver === 'undefined') return measure();
+    // Reports once at the start too. Measuring here instead would make the
+    // browser lay out the whole page early, 0.2 seconds on a slow phone.
     const ro = new ResizeObserver(measure);
     ro.observe(box);
     if (box.firstElementChild) ro.observe(box.firstElementChild);
