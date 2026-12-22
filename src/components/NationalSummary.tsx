@@ -7,12 +7,13 @@ import {
   type AllocationMethodKind,
   METHOD_LABELS,
 } from '../lib/methods';
+import { leanTextClass, readableTextColor } from '../lib/colors';
 import { displayName, PARTY_D, PARTY_R } from '../lib/parties';
 import { downloadNationalCard, buildNationalTweetIntent } from '../lib/shareNational';
-import { downloadProjectionCsv, downloadProjectionJson } from '../lib/exportData';
+import { downloadExport } from '../lib/exportData';
 import { buildEmbedSnippet, nationalEmbedPath } from '../lib/embedSnippet';
 import { isFrozen } from '../lib/election';
-import { fmtMargin, formatSeatPct } from '../lib/format';
+import { fmtMargin, fmtSigned, fmtSwing, formatSeatPct } from '../lib/format';
 import { SeatBar } from './SeatBar';
 import { Term } from './Term';
 
@@ -61,8 +62,10 @@ export function NationalSummary({
 }: Props) {
   const { national, meta } = payload;
 
+  const [imageFailed, setImageFailed] = useState(false);
   const handleDownload = useCallback(() => {
-    downloadNationalCard({ national, meta, viewMode, retroYear });
+    setImageFailed(false);
+    downloadNationalCard({ national, meta, viewMode, retroYear }).catch(() => setImageFailed(true));
   }, [national, meta, viewMode, retroYear]);
 
   const handleShareTwitter = useCallback(() => {
@@ -70,16 +73,16 @@ export function NationalSummary({
     window.open(url, '_blank', 'noopener,noreferrer');
   }, [national, meta, viewMode, retroYear]);
 
-  // Data download — always emits the *unmodified* pipeline payload, not the
-  // effective (sandbox-mutated) one. Researchers want the canonical numbers,
-  // not whatever the user's slider is on.
+  // Data download of the numbers on screen. A past cycle or a Sandbox scenario
+  // gets its own file name and column names (lib/exportData), so neither can be
+  // mistaken for the projection.
   const handleDownloadCsv = useCallback(() => {
-    downloadProjectionCsv(payload);
-  }, [payload]);
+    downloadExport({ payload, viewMode, retroYear }, 'csv');
+  }, [payload, viewMode, retroYear]);
 
   const handleDownloadJson = useCallback(() => {
-    downloadProjectionJson(payload);
-  }, [payload]);
+    downloadExport({ payload, viewMode, retroYear }, 'json');
+  }, [payload, viewMode, retroYear]);
 
   // Copy a link to the current view. The whole scenario (view, color, sandbox
   // ballot/minors/threshold/method/house, open state) round-trips through the
@@ -96,9 +99,8 @@ export function NationalSummary({
       // Clipboard unavailable (insecure context / denied) — no-op.
     }
   }, []);
-  // Copy the host-page iframe snippet for the national embed. The embed only
-  // understands ?view/?color/?ballot, so the path builder whitelists those
-  // from the synced URL; the button disables (with the others) in extended
+  // Copy the host-page iframe snippet for the national embed. The path
+  // builder keeps only the parameters the embed understands; the button disables (with the others) in extended
   // sandbox, which the embed can't represent.
   const [embedCopied, setEmbedCopied] = useState(false);
   const handleCopyEmbed = useCallback(async () => {
@@ -142,7 +144,7 @@ export function NationalSummary({
   // gap isn't read as purely structural (it mostly isn't).
   const showDecomposition = viewMode === 'current' && !sandboxPayload && structuralDGain != null;
   const swingDGain = structuralDGain != null ? dGain - structuralDGain : 0;
-  const signedD = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v)} D`;
+  const signedD = (v: number) => `${fmtSigned(v)} D`;
   const differenceNote = houseExpanded
     ? `vs. the 2024 split scaled to ${projectedTotal} seats`
     : showDecomposition
@@ -162,7 +164,7 @@ export function NationalSummary({
   // any house expansion so the user sees what's driving the numbers.
   let projectedLabel: string;
   if (viewMode === 'retrospective') {
-    projectedLabel = `Projected under PR (${retroYear})`;
+    projectedLabel = `Under PR (${retroYear} vote)`;
   } else if (viewMode === 'sandbox') {
     const parts = ['sandbox'];
     if (houseSize !== DEFAULT_HOUSE_SIZE) parts.push(`${houseSize} seats`);
@@ -179,18 +181,17 @@ export function NationalSummary({
     ? sandboxPayload!.national.parties.filter((p) => p.seats > 0)
     : null;
 
-  // Share / export rule: disable when the user's view diverges from
-  // the canonical two-party Pure PR at 435 seats. Export contract
-  // stays pinned to pipeline data; a tweak that doesn't make it into
-  // the export would be misleading.
+  // Share / export rule: disable when the scenario goes beyond two parties, PR
+  // and 435 seats. The files, card, post and embed carry only the two-party
+  // numbers, so they would leave the rest of the scenario out.
   const inExtendedSandbox =
     hasMinors || method !== 'PR' || houseSize !== DEFAULT_HOUSE_SIZE;
   const disabledTooltip = hasMinors
-    ? 'Disabled while minor parties are active'
+    ? 'Unavailable while extra parties are active'
     : method !== 'PR'
-      ? `Disabled under ${activeMethodLabel}`
+      ? `Unavailable under ${activeMethodLabel}`
       : houseSize !== DEFAULT_HOUSE_SIZE
-        ? `Disabled with House size = ${houseSize}`
+        ? `Unavailable with a ${houseSize}-seat House`
         : '';
 
   // The three stat values, extracted so the scoreboard markup stays readable.
@@ -199,7 +200,7 @@ export function NationalSummary({
       {extendedParties.map((p, i) => (
         <span key={p.party.id} className="inline-flex items-baseline gap-2">
           {i > 0 && <span className="text-stone-500 text-base">·</span>}
-          <span style={{ color: p.party.color }}>
+          <span className="[overflow-wrap:anywhere]" style={{ color: readableTextColor(p.party.color) }}>
             {displayName(p.party)} {p.seats}
             <Pct value={formatSeatPct(p.seats, projectedTotal)} />
           </span>
@@ -207,29 +208,11 @@ export function NationalSummary({
       ))}
     </span>
   ) : (
-    <>
-      <span className="text-dem">
-        D {projectedD}<Pct value={formatSeatPct(projectedD, projectedTotal)} />
-      </span>
-      <span className="text-stone-500"> · </span>
-      <span className="text-rep">
-        R {projectedR}<Pct value={formatSeatPct(projectedR, projectedTotal)} />
-      </span>
-    </>
+    <SeatSplit d={projectedD} r={projectedR} total={projectedTotal} />
   );
 
   const actualValue = (
-    <>
-      <span className="text-dem">
-        D {national.actual.d_seats}
-        <Pct value={formatSeatPct(national.actual.d_seats, actualTotal)} />
-      </span>
-      <span className="text-stone-500"> · </span>
-      <span className="text-rep">
-        R {national.actual.r_seats}
-        <Pct value={formatSeatPct(national.actual.r_seats, actualTotal)} />
-      </span>
-    </>
+    <SeatSplit d={national.actual.d_seats} r={national.actual.r_seats} total={actualTotal} />
   );
 
   // The card above shows the 2024 election result, which is the projection
@@ -240,7 +223,7 @@ export function NationalSummary({
   // cycle and "today" would be a non-sequitur.
   const liveCompositionNote =
     composition && viewMode === 'current'
-      ? `Today: D ${composition.national.d_seats} · R ${composition.national.r_seats}` +
+      ? `Today: D ${composition.national.d_seats} / R ${composition.national.r_seats}` +
         (composition.national.other_seats
           ? ` · ${composition.national.other_seats} other`
           : '') +
@@ -258,9 +241,9 @@ export function NationalSummary({
         return (
           <span key={p.party.id} className="inline-flex items-baseline gap-1">
             {i > 0 && <span className="text-stone-500 text-sm">·</span>}
-            <span className="text-stone-500 text-xs uppercase tracking-wider">{displayName(p.party)}</span>
-            <span className="font-semibold" style={{ color: delta === 0 ? '#888780' : p.party.color }}>
-              {delta > 0 ? '+' : ''}{delta}
+            <span className="text-stone-500 text-xs [overflow-wrap:anywhere]">{displayName(p.party)}</span>
+            <span className="font-semibold" style={{ color: delta === 0 ? '#57534e' : readableTextColor(p.party.color) }}>
+              {fmtSigned(delta)}
             </span>
           </span>
         );
@@ -269,8 +252,9 @@ export function NationalSummary({
   ) : dGain === 0 ? (
     <span className="text-stone-500">±0</span>
   ) : (
-    <span className={dGain > 0 ? 'text-dem' : 'text-rep'}>
-      {dGain > 0 ? '+' : ''}{dGain} D / {dGain > 0 ? '−' : '+'}{Math.abs(dGain)} R
+    // The party that gains comes first.
+    <span className={`whitespace-nowrap ${dGain > 0 ? 'text-dem' : 'text-rep'}`}>
+      {fmtSigned(Math.abs(dGain))} {dGain > 0 ? 'D' : 'R'} / {fmtSigned(-Math.abs(dGain))} {dGain > 0 ? 'R' : 'D'}
     </span>
   );
 
@@ -305,8 +289,8 @@ export function NationalSummary({
           <ScoreCell
             label={
               viewMode === 'retrospective'
-                ? `Actual ${retroYear} House`
-                : 'House as elected (2024)'
+                ? `As elected (${retroYear})`
+                : 'As elected (2024)'
             }
             value={actualValue}
             bar={<SeatBar parties={actualBarParties} className="h-1.5" />}
@@ -323,11 +307,13 @@ export function NationalSummary({
             {viewMode === 'retrospective' ? (
               <>
                 <span className="font-medium text-stone-700">No swing applied</span>
-                {`: pure PR allocation of ${retroYear}’s actual votes`}
+                {`: the actual ${retroYear} votes under PR`}
                 {' · '}{retroYear} national House vote:{' '}
                 <span className="font-medium text-stone-700">{baselineLabel}</span>
-                {' · '}Method:{' '}
-                <span className="font-medium text-stone-700"><Term id="sainte-lague">Sainte-Laguë</Term></span>
+                <span data-interactive-hint="">
+                  {' · '}Method:{' '}
+                  <span className="font-medium text-stone-700"><Term id="sainte-lague">Sainte-Laguë</Term></span>
+                </span>
               </>
             ) : viewMode === 'sandbox' ? (
               <>
@@ -336,9 +322,7 @@ export function NationalSummary({
                 {' · '}<Term id="baseline-2024">2024 baseline</Term>:{' '}
                 <span className="font-medium text-stone-700">{baselineLabel}</span>
                 {' · '}<Term id="swing">Swing</Term> applied:{' '}
-                <span className={meta.swing >= 0 ? 'font-medium text-dem' : 'font-medium text-rep'}>
-                  {meta.swing >= 0 ? '+' : ''}{meta.swing.toFixed(1)} pts toward {meta.swing >= 0 ? 'D' : 'R'}
-                </span>
+                <span className={`font-medium ${leanTextClass(meta.swing)}`}>{fmtSwing(meta.swing)}</span>
                 {' · '}Method:{' '}
                 <span className="font-medium text-stone-700">
                   {method === 'PR' ? 'Sainte-Laguë' : activeMethodLabel}
@@ -353,11 +337,11 @@ export function NationalSummary({
                 {' · '}<Term id="baseline-2024">2024 baseline</Term>:{' '}
                 <span className="font-medium text-stone-700">{baselineLabel}</span>
                 {' · '}<Term id="swing">Swing</Term> applied:{' '}
-                <span className={meta.swing >= 0 ? 'font-medium text-dem' : 'font-medium text-rep'}>
-                  {meta.swing >= 0 ? '+' : ''}{meta.swing.toFixed(1)} pts toward {meta.swing >= 0 ? 'D' : 'R'}
+                <span className={`font-medium ${leanTextClass(meta.swing)}`}>{fmtSwing(meta.swing)}</span>
+                <span data-interactive-hint="">
+                  {' · '}Method:{' '}
+                  <span className="font-medium text-stone-700"><Term id="sainte-lague">Sainte-Laguë</Term></span>
                 </span>
-                {' · '}Method:{' '}
-                <span className="font-medium text-stone-700"><Term id="sainte-lague">Sainte-Laguë</Term></span>
               </>
             )}
           </div>
@@ -370,7 +354,6 @@ export function NationalSummary({
               'rounded-full h-9 px-2.5 flex items-center gap-1.5 text-xs font-medium tracking-wide transition-colors',
               copied ? 'text-green-700' : 'text-stone-500 hover:text-stone-900 hover:bg-stone-100',
             ].join(' ')}
-            aria-label="Copy a link to this view"
             title="Copy a link to this view (captures the current scenario)"
           >
             {copied ? (
@@ -387,7 +370,8 @@ export function NationalSummary({
           </button>
           {inExtendedSandbox ? (
             <span className="text-xs text-stone-500 italic self-center pr-2">
-              Share &amp; export use the canonical two-party Pure PR projection.
+              Downloads, embeds and image sharing work only for two parties, PR and 435 seats. Copy
+              link saves this scenario.
             </span>
           ) : null}
           <button
@@ -395,8 +379,8 @@ export function NationalSummary({
             onClick={handleDownloadCsv}
             disabled={inExtendedSandbox}
             className="text-stone-500 transition-colors hover:text-stone-900 hover:bg-stone-100 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-stone-500 disabled:cursor-not-allowed rounded-full h-9 px-2 flex items-center justify-center text-xs font-medium tracking-wide"
-            aria-label="Download projection as CSV"
-            title={inExtendedSandbox ? disabledTooltip : 'Download projection as CSV'}
+            aria-label="Download these numbers as CSV"
+            title={inExtendedSandbox ? disabledTooltip : 'Download these numbers as CSV'}
           >
             CSV
           </button>
@@ -405,8 +389,8 @@ export function NationalSummary({
             onClick={handleDownloadJson}
             disabled={inExtendedSandbox}
             className="text-stone-500 transition-colors hover:text-stone-900 hover:bg-stone-100 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-stone-500 disabled:cursor-not-allowed rounded-full h-9 px-2 flex items-center justify-center text-xs font-medium tracking-wide"
-            aria-label="Download projection as JSON"
-            title={inExtendedSandbox ? disabledTooltip : 'Download projection as JSON'}
+            aria-label="Download these numbers as JSON"
+            title={inExtendedSandbox ? disabledTooltip : 'Download these numbers as JSON'}
           >
             JSON
           </button>
@@ -418,7 +402,6 @@ export function NationalSummary({
               'transition-colors disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-stone-500 disabled:cursor-not-allowed rounded-full h-9 px-2 flex items-center justify-center text-xs font-medium tracking-wide',
               embedCopied ? 'text-green-700' : 'text-stone-500 hover:text-stone-900 hover:bg-stone-100',
             ].join(' ')}
-            aria-label="Copy embed code"
             title={inExtendedSandbox ? disabledTooltip : 'Copy an iframe snippet that embeds this view'}
           >
             {embedCopied ? 'Copied!' : 'Embed'}
@@ -450,9 +433,41 @@ export function NationalSummary({
             </svg>
           </button>
           </div>
+          {imageFailed && (
+            <p className="w-full text-xs text-red-700">
+              The image couldn’t be saved in this browser. Take a screenshot, or use Copy link.
+            </p>
+          )}
+          {/* Spoken only: the buttons above show the same thing visually. */}
+          <span role="status" className="sr-only">
+            {copied
+              ? 'Link copied'
+              : embedCopied
+                ? 'Embed code copied'
+                : imageFailed
+                  ? 'The image couldn’t be saved'
+                  : ''}
+          </span>
         </div>
       </div>
     </section>
+  );
+}
+
+/** "D 250 (57%) / R 185 (43%)", kept on one line. */
+function SeatSplit({ d, r, total }: { d: number; r: number; total: number }) {
+  return (
+    <span className="whitespace-nowrap">
+      <span className="text-dem">
+        D {d}
+        <Pct value={formatSeatPct(d, total)} />
+      </span>
+      <span className="text-stone-500"> / </span>
+      <span className="text-rep">
+        R {r}
+        <Pct value={formatSeatPct(r, total)} />
+      </span>
+    </span>
   );
 }
 
@@ -488,6 +503,8 @@ function ScoreCell({
 function Pct({ value }: { value: string }) {
   if (!value) return null;
   return (
-    <span className="ml-1.5 text-sm font-normal text-stone-500 tabular-nums">{value}</span>
+    // Hidden at tablet widths, where three columns leave no room for it on the
+    // split's one line; the bar below still shows the share.
+    <span className="ml-1.5 text-sm font-normal text-stone-500 tabular-nums sm:hidden lg:inline">{value}</span>
   );
 }

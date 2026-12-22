@@ -62,6 +62,45 @@ export function distortionMargin(
   return shift / seats;
 }
 
+/** Page cream, the darkest background party names are set on. */
+const CREAM: [number, number, number] = [244, 237, 224];
+
+/** WCAG relative luminance of an sRGB color. */
+function luminance(channels: number[]): number {
+  const [r, g, b] = channels.map((c) => {
+    const v = c / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * A party color for use as text. Fills can be any color, but gold, light green
+ * and most custom colors are too pale to read as words or numbers, so darken
+ * the color until it reaches 4.5:1 on the page cream (and so on white). Colors
+ * that already pass, D and R included, come back unchanged.
+ */
+export function readableTextColor(hex: string): string {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex;
+  const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const passes = (c: number[]) => (luminance(CREAM) + 0.05) / (luminance(c) + 0.05) >= 4.5;
+  if (passes(channels)) return hex;
+  let darker = channels;
+  for (let k = 0.98; !passes(darker); k -= 0.02) {
+    darker = channels.map((c) => Math.round(c * k));
+  }
+  return `#${darker.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+}
+
+/**
+ * Text color class for a margin or swing in points: the leading party's color,
+ * or neutral when it rounds to zero at the one decimal shown.
+ */
+export function leanTextClass(points: number): string {
+  if (Math.abs(points) < 0.05) return 'text-stone-700';
+  return points > 0 ? 'text-dem' : 'text-rep';
+}
+
 /**
  * Pick the fill color for a state under extended (N-party) sandbox mode.
  * Returns the color of whichever party holds the most seats. Ties (e.g.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pluralityColor, topMinorWithSeats } from './colors';
+import { leanTextClass, pluralityColor, readableTextColor, topMinorWithSeats } from './colors';
 
 describe('topMinorWithSeats', () => {
   // Mini party fixtures — the helper only inspects party.id and seats.
@@ -94,5 +94,24 @@ describe('pluralityColor', () => {
 
   it('handles an empty array gracefully', () => {
     expect(pluralityColor([])).toBe('rgb(240, 240, 240)');
+  });
+});
+
+describe('readableTextColor', () => {
+  it('leaves D and R alone and darkens gold and light custom colors', () => {
+    expect(readableTextColor('#2166ac')).toBe('#2166ac');
+    expect(readableTextColor('#b2182b')).toBe('#b2182b');
+    for (const hex of ['#CA8A04', '#059669', '#FFFF00', '#ffffff']) {
+      expect(readableTextColor(hex)).toMatch(/^#[0-9a-f]{6}$/);
+      expect(readableTextColor(hex)).not.toBe(hex);
+    }
+  });
+});
+
+describe('leanTextClass', () => {
+  it('is neutral when the number shown is 0.0', () => {
+    expect(leanTextClass(0.04)).toBe('text-stone-700');
+    expect(leanTextClass(-2.5)).toBe('text-rep');
+    expect(leanTextClass(2.5)).toBe('text-dem');
   });
 });

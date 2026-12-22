@@ -1,4 +1,5 @@
 import { projectionCopy } from './election';
+import { fmtMargin, fmtSigned, seatCount } from './format';
 import type { NationalTotals, ProjectionMeta, ViewMode } from './types';
 
 const LOGOMARK_SVG = `<g transform="translate(60, 95) scale(1.8)">
@@ -30,124 +31,134 @@ export interface NationalShareParams {
   retroYear?: number;
 }
 
-function formatBallot(margin: number): string {
-  if (margin >= 0) return `D+${margin.toFixed(1)}`;
-  return `R+${Math.abs(margin).toFixed(1)}`;
+/** "+10 R / −10 D": the party that gains comes first. '' when nothing shifts. */
+function shiftSplit(dGain: number): string {
+  if (dGain === 0) return '';
+  const n = Math.abs(dGain);
+  return dGain > 0 ? `${fmtSigned(n)} D / ${fmtSigned(-n)} R` : `${fmtSigned(n)} R / ${fmtSigned(-n)} D`;
 }
 
-function buildNationalCardSvg({ national, meta, viewMode, retroYear = 2024 }: NationalShareParams): string {
+const splitText = (s: { d_seats: number; r_seats: number }) => `D ${s.d_seats} / R ${s.r_seats}`;
+
+const SANS = "'Inter',system-ui,-apple-system,sans-serif";
+const SERIF = "'Source Serif 4',Georgia,'Times New Roman',serif";
+
+/**
+ * The 1200x630 card, laid out like the site's own social card (_home_card in
+ * data-pipeline/generate_state_og.py): the seat shift, what it is based on,
+ * and the two seat splits.
+ */
+export function buildNationalCardSvg({ national, meta, viewMode, retroYear = 2024 }: NationalShareParams): string {
   const { projected, actual } = national;
   const dGain = projected.d_seats - actual.d_seats;
+  const ballot = fmtMargin(meta.generic_ballot_margin);
 
-  let shiftLabel: string;
-  let shiftColor: string;
-  if (dGain > 0) {
-    shiftLabel = `+${dGain} D / −${dGain} R under PR`;
-    shiftColor = '#1F2E4D';
-  } else if (dGain < 0) {
-    shiftLabel = `−${Math.abs(dGain)} D / +${Math.abs(dGain)} R under PR`;
-    shiftColor = '#A04848';
-  } else {
-    shiftLabel = 'No shift under PR';
-    shiftColor = '#5C5C5A';
+  let headline = 'No shift under PR';
+  let headlineColor = '#5C5C5A';
+  if (dGain !== 0) {
+    headline = `+${seatCount(Math.abs(dGain))} toward ${dGain > 0 ? 'Democrats' : 'Republicans'}`;
+    headlineColor = dGain > 0 ? '#2166ac' : '#b2182b';
   }
 
-  let modeLabel: string;
+  let basis: string;
+  let rightLabel = 'PROJECTED UNDER PR';
   if (viewMode === 'retrospective') {
-    modeLabel = `${retroYear} RETROSPECTIVE`;
+    basis = `${retroYear} House vote under PR`;
+    rightLabel = `UNDER PR · ${retroYear} VOTE`;
   } else if (viewMode === 'sandbox') {
-    modeLabel = `SANDBOX · ${formatBallot(meta.generic_ballot_margin)}`;
+    basis = `hypothetical Sandbox scenario: ${ballot === 'Tie' ? 'tied national vote' : `national vote ${ballot}`}`;
+    rightLabel = 'UNDER PR · HYPOTHETICAL';
   } else {
     // Name the average when it isn't the default one, so a card showing the
     // likely-voter number can't be mistaken for the headline projection.
     const variant = meta.active_ballot_variant;
-    const qualifier = variant ? ` (${variant.short_label.toUpperCase()})` : '';
-    modeLabel = `${projectionCopy(meta).shareLabel}${qualifier} · ${formatBallot(meta.generic_ballot_margin)}`;
+    basis = `under ${projectionCopy(meta).pollingPhrase} (${ballot}${variant ? `, ${variant.short_label}` : ''})`;
   }
   // The left stat column is the 2024 result in Current/Sandbox (the projection
-  // baseline — not "today's" House, which moves with vacancies and is replaced
-  // by the 2026-elected chamber in January 2027), a past cycle's in a
-  // Retrospective.
-  const actualLabel = viewMode === 'retrospective' ? `ACTUAL ${retroYear}` : 'AS ELECTED 2024';
+  // baseline, not "today's" House) and that cycle's in a Retrospective.
+  const leftLabel = `AS ELECTED ${viewMode === 'retrospective' ? retroYear : 2024}`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  const column = (x: number, label: string, s: { d_seats: number; r_seats: number }) => `
+  <text x="${x}" y="345" font-family="${SANS}" font-size="16" letter-spacing="1.5" fill="#5C5C5A">${label}</text>
+  <text x="${x}" y="395" font-family="${SANS}" font-size="42" font-weight="600"><tspan fill="#2166ac">D ${s.d_seats}</tspan><tspan fill="#5C5C5A" font-weight="400"> / </tspan><tspan fill="#b2182b">R ${s.r_seats}</tspan></text>`;
+
+  // Explicit width and height: Firefox won't draw an SVG image without them.
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#F4EDE0"/>
   ${LOGOMARK_SVG}
-  <text x="480" y="190" font-family="Georgia,'Times New Roman',serif" font-size="52" font-weight="500" fill="#1F2E4D" letter-spacing="-0.01em">The Proportional House</text>
-  <text x="480" y="228" font-family="system-ui,-apple-system,sans-serif" font-size="14" letter-spacing="2" fill="#888780">${modeLabel}</text>
+  <text x="500" y="150" font-family="${SANS}" font-size="16" letter-spacing="3" fill="#5C5C5A">THE PROPORTIONAL HOUSE</text>
+  <text x="500" y="218" font-family="${SERIF}" font-size="46" font-weight="600" fill="${headlineColor}" letter-spacing="-0.01em">${headline}</text>
+  <text x="500" y="258" font-family="${SERIF}" font-size="22" font-style="italic" fill="#5C5C5A">${basis}</text>
+${column(500, leftLabel, actual)}
+${column(840, rightLabel, projected)}
 
-  <text x="480" y="315" font-family="system-ui,-apple-system,sans-serif" font-size="14" letter-spacing="2" fill="#888780">${actualLabel}</text>
-  <text x="480" y="365" font-family="system-ui,-apple-system,sans-serif" font-size="48" font-weight="600" xml:space="preserve"><tspan fill="#2166ac">D ${actual.d_seats}</tspan><tspan fill="#5C5C5A" font-weight="400">  ·  </tspan><tspan fill="#B2182B">R ${actual.r_seats}</tspan></text>
-
-  <text x="820" y="315" font-family="system-ui,-apple-system,sans-serif" font-size="14" letter-spacing="2" fill="#888780">PROJECTED UNDER PR</text>
-  <text x="820" y="365" font-family="system-ui,-apple-system,sans-serif" font-size="48" font-weight="600" xml:space="preserve"><tspan fill="#2166ac">D ${projected.d_seats}</tspan><tspan fill="#5C5C5A" font-weight="400">  ·  </tspan><tspan fill="#B2182B">R ${projected.r_seats}</tspan></text>
-
-  <text x="480" y="445" font-family="Georgia,'Times New Roman',serif" font-size="28" font-style="italic" fill="${shiftColor}">${shiftLabel}</text>
-
-  <text x="480" y="555" font-family="Georgia,'Times New Roman',serif" font-size="20" fill="#1F2E4D">The Proportional House</text>
-  <text x="480" y="585" font-family="system-ui,-apple-system,sans-serif" font-size="14" fill="#888780">proportionalhouse.org</text>
+  <text x="500" y="555" font-family="${SERIF}" font-size="20" fill="#1F2E4D">The Proportional House</text>
+  <text x="500" y="585" font-family="${SANS}" font-size="16" fill="#5C5C5A">proportionalhouse.org</text>
 </svg>`;
 }
 
-export function downloadNationalCard(params: NationalShareParams): void {
-  const svg = buildNationalCardSvg(params);
-  const blob = new Blob([svg], { type: 'image/svg+xml' });
-  const url = URL.createObjectURL(blob);
-  const img = new Image();
-  img.onload = () => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 1200;
-    canvas.height = 630;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) { URL.revokeObjectURL(url); return; }
-    ctx.drawImage(img, 0, 0);
-    URL.revokeObjectURL(url);
-    const link = document.createElement('a');
-    link.href = canvas.toDataURL('image/png');
-    const suffix =
-      params.viewMode === 'retrospective' ? `retrospective-${params.retroYear ?? 2024}` : params.viewMode;
-    link.download = `proportional-house-national-${suffix}.png`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-  img.src = url;
+/**
+ * Draw the card and download it as a PNG. Rejects if the browser can't draw
+ * or save it, so the caller can tell the reader.
+ *
+ * The SVG is loaded from a data: URL, not a blob: URL. The site's
+ * Content-Security-Policy allows images only from 'self' and data:, so a blob:
+ * image is blocked.
+ */
+export function downloadNationalCard(params: NationalShareParams): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onerror = () => reject(new Error('The card image could not be drawn'));
+    img.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1200;
+        canvas.height = 630;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Canvas is unavailable');
+        ctx.drawImage(img, 0, 0, 1200, 630);
+        const link = document.createElement('a');
+        link.href = canvas.toDataURL('image/png');
+        const suffix =
+          params.viewMode === 'retrospective' ? `retrospective-${params.retroYear ?? 2024}` : params.viewMode;
+        link.download = `proportional-house-national-${suffix}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        resolve();
+      } catch (e) {
+        reject(e);
+      }
+    };
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(buildNationalCardSvg(params))}`;
+  });
 }
 
 export function buildNationalTweetIntent({ national, meta, viewMode, retroYear = 2024 }: NationalShareParams): string {
   const { projected, actual } = national;
   const dGain = projected.d_seats - actual.d_seats;
   const absGain = Math.abs(dGain);
+  const ballot = fmtMargin(meta.generic_ballot_margin);
 
   // Current/Sandbox compare against the 2024 result; a Retrospective compares
   // the PR allocation to what was actually elected *that* cycle.
-  const shiftPhrase =
-    dGain > 0
-      ? `+${dGain} Democratic / −${dGain} Republican vs. the 2024 result`
-      : dGain < 0
-        ? `−${absGain} Democratic / +${absGain} Republican vs. the 2024 result`
-        : 'no net change from the 2024 result';
+  const versus2024 = dGain === 0 ? 'the same split as the 2024 result' : `${shiftSplit(dGain)} vs. the 2024 result`;
 
   let text: string;
   if (viewMode === 'retrospective') {
-    if (dGain > 0) {
-      text = `In ${retroYear}, a proportional U.S. House would have given Democrats about ${absGain} more seats than they won — D ${projected.d_seats}/R ${projected.r_seats} vs. the actual D ${actual.d_seats}/R ${actual.r_seats}:`;
-    } else if (dGain < 0) {
-      text = `In ${retroYear}, a proportional U.S. House would have given Republicans about ${absGain} more seats than they won — D ${projected.d_seats}/R ${projected.r_seats} vs. the actual D ${actual.d_seats}/R ${actual.r_seats}:`;
-    } else {
-      text = `In ${retroYear}, the U.S. House matched what proportional representation of the vote would have produced (D ${projected.d_seats}/R ${projected.r_seats}):`;
-    }
+    text =
+      dGain === 0
+        ? `In ${retroYear}, the U.S. House matched what proportional representation of the vote would have produced: ${splitText(projected)}.`
+        : `In ${retroYear}, a proportional U.S. House would have given ${dGain > 0 ? 'Democrats' : 'Republicans'} ${absGain} more ${absGain === 1 ? 'seat' : 'seats'} than they won: ${splitText(projected)}, instead of ${splitText(actual)}.`;
   } else if (viewMode === 'sandbox') {
-    text = `Under a ${formatBallot(meta.generic_ballot_margin)} generic ballot with proportional representation: Democrats ${projected.d_seats} seats, Republicans ${projected.r_seats} — ${shiftPhrase}:`;
+    text = `A what-if: ${ballot === 'Tie' ? 'with the national House vote tied' : `with the national House vote at ${ballot}`}, proportional representation would give a House of ${splitText(projected)} (${versus2024}).`;
   } else {
     const variant = meta.active_ballot_variant;
     const copy = projectionCopy(meta);
     const polling = variant
-      ? `${copy.frozen ? 'the final ' : ''}${variant.label.toLowerCase()} (${formatBallot(meta.generic_ballot_margin)})`
-      : copy.frozen
-        ? `the final pre-election polling (${formatBallot(meta.generic_ballot_margin)})`
-        : 'current polling';
-    text = `Under proportional representation with ${polling}, Democrats would hold ${projected.d_seats} seats and Republicans ${projected.r_seats} — ${shiftPhrase}:`;
+      ? `${copy.frozen ? 'the final ' : ''}${variant.label.toLowerCase().replace(/ only$/, '')}`
+      : copy.pollingPhrase;
+    text = `Under proportional representation, ${polling} (${ballot}) would give a House of ${splitText(projected)} (${versus2024}).`;
   }
 
   const SITE = 'https://proportionalhouse.org';
