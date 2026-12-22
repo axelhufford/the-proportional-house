@@ -6,10 +6,12 @@ import { MapLegend } from '../components/MapLegend';
 import { useEmbedHeightSync } from '../lib/embedPostMessage';
 import { isFrozen, projectionCopy } from '../lib/election';
 import { hasResults, resultsStatusLabel, resultsToProjectionPayload } from '../lib/results';
-import { fmtMargin } from '../lib/format';
+import { embedSourceLine } from '../lib/embedSources';
+import { fmtMargin, fmtSigned } from '../lib/format';
+import { cycleToProjectionPayload } from '../lib/retrospective';
 import { recomputeWithSwing } from '../lib/swing';
 import { fetchJson } from '../lib/fetchJson';
-import type { ProjectionPayload, ResultsPayload, ViewMode, ColorMode } from '../lib/types';
+import type { ProjectionPayload, ResultsPayload, RetrospectivesPayload, ViewMode, ColorMode } from '../lib/types';
 
 /**
  * /embed/national — chrome-less map + headline numbers for iframe embedding.
@@ -19,6 +21,7 @@ import type { ProjectionPayload, ResultsPayload, ViewMode, ColorMode } from '../
  *   ?view=current|retrospective|sandbox|results
  *   ?color=balance|distortion
  *   ?ballot=<margin>   (sandbox only)
+ *   ?year=<cycle>      (retrospective only; 2024 if absent or unknown)
  *
  * Posts its height to the parent window via postMessage so the host can
  * size the iframe correctly. See `embedPostMessage.ts` for the protocol.
@@ -39,12 +42,19 @@ function parseBallot(raw: string | null): number | null {
   if (!Number.isFinite(n) || n < -15 || n > 15) return null;
   return Math.round(n * 10) / 10;
 }
+/** Fixed, so an embed pasted without ?year= never changes the election it shows. */
+const RETRO_DEFAULT_YEAR = 2024;
+function parseYear(raw: string | null): number {
+  const n = raw ? Number(raw) : NaN;
+  return Number.isInteger(n) ? n : RETRO_DEFAULT_YEAR;
+}
 
 export function EmbedNational() {
   const [searchParams] = useSearchParams();
   const viewMode = parseViewMode(searchParams.get('view'));
   const colorMode = parseColorMode(searchParams.get('color'));
   const ballotParam = parseBallot(searchParams.get('ballot'));
+  const yearParam = parseYear(searchParams.get('year'));
   // ?view=results: the election results once votes are counted. Until then
   // (or if the results file can't load) it shows the Current view, so an
   // embed placed ahead of election night works before and after.
@@ -52,6 +62,8 @@ export function EmbedNational() {
 
   const [payload, setPayload] = useState<ProjectionPayload | null>(null);
   const [results, setResults] = useState<ResultsPayload | null>(null);
+  const [resultsFailed, setResultsFailed] = useState(false);
+  const [retros, setRetros] = useState<RetrospectivesPayload | null>(null);
   const [topology, setTopology] = useState<Topology | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -79,19 +91,40 @@ export function EmbedNational() {
   const resultsCycle = payload && isFrozen(payload.meta) ? payload.meta.election?.cycle : undefined;
   useEffect(() => {
     if (!wantsResults || !resultsCycle) return;
-    fetchJson<ResultsPayload>(`/data/results_${resultsCycle}.json`).then(setResults).catch(() => {});
+    fetchJson<ResultsPayload>(`/data/results_${resultsCycle}.json`)
+      .then(setResults)
+      .catch(() => setResultsFailed(true));
   }, [wantsResults, resultsCycle]);
   const showResults = wantsResults && hasResults(results);
+
+  // 2024 comes with the projection (its baseline); earlier cycles need their
+  // own file. If that can't load, say so: another year's numbers would be wrong
+  // in an article about this one.
+  const needsRetros = viewMode === 'retrospective' && yearParam !== RETRO_DEFAULT_YEAR;
+  useEffect(() => {
+    if (!needsRetros) return;
+    fetchJson<RetrospectivesPayload>('/data/retrospectives.json')
+      .then(setRetros)
+      .catch((e) => setError(String(e)));
+  }, [needsRetros]);
+  const retroCycle = needsRetros ? retros?.cycles[String(yearParam)] : undefined;
+  const retroYear = retroCycle ? yearParam : RETRO_DEFAULT_YEAR;
+
+  // Wait for the file the view asks for rather than flash other numbers first.
+  const waiting =
+    (wantsResults && !!resultsCycle && !results && !resultsFailed) || (needsRetros && !retros);
 
   const effectivePayload = useMemo<ProjectionPayload | null>(() => {
     if (!payload) return null;
     if (showResults && results) return resultsToProjectionPayload(results, payload);
     if (viewMode === 'current') return payload;
-    if (viewMode === 'retrospective') return recomputeWithSwing(payload, 0);
+    if (viewMode === 'retrospective') {
+      return retroCycle ? cycleToProjectionPayload(retroCycle, retroYear) : recomputeWithSwing(payload, 0);
+    }
     const ballot = ballotParam ?? payload.meta.generic_ballot_margin;
     const swing = ballot - payload.meta.baseline_2024_margin;
     return recomputeWithSwing(payload, swing);
-  }, [payload, viewMode, ballotParam, showResults, results]);
+  }, [payload, viewMode, ballotParam, showResults, results, retroCycle, retroYear]);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   useEmbedHeightSync(containerRef);
@@ -99,12 +132,12 @@ export function EmbedNational() {
   if (error) {
     return (
       <div ref={containerRef} className="p-6 text-sm text-red-700">
-        Couldn’t load the projection: {error}
+        Couldn’t load the numbers: {error}
       </div>
     );
   }
 
-  if (!effectivePayload || !topology) {
+  if (!effectivePayload || !topology || waiting) {
     return (
       <div ref={containerRef} className="p-6 text-sm text-stone-500 text-center">
         Loading…
@@ -119,64 +152,65 @@ export function EmbedNational() {
   // after the election freeze the Current view keeps showing it — labeled as
   // the final projection, with a pointer to the results.
   const copy = projectionCopy(meta);
+  const isRetro = viewMode === 'retrospective';
+  const margin = fmtMargin(ballot);
   const modeLabel = showResults && results
     ? `${results.meta.cycle} results · ${resultsStatusLabel(results)}`
-    : viewMode === 'retrospective'
-      ? '2024 Retrospective'
+    : isRetro
+      ? `${retroYear} Retrospective`
       : viewMode === 'sandbox'
-        ? `Sandbox · ${fmtMargin(ballot)}`
+        ? `Hypothetical · ${margin === 'Tie' ? 'Tied' : margin} national vote`
         : `${copy.frozen ? 'Final projection' : 'Current polling'} · ${fmtMargin(meta.generic_ballot_margin)}`;
 
+  // Every race called and every state's vote in: only then are the two seat
+  // splits complete, and the gap between them a finding.
+  const complete =
+    !showResults || !results || (results.meta.all_called && results.national.under_pr.pending_seats === 0);
+  const electedYear = showResults && results ? results.meta.cycle : isRetro ? retroYear : 2024;
+  const electedLabel = `${showResults && results && !results.meta.all_called ? 'Called so far' : 'As elected'} (${electedYear})`;
+  const prLabel = showResults && results
+    ? complete ? `Under PR (${results.meta.cycle} vote)` : 'Under PR (votes counted)'
+    : isRetro
+      ? `Under PR (${retroYear} vote)`
+      : 'Projected under PR';
+
   return (
-    <div ref={containerRef} className="bg-white text-stone-900 font-sans p-4">
+    <div ref={containerRef} className="relative bg-white text-stone-900 font-sans p-4">
       <header className="px-1 pb-3 border-b border-stone-200">
         <div className="text-xs uppercase tracking-wider text-stone-500 font-medium">{modeLabel}</div>
         <h1 className="font-serif text-xl mt-0.5 text-brand-navy">U.S. House under proportional representation</h1>
         {copy.frozen && viewMode === 'current' && !showResults && (
           <p className="mt-1 text-xs text-stone-600">
-            The final pre-election projection{copy.frozenOn ? `, frozen ${copy.frozenOn}` : ''}.{' '}
+            The final projection{copy.frozenOn ? `, published ${copy.frozenOn}` : ''}.{' '}
             <a
               href="https://proportionalhouse.org/?utm_source=embed"
-              target="_top"
+              target="_blank"
               rel="noopener noreferrer"
               className="text-brand-navy underline underline-offset-2"
             >
-              Follow the {copy.cycle} results →
+              See the {copy.cycle} results →
             </a>
           </p>
         )}
       </header>
 
-      <div className="mt-3 grid grid-cols-3 gap-3">
-        <SummaryStat
-          label={
-            showResults && results
-              ? results.meta.all_certified ? `Under PR (${results.meta.cycle} vote)` : 'Under PR (votes counted)'
-              : 'Projected under PR'
-          }
-          d={national.projected.d_seats}
-          r={national.projected.r_seats}
-        />
-        <SummaryStat
-          label={showResults && results ? `As elected (${results.meta.cycle})` : 'As elected (2024)'}
-          d={national.actual.d_seats}
-          r={national.actual.r_seats}
-        />
+      <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <SummaryStat label={prLabel} d={national.projected.d_seats} r={national.projected.r_seats} />
+        <SummaryStat label={electedLabel} d={national.actual.d_seats} r={national.actual.r_seats} />
         <div>
           <div className="text-[10px] uppercase tracking-wider text-stone-500 font-medium">
             Difference
           </div>
-          <div className="text-lg font-semibold mt-0.5 tabular-nums">
-            {showResults && results && !(results.meta.all_called && results.national.under_pr.pending_seats === 0) ? (
-              // Mid-count: a gap between two partial numbers isn't a finding.
+          <div className="text-base sm:text-lg font-semibold mt-0.5 tabular-nums whitespace-nowrap">
+            {!complete ? (
               <span className="text-stone-500 text-sm">Counting</span>
             ) : dGain === 0 ? (
               <span className="text-stone-500">±0</span>
             ) : (
               <span className={dGain > 0 ? 'text-dem' : 'text-rep'}>
-                {dGain > 0 ? '+' : ''}
-                {dGain} D / {dGain > 0 ? '-' : '+'}
-                {Math.abs(dGain)} R
+                {dGain > 0
+                  ? `${fmtSigned(dGain)} D / ${fmtSigned(-dGain)} R`
+                  : `${fmtSigned(-dGain)} R / ${fmtSigned(dGain)} D`}
               </span>
             )}
           </div>
@@ -189,20 +223,55 @@ export function EmbedNational() {
           states={effectivePayload.states}
           colorMode={colorMode}
           selectedFips={null}
-          // No-op: clicks in the embed don't open a panel (would break the
-          // height-sync contract and feel weird inside a foreign page).
-          onSelect={() => {}}
+          retroYear={isRetro ? retroYear : undefined}
+          // No onSelect: the embed has no panel to open, so its states aren't
+          // buttons. The table below carries the same numbers.
         />
+        <div className="sr-only">
+          <table>
+            <caption>House seats by state: {electedLabel}, and {prLabel}.</caption>
+            <thead>
+              <tr>
+                <th scope="col">State</th>
+                <th scope="col">Seats</th>
+                <th scope="col">{electedLabel}</th>
+                <th scope="col">{prLabel}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {effectivePayload.states.map((s) => (
+                <tr key={s.fips}>
+                  <th scope="row">{s.name}</th>
+                  <td>{s.seats}</td>
+                  <td>Democratic {s.actual.d_seats}, Republican {s.actual.r_seats}</td>
+                  <td>
+                    {s.result?.status === 'pending'
+                      ? 'No votes counted yet'
+                      : `Democratic ${s.projected.d_seats}, Republican ${s.projected.r_seats}`}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <MapLegend mode={colorMode} />
       </div>
 
-      <footer className="mt-3 pt-2 border-t border-stone-200 flex items-baseline justify-between text-xs text-stone-500">
-        <span>Source: U.S. House Clerk + Silver Bulletin polls</span>
+      <footer className="mt-3 pt-2 border-t border-stone-200 flex items-baseline justify-between gap-4 text-xs text-stone-500">
+        <span>
+          {embedSourceLine(
+            showResults && results
+              ? { view: 'results', certified: results.meta.all_certified, states: 'all' }
+              : isRetro
+                ? { view: 'retrospective', year: retroYear }
+                : { view: 'projection' },
+          )}
+        </span>
         <a
           href="https://proportionalhouse.org/?utm_source=embed"
-          target="_top"
+          target="_blank"
           rel="noopener noreferrer"
-          className="text-brand-navy hover:underline font-medium"
+          className="shrink-0 text-brand-navy hover:underline font-medium"
         >
           The Proportional House →
         </a>
@@ -215,9 +284,9 @@ function SummaryStat({ label, d, r }: { label: string; d: number; r: number }) {
   return (
     <div>
       <div className="text-[10px] uppercase tracking-wider text-stone-500 font-medium">{label}</div>
-      <div className="text-lg font-semibold mt-0.5 tabular-nums">
+      <div className="text-base sm:text-lg font-semibold mt-0.5 tabular-nums whitespace-nowrap">
         <span className="text-dem">D {d}</span>
-        <span className="text-stone-500"> · </span>
+        <span className="text-stone-500"> / </span>
         <span className="text-rep">R {r}</span>
       </div>
     </div>
