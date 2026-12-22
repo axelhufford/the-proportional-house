@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ScrollArea } from '../components/ScrollArea';
 import { SainteLagueDemo } from '../components/SainteLagueDemo';
 import { buildEmbedSnippet } from '../lib/embedSnippet';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
@@ -134,7 +135,7 @@ export function Methodology(_props: MethodologyProps) {
 
       <Section id="the-math" title="The math, written out">
         <p>Each state’s two-party Democratic share in 2024 is <code>d_share = D / (D + R)</code>. The national swing is:</p>
-        <pre className="bg-stone-100 rounded p-3 text-sm overflow-x-auto">{`swing = generic_ballot_margin − baseline_2024_national_margin`}</pre>
+        <Formula lines={['swing = generic_ballot_margin − baseline_2024_national_margin']} />
         <p>
           Both margins are in points, and a positive number is a Democratic lead. In the final projection
           the generic ballot was {fmtMargin(ballotMargin)} and the 2024 margin was{' '}
@@ -146,9 +147,13 @@ export function Methodology(_props: MethodologyProps) {
           <em>elasticity</em> is its change in margin between those two elections divided by the national
           change.
         </p>
-        <pre className="bg-stone-100 rounded p-3 text-sm overflow-x-auto">{`state_swing  = national_swing × elasticity_state
-projected_d_share = baseline_d_share + (state_swing / 2 / 100)
-projected_r_share = baseline_r_share − (state_swing / 2 / 100)`}</pre>
+        <Formula
+          lines={[
+            'state_swing = national_swing × elasticity_state',
+            'projected_d_share = baseline_d_share + (state_swing / 2 / 100)',
+            'projected_r_share = baseline_r_share − (state_swing / 2 / 100)',
+          ]}
+        />
         <p>
           California’s elasticity is {california.elasticity.toFixed(2)}, so its swing was{' '}
           {california.swing.toFixed(1)} points. That gave Democrats {california.dSeatsFinal} of the
@@ -341,7 +346,7 @@ projected_r_share = baseline_r_share − (state_swing / 2 / 100)`}</pre>
           <li>
             <strong>Wyoming Rule</strong> (573 seats). The average district would have as many people as the
             smallest state. With the 2020 census, that is 331 million ÷ 578,000. Rep. Cohen’s{' '}
-            <em>Equal Voice Act</em> (HR 2114) is a recent bill based on this rule.
+            <em>Equal Voice Act</em> (HR 2114) is a recent bill based on this rule.
           </li>
           <li>
             <strong>Cube root rule</strong> (692 seats). Rein Taagepera and Matthew Shugart observed in{' '}
@@ -451,7 +456,7 @@ projected_r_share = baseline_r_share − (state_swing / 2 / 100)`}</pre>
           The {epsilon}-point figure is the root-mean-square difference between the final RealClearPolitics
           average and the national House margin in five elections:
         </p>
-        <div className="overflow-x-auto">
+        <ScrollArea label="Polling miss by election">
           <table className="w-full text-sm border border-stone-200 rounded">
             <thead className="text-xs uppercase tracking-wider text-stone-500 bg-stone-50">
               <tr>
@@ -474,7 +479,7 @@ projected_r_share = baseline_r_share − (state_swing / 2 / 100)`}</pre>
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
         <p className="text-sm text-stone-600">
           Polling averages link to Internet Archive copies from Election Day. Actual margins for 2016 to 2022
           are two-party, from the MIT Election Data and Science Lab. The 2024 margin is the one the swing
@@ -648,9 +653,11 @@ projected_r_share = baseline_r_share − (state_swing / 2 / 100)`}</pre>
         </p>
         {/* Rendered from the same builder the Embed buttons copy from, so the
           * docs and the copied snippet can never drift. */}
-        <pre className="bg-stone-100 rounded p-3 text-xs overflow-x-auto">
-          {buildEmbedSnippet('/embed/national?view=results', 'The Proportional House')}
-        </pre>
+        <ScrollArea label="Embed code" className="bg-stone-100 rounded">
+          <pre className="w-max p-3 text-xs">
+            {buildEmbedSnippet('/embed/national?view=results', 'The Proportional House')}
+          </pre>
+        </ScrollArea>
         <p className="text-sm text-stone-600">The script adjusts the frame’s height to fit its content.</p>
       </Section>
 
@@ -687,7 +694,7 @@ const SECTIONS: { id: string; label: string }[] = [
 /**
  * Page table of contents. Sticky rail on lg+ (first column of the page grid);
  * a collapsible "On this page" on mobile. Links are in-page hashes; the global
- * ScrollManager smooth-scrolls to them and each Section has scroll-mt-24 to
+ * ScrollManager scrolls to them and each Section has scroll-mt-24 to
  * clear the masthead. The rail's nav is as tall as the article (h-full), which
  * is what gives the sticky list room to travel.
  */
@@ -733,6 +740,19 @@ function Section({ id, title, children }: { id?: string; title: string; children
       <h2 className="font-serif text-xl sm:text-2xl font-medium text-brand-navy tracking-tight">{title}</h2>
       <div className="mt-3 space-y-3">{children}</div>
     </section>
+  );
+}
+
+/** Formulas, one per line; a line too long for a phone wraps with an indent. */
+function Formula({ lines }: { lines: string[] }) {
+  return (
+    <pre className="bg-stone-100 rounded p-3 text-sm whitespace-pre-wrap [overflow-wrap:anywhere]">
+      {lines.map((line) => (
+        <span key={line} className="block pl-[2ch] -indent-[2ch]">
+          {line}
+        </span>
+      ))}
+    </pre>
   );
 }
 

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { ScrollArea } from './ScrollArea';
 import { allocate, quotientTable } from '../lib/allocation';
 import { fmtSigned, formatSeatPct, seatCount } from '../lib/format';
 import { lastSeatTie } from '../lib/lastSeatTie';
@@ -137,7 +138,8 @@ export function SainteLagueDemo() {
       )}
 
       {rows.length > 0 && total > 0 && (
-        <div className="mt-5 overflow-x-auto">
+        <div className="mt-5">
+          <ScrollArea label="Votes divided by each divisor">
           <table className="w-full text-xs tabular-nums">
             <caption className="sr-only">Votes divided by each divisor, with the winning results marked</caption>
             <thead className="text-stone-500 text-left">
@@ -163,6 +165,7 @@ export function SainteLagueDemo() {
               ))}
             </tbody>
           </table>
+          </ScrollArea>
           <p className="mt-2 text-xs text-stone-500">
             Each party’s votes are divided by 1, 3, 5 and so on.{' '}
             {seats === 1
