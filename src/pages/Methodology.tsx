@@ -135,7 +135,7 @@ export function Methodology(_props: MethodologyProps) {
 
       <Section id="the-math" title="The math, written out">
         <p>Each state’s two-party Democratic share in 2024 is <code>d_share = D / (D + R)</code>. The national swing is:</p>
-        <Formula lines={['swing = generic_ballot_margin − baseline_2024_national_margin']} />
+        <Formula lines={['swing = generic_ballot_margin − national_margin_2024']} />
         <p>
           Both margins are in points, and a positive number is a Democratic lead. In the final projection
           the generic ballot was {fmtMargin(ballotMargin)} and the 2024 margin was{' '}

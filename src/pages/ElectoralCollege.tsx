@@ -5,7 +5,9 @@ import { feature } from 'topojson-client';
 import type { FeatureCollection, Geometry } from 'geojson';
 import type { Topology } from 'topojson-specification';
 import { Hemicycle, type HemicycleParty } from '../components/Hemicycle';
+import { MAP_H, MAP_W, MapTooltip } from '../components/MapTooltip';
 import { Reveal } from '../components/Reveal';
+import { ScrollArea } from '../components/ScrollArea';
 import { allocateN, type AllocationMethod } from '../lib/allocation';
 import { balanceColor } from '../lib/colors';
 import { fetchJson } from '../lib/fetchJson';
@@ -447,9 +449,6 @@ export function ElectoralCollege() {
 
 // --- Map -------------------------------------------------------------------
 
-const MAP_W = 975;
-const MAP_H = 610;
-
 function ECMap({ topology, states, view }: { topology: Topology; states: ComputedState[]; view: ECView }) {
   const [hover, setHover] = useState<string | null>(null);
   const byName = useMemo(() => new Map(states.map((s) => [s.name, s])), [states]);
@@ -461,6 +460,7 @@ function ECMap({ topology, states, view }: { topology: Topology; states: Compute
   const pathGen = useMemo(() => geoPath(geoAlbersUsa().fitSize([MAP_W, MAP_H], geojson)), [geojson]);
 
   const hovered = hover ? byName.get(hover) ?? null : null;
+  const hoverFeature = hover ? geojson.features.find((f) => f.properties.name === hover) : undefined;
   const actualFill = (p: 'D' | 'R' | 'O') => (p === 'D' ? D_COLOR : p === 'R' ? R_COLOR : '#d6d3d1');
 
   return (
@@ -514,9 +514,9 @@ function ECMap({ topology, states, view }: { topology: Topology; states: Compute
           );
         })}
         {/* Hover outline last, so neighbors' white borders can't cover it. */}
-        {hover && (
+        {hoverFeature && (
           <path
-            d={pathGen(geojson.features.find((f) => f.properties.name === hover)!) || ''}
+            d={pathGen(hoverFeature) || ''}
             fill="none"
             stroke="#1F2E4D"
             strokeWidth={1.5}
@@ -525,13 +525,13 @@ function ECMap({ topology, states, view }: { topology: Topology; states: Compute
           />
         )}
       </svg>
-      {hovered && (
-        <div className="absolute top-2 right-2 w-52 bg-white/95 backdrop-blur-sm border border-stone-200 rounded-xl px-3 py-2.5 shadow-lg text-sm pointer-events-none">
+      {hovered && hoverFeature && (
+        <MapTooltip anchor={pathGen.centroid(hoverFeature)} onDismiss={() => setHover(null)}>
           <div className="font-semibold text-stone-900">{hovered.name}</div>
           <div className="text-xs text-stone-500">{hovered.ev} electoral votes</div>
           {view === 'actual' ? (
             <div className="mt-1 text-stone-700">
-              {splitLabel(hovered.actual_split) ? 'Statewide winner:' : 'Won by'}{' '}
+              {splitLabel(hovered.actual_split) ? 'Statewide winner:' : 'Winner:'}{' '}
               <span className={hovered.actual_winner_party === 'D' ? 'text-dem font-medium' : 'text-rep font-medium'}>
                 {hovered.actual_winner_party === 'D' ? 'Democrat' : hovered.actual_winner_party === 'R' ? 'Republican' : '—'}
               </span>
@@ -549,7 +549,7 @@ function ECMap({ topology, states, view }: { topology: Topology; states: Compute
               ))}
             </div>
           )}
-        </div>
+        </MapTooltip>
       )}
     </div>
   );
@@ -596,25 +596,26 @@ function proportionalSplit(s: ComputedState): string {
 function ECTable({ states }: { states: ComputedState[] }) {
   const rows = useMemo(() => [...states].sort((a, b) => b.ev - a.ev), [states]);
   return (
-    <div className="mt-4 overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
+    <ScrollArea label="Electoral votes by state" className="mt-4">
+      {/* Tighter on phones, so that all four columns fit without scrolling. */}
+      <table className="w-full text-[13px] sm:text-sm">
+        <thead className="text-xs sm:text-sm">
           <tr className="text-left text-stone-500 border-b border-stone-200">
-            <th scope="col" className="py-1.5 pr-3 font-medium align-bottom">State</th>
-            <th scope="col" className="py-1.5 px-2 font-medium text-right align-bottom">Electoral votes</th>
-            <th scope="col" className="py-1.5 px-2 font-medium align-bottom">Proportional split</th>
-            <th scope="col" className="py-1.5 pl-2 font-medium align-bottom">Actual</th>
+            <th scope="col" className="py-1.5 pr-1 sm:pr-3 font-medium align-bottom">State</th>
+            <th scope="col" className="py-1.5 px-1 sm:px-2 font-medium text-right align-bottom">Electoral votes</th>
+            <th scope="col" className="py-1.5 pl-2 pr-1 sm:pr-2 font-medium align-bottom">Proportional split</th>
+            <th scope="col" className="py-1.5 pl-1 sm:pl-2 font-medium align-bottom">Actual</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((s) => (
             <tr key={s.code} className="border-b border-stone-100">
-              <th scope="row" className="py-1.5 pr-3 text-left font-normal text-stone-800">{s.name}</th>
-              <td className="py-1.5 px-2 text-right tabular-nums text-stone-600">{s.ev}</td>
-              <td className="py-1.5 px-2 text-stone-700">
+              <th scope="row" className="py-1.5 pr-1 sm:pr-3 text-left font-normal text-stone-800">{s.name}</th>
+              <td className="py-1.5 px-1 sm:px-2 text-right tabular-nums text-stone-600">{s.ev}</td>
+              <td className="py-1.5 pl-2 pr-1 sm:pr-2 text-stone-700">
                 {proportionalSplit(s)}
               </td>
-              <td className="py-1.5 pl-2 whitespace-nowrap">
+              <td className="py-1.5 pl-1 sm:pl-2 whitespace-nowrap">
                 <span className={s.actual_winner_party === 'D' ? 'text-dem' : s.actual_winner_party === 'R' ? 'text-rep' : 'text-stone-600'}>
                   {splitLabel(s.actual_split) ?? (s.actual_winner_party === 'O' ? '—' : s.actual_winner_party)}
                 </span>
@@ -623,7 +624,7 @@ function ECTable({ states }: { states: ComputedState[] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollArea>
   );
 }
 

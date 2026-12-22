@@ -3,6 +3,7 @@ import { easternDate } from '../lib/election';
 import { fmtMargin } from '../lib/format';
 import type { ResultsPayload } from '../lib/types';
 import { CalledCount } from './CalledCount';
+import { ScrollArea } from './ScrollArea';
 
 interface Props {
   results: ResultsPayload;
@@ -19,7 +20,9 @@ export function ProjectionScorecard({ results }: Props) {
   const { meta } = results;
   const counted = vs.counted_two_party_d_margin_points;
   const miss = counted == null ? null : vs.final_generic_ballot_margin - counted;
-  const reporting = results.states.filter((s) => s.under_pr && s.two_party_share && s.final_projection);
+  const reporting = results.states
+    .filter((s) => s.under_pr && s.two_party_share && s.final_projection)
+    .sort((a, b) => a.name.localeCompare(b.name));
   const publishedOn = easternDate(vs.final_generated_at);
   const counting = !meta.all_called;
   const missPoints = miss == null ? 0 : Number(Math.abs(miss).toFixed(1));
@@ -27,7 +30,7 @@ export function ProjectionScorecard({ results }: Props) {
   return (
     <section
       id="projection-scorecard"
-      className="mt-4 scroll-mt-24 bg-white rounded-xl border border-stone-200 shadow-sm p-4 sm:p-6"
+      className="print:break-inside-avoid mt-4 scroll-mt-24 bg-white rounded-xl border border-stone-200 shadow-sm p-4 sm:p-6"
     >
       <h2 className="font-serif text-xl sm:text-2xl text-brand-navy">How the final projection compares</h2>
       <p className="text-xs text-stone-500">
@@ -77,16 +80,17 @@ export function ProjectionScorecard({ results }: Props) {
           <summary className="cursor-pointer font-medium text-brand-navy rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy">
             State by state{reporting.length < 50 && ` (${reporting.length} of 50 reporting)`}
           </summary>
-          <div className="mt-2 overflow-x-auto">
-            <table className="w-full text-xs tabular-nums">
+          <ScrollArea label="Projection and result by state" className="mt-2">
+            {/* Sized so that both PR columns fit across a phone without scrolling. */}
+            <table className="w-full text-[11px] sm:text-xs tabular-nums">
               <thead>
                 <tr className="text-left text-stone-500 border-b border-stone-200">
-                  <th scope="col" className="py-1 pr-3 font-medium">State</th>
-                  <th scope="col" className="py-1 pr-3 font-medium">Projected D share</th>
-                  <th scope="col" className="py-1 pr-3 font-medium">{meta.cycle} D share</th>
-                  <th scope="col" className="py-1 pr-3 font-medium">Projected PR</th>
-                  <th scope="col" className="py-1 pr-3 font-medium">{meta.cycle} PR</th>
-                  <th scope="col" className="py-1 font-medium">Status</th>
+                  <th scope="col" className="py-1 pr-2 sm:pr-3 font-medium">State</th>
+                  <th scope="col" className="py-1 pr-2 sm:pr-3 font-medium">Projected D share</th>
+                  <th scope="col" className="py-1 pr-2 sm:pr-3 font-medium">{meta.cycle} D share</th>
+                  <th scope="col" className="py-1 pr-2 sm:pr-3 font-medium">Projected PR</th>
+                  <th scope="col" className="py-1 pr-2 sm:pr-3 font-medium">{meta.cycle} PR</th>
+                  <th scope="col" className="max-sm:hidden py-1 font-medium">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -94,12 +98,17 @@ export function ProjectionScorecard({ results }: Props) {
                   const fp = s.final_projection!;
                   return (
                     <tr key={s.code} className="border-b border-stone-100">
-                      <th scope="row" className="py-1 pr-3 font-medium text-stone-800 text-left">{s.name}</th>
-                      <td className="py-1 pr-3">{(fp.d_share * 100).toFixed(1)}%</td>
-                      <td className="py-1 pr-3">{(s.two_party_share!.d_share * 100).toFixed(1)}%</td>
-                      <td className="py-1 pr-3 whitespace-nowrap">D {fp.d_seats} / R {fp.r_seats}</td>
-                      <td className="py-1 pr-3 whitespace-nowrap">D {s.under_pr!.d_seats} / R {s.under_pr!.r_seats}</td>
-                      <td className="py-1 text-stone-500">
+                      <th scope="row" className="py-1 pr-2 sm:pr-3 font-medium text-stone-800 text-left">
+                        {s.name}
+                        {s.status !== 'certified' && (
+                          <span className="sm:hidden block font-normal text-stone-500">{s.status}</span>
+                        )}
+                      </th>
+                      <td className="py-1 pr-2 sm:pr-3">{(fp.d_share * 100).toFixed(1)}%</td>
+                      <td className="py-1 pr-2 sm:pr-3">{(s.two_party_share!.d_share * 100).toFixed(1)}%</td>
+                      <td className="py-1 pr-2 sm:pr-3 whitespace-nowrap">D {fp.d_seats} / R {fp.r_seats}</td>
+                      <td className="py-1 pr-2 sm:pr-3 whitespace-nowrap">D {s.under_pr!.d_seats} / R {s.under_pr!.r_seats}</td>
+                      <td className="max-sm:hidden py-1 text-stone-500">
                         {s.status}
                         {/* NBC's figure tops out near 100% long before certification. */}
                         {s.reporting_pct != null && s.reporting_pct < 99 && s.status !== 'certified' ? ` · ${s.reporting_pct}% in` : ''}
@@ -109,7 +118,7 @@ export function ProjectionScorecard({ results }: Props) {
                 })}
               </tbody>
             </table>
-          </div>
+          </ScrollArea>
         </details>
       )}
 

@@ -3,7 +3,9 @@ import { geoAlbersUsa, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { FeatureCollection, Geometry } from 'geojson';
 import type { Topology } from 'topojson-specification';
+import { MAP_H, MAP_W, MapTooltip } from '../components/MapTooltip';
 import { Reveal } from '../components/Reveal';
+import { ScrollArea } from '../components/ScrollArea';
 import { fetchJson } from '../lib/fetchJson';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { ROUTE_META, datasetSchema } from '../lib/routeMeta';
@@ -103,7 +105,8 @@ export function Circuits() {
         </p>
       </header>
 
-      <Reveal>
+      {/* z-10: on phones the map's tooltip hangs over the card below. */}
+      <Reveal className="relative z-10">
         <div className="mt-8 bg-white rounded-xl border border-stone-200 shadow-sm p-4 sm:p-6">
           <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-3">
             <div>
@@ -152,14 +155,14 @@ export function Circuits() {
               share look smaller than it is.
             </p>
           )}
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
+          <ScrollArea label="Circuits by population and judges" className="mt-3">
+            <table className="w-full text-[13px] sm:text-sm">
+              <thead className="text-xs sm:text-sm">
                 <tr className="text-left text-stone-500 border-b border-stone-200">
-                  <th scope="col" className="py-1.5 pr-3 font-medium align-bottom">Circuit</th>
-                  <th scope="col" className="py-1.5 px-2 font-medium text-right align-bottom">Population</th>
-                  <th scope="col" className="py-1.5 px-2 font-medium text-right align-bottom">{showSeniors ? 'Judges (active + senior)' : 'Active judges'}</th>
-                  <th scope="col" className="py-1.5 pl-2 font-medium text-right align-bottom">People per judge</th>
+                  <th scope="col" className="py-1.5 pr-1 sm:pr-3 font-medium align-bottom">Circuit</th>
+                  <th scope="col" className="py-1.5 px-1 sm:px-2 font-medium text-right align-bottom">Population</th>
+                  <th scope="col" className="py-1.5 px-1 sm:px-2 font-medium text-right align-bottom">{showSeniors ? 'Judges (active + senior)' : 'Active judges'}</th>
+                  <th scope="col" className="py-1.5 pl-1 sm:pl-2 font-medium text-right align-bottom">People per judge</th>
                 </tr>
               </thead>
               <tbody>
@@ -169,19 +172,19 @@ export function Circuits() {
                   const ppj = judges > 0 ? Math.round(c.population / judges) : null;
                   return (
                     <tr key={c.id} className="border-b border-stone-100">
-                      <th scope="row" className="py-1.5 pr-3 text-left font-normal">
+                      <th scope="row" className="py-1.5 pr-1 sm:pr-3 text-left font-normal">
                         <span className="inline-flex items-center gap-2">
                           <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: colors[c.id] }} />
                           <span className="text-stone-800">{c.label}</span>
                         </span>
-                        <span className="block text-[11px] text-stone-500 ml-[18px]">{c.states.join(' · ')}</span>
+                        <span className="block text-[11px] text-stone-500 ml-[18px]">{c.states.join('\u00a0· ')}</span>
                       </th>
-                      <td className="py-1.5 px-2 text-right tabular-nums text-stone-700">{fmt(c.population)}</td>
-                      <td className="py-1.5 px-2 text-right tabular-nums text-stone-700">
+                      <td className="py-1.5 px-1 sm:px-2 text-right tabular-nums text-stone-700">{fmt(c.population)}</td>
+                      <td className="py-1.5 px-1 sm:px-2 text-right tabular-nums text-stone-700">
                         {judges}
                         {showSeniors && <span className="block text-[11px] text-stone-500">{c.active_judges} + {c.senior_judges}</span>}
                       </td>
-                      <td className="py-1.5 pl-2 text-right tabular-nums text-stone-700">
+                      <td className="py-1.5 pl-1 sm:pl-2 text-right tabular-nums text-stone-700">
                         {ppj ? fmt(ppj) : '—'}
                         {isDC && <span className="block text-[11px] text-stone-500">federal cases</span>}
                       </td>
@@ -190,7 +193,7 @@ export function Circuits() {
                 })}
               </tbody>
             </table>
-          </div>
+          </ScrollArea>
         </div>
       </Reveal>
 
@@ -224,9 +227,6 @@ export function Circuits() {
 }
 
 // --- Map -------------------------------------------------------------------
-
-const MAP_W = 975;
-const MAP_H = 610;
 
 function CircuitMap({
   topology,
@@ -262,6 +262,7 @@ function CircuitMap({
 
   const codeForName = (name: string) => NAME_TO_CODE[name];
   const hovered = hover ? labelByState.get(codeForName(hover) ?? '') ?? null : null;
+  const hoverFeature = hover ? geojson.features.find((f) => f.properties.name === hover) : undefined;
 
   // Screen-reader / keyboard tabular fallback: every mapped state with its
   // circuit, circuit population, and people per judge (respecting the seniors
@@ -317,9 +318,9 @@ function CircuitMap({
           );
         })}
         {/* Hover outline last, so neighbors' white borders can't cover it. */}
-        {hover && (
+        {hoverFeature && (
           <path
-            d={pathGen(geojson.features.find((f) => f.properties.name === hover)!) || ''}
+            d={pathGen(hoverFeature) || ''}
             fill="none"
             stroke="#1F2E4D"
             strokeWidth={1.5}
@@ -359,8 +360,8 @@ function CircuitMap({
           </tbody>
         </table>
       </div>
-      {hovered && (
-        <div className="absolute top-2 right-2 w-56 bg-white/95 backdrop-blur-sm border border-stone-200 rounded-xl px-3 py-2.5 shadow-lg text-sm pointer-events-none">
+      {hovered && hoverFeature && (
+        <MapTooltip anchor={pathGen.centroid(hoverFeature)} onDismiss={() => setHover(null)}>
           <div className="font-semibold text-stone-900">{hover}</div>
           <div className="text-stone-700 mt-0.5">{hovered.circuit}</div>
           {(() => {
@@ -371,7 +372,7 @@ function CircuitMap({
               </div>
             );
           })()}
-        </div>
+        </MapTooltip>
       )}
     </div>
   );
