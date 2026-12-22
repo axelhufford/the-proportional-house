@@ -8,6 +8,7 @@ import { ErrorBoundary } from '../components/ErrorBoundary';
 import { DelegationDotMap, type DelegationSet } from '../components/DelegationDotMap';
 import { FeaturedScenarios } from '../components/FeaturedScenarios';
 import { HomeSkeleton } from '../components/HomeSkeleton';
+import { LoadWhenNear } from '../components/LoadWhenNear';
 import { Reveal } from '../components/Reveal';
 import { HomeHero } from '../components/HomeHero';
 import { ProjectionScorecard } from '../components/ProjectionScorecard';
@@ -594,6 +595,16 @@ function HomeView({ onMetaChange }: HomeProps) {
       .finally(() => {
         if (alive) setRetrosSettled(true);
       });
+    return () => {
+      alive = false;
+    };
+  }, [onMetaChange]);
+
+  // Two files only the Current view shows.
+  const isCurrentView = viewMode === 'current';
+  useEffect(() => {
+    if (!isCurrentView) return;
+    let alive = true;
     // Projection-over-time series. Non-fatal if it 404s (pre-launch / older deploy).
     fetchJson<HistoryPayload>('/data/history.json')
       .then((hist) => {
@@ -611,7 +622,7 @@ function HomeView({ onMetaChange }: HomeProps) {
     return () => {
       alive = false;
     };
-  }, [onMetaChange]);
+  }, [isCurrentView]);
 
   // URL ↔ app state. The state drives the URL (next effect) except when
   // something else changes the address, and then the page reads it (this one).
@@ -1554,11 +1565,13 @@ function HomeView({ onMetaChange }: HomeProps) {
               </div>
             </div>
             <div className="mt-4">
-              <ErrorBoundary fallback={CHART_FAILED}>
-                <Suspense fallback={<ChartSkeleton className="h-[300px]" />}>
-                  <PollingTrendChart currentAverageMargin={pollMargin} height={300} frozen={copy.frozen} />
-                </Suspense>
-              </ErrorBoundary>
+              <LoadWhenNear placeholder={<ChartSkeleton className="h-[300px]" />}>
+                <ErrorBoundary fallback={CHART_FAILED}>
+                  <Suspense fallback={<ChartSkeleton className="h-[300px]" />}>
+                    <PollingTrendChart currentAverageMargin={pollMargin} height={300} frozen={copy.frozen} />
+                  </Suspense>
+                </ErrorBoundary>
+              </LoadWhenNear>
             </div>
             <p className="mt-3 text-xs text-stone-500">
               <span data-interactive-hint="">
@@ -1590,11 +1603,13 @@ function HomeView({ onMetaChange }: HomeProps) {
               </p>
             </div>
             <div className="mt-4">
-              <ErrorBoundary fallback={CHART_FAILED}>
-                <Suspense fallback={<ChartSkeleton className="h-[260px]" />}>
-                  <ProjectionHistoryChart points={history.points} height={260} publishedOn={copy.frozenOn} />
-                </Suspense>
-              </ErrorBoundary>
+              <LoadWhenNear placeholder={<ChartSkeleton className="h-[260px]" />}>
+                <ErrorBoundary fallback={CHART_FAILED}>
+                  <Suspense fallback={<ChartSkeleton className="h-[260px]" />}>
+                    <ProjectionHistoryChart points={history.points} height={260} publishedOn={copy.frozenOn} />
+                  </Suspense>
+                </ErrorBoundary>
+              </LoadWhenNear>
             </div>
             <p className="mt-3 text-xs text-stone-500">
               The dashed line marks 218 seats, a House majority.{' '}

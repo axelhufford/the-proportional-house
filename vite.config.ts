@@ -134,8 +134,8 @@ function buildStateIndexNoscript(): string {
  * soon as the HTML arrives, alongside the scripts, instead of after the scripts
  * have run (about half a second sooner on a slow phone).
  *
- * Only for pages that wait for their data. Rankings, Circuits and Senate show
- * their text first, and there the early downloads delayed it by 0.2 seconds.
+ * Only for pages that wait for their data. The others show their text first: on
+ * Rankings and Circuits the early downloads delayed that by 0.2 seconds.
  */
 const PAGE_DATA: Record<string, string[]> = {
   '/': ['projection', 'states-10m', 'results'],
