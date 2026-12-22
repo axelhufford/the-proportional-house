@@ -123,6 +123,15 @@ svg g[role="button"]:focus-visible > rect:first-child {
   stroke-width: 2;
 }
 
+/* Safari on iPhones zooms the page when a field with text under 16px is tapped.
+ * Outside any layer, so that it wins over the text-sm and text-xs utilities. */
+@media (pointer: coarse) and (max-width: 639px) {
+  input:not([type="range"], [type="color"]),
+  select {
+    font-size: 16px;
+  }
+}
+
 /* Global motion-safety: users who've set "Reduce motion" at the OS level
  * get near-instant transitions everywhere. We intentionally don't set 0s
  * (some components key behavior off transitionend); 1ms collapses the
