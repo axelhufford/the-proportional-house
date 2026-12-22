@@ -50,6 +50,21 @@ describe('ErrorBoundary resetKey', () => {
     expect(container.textContent).toContain('fine');
   });
 
+  it('replaces only the broken part when given a fallback', () => {
+    // A chart whose script doesn't arrive must not take the home page with it.
+    act(() =>
+      root.render(
+        <MemoryRouter>
+          <p>the page</p>
+          <ErrorBoundary fallback={<p>The chart didn’t load.</p>}>
+            <Child explode />
+          </ErrorBoundary>
+        </MemoryRouter>,
+      ),
+    );
+    expect(container.textContent).toBe('the pageThe chart didn’t load.');
+  });
+
   it('keeps healthy children mounted across resetKey changes', () => {
     // Layout passes the pathname here and gives the Home views one key, so
     // switching /, /retrospective and /sandbox must not remount Home.

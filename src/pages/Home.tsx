@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useNavigationType, useSearchParams } fr
 import type { Topology } from 'topojson-specification';
 import { ChartSkeleton } from '../components/ChartSkeleton';
 import { ClosestSeats } from '../components/ClosestSeats';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 import { DelegationDotMap, type DelegationSet } from '../components/DelegationDotMap';
 import { FeaturedScenarios } from '../components/FeaturedScenarios';
 import { HomeSkeleton } from '../components/HomeSkeleton';
@@ -81,6 +82,13 @@ import type { ProjectionPayload, ViewMode, ColorMode, RetrospectivesPayload, Sta
 const PollingTrendChart = lazy(() => import('../components/PollingTrendChart'));
 // The projection-over-time chart is also recharts — its own lazy chunk.
 const ProjectionHistoryChart = lazy(() => import('../components/ProjectionHistoryChart'));
+
+/** In place of a chart whose script didn't arrive, or that failed to draw. */
+const CHART_FAILED = (
+  <p role="status" className="text-sm text-stone-600">
+    The chart didn’t load. Try refreshing.
+  </p>
+);
 
 /** How long the home page waits for the results file before showing something else. */
 const RESULTS_WAIT_MS = 10_000;
@@ -1546,9 +1554,11 @@ function HomeView({ onMetaChange }: HomeProps) {
               </div>
             </div>
             <div className="mt-4">
-              <Suspense fallback={<ChartSkeleton className="h-[300px]" />}>
-                <PollingTrendChart currentAverageMargin={pollMargin} height={300} frozen={copy.frozen} />
-              </Suspense>
+              <ErrorBoundary fallback={CHART_FAILED}>
+                <Suspense fallback={<ChartSkeleton className="h-[300px]" />}>
+                  <PollingTrendChart currentAverageMargin={pollMargin} height={300} frozen={copy.frozen} />
+                </Suspense>
+              </ErrorBoundary>
             </div>
             <p className="mt-3 text-xs text-stone-500">
               <span data-interactive-hint="">
@@ -1580,9 +1590,11 @@ function HomeView({ onMetaChange }: HomeProps) {
               </p>
             </div>
             <div className="mt-4">
-              <Suspense fallback={<ChartSkeleton className="h-[260px]" />}>
-                <ProjectionHistoryChart points={history.points} height={260} publishedOn={copy.frozenOn} />
-              </Suspense>
+              <ErrorBoundary fallback={CHART_FAILED}>
+                <Suspense fallback={<ChartSkeleton className="h-[260px]" />}>
+                  <ProjectionHistoryChart points={history.points} height={260} publishedOn={copy.frozenOn} />
+                </Suspense>
+              </ErrorBoundary>
             </div>
             <p className="mt-3 text-xs text-stone-500">
               The dashed line marks 218 seats, a House majority.{' '}

@@ -8,6 +8,8 @@ interface Props {
    * the way a `key` change would. Layout passes the pathname.
    */
   resetKey?: unknown;
+  /** Shown in place of the full-page message, for a part the page can do without. */
+  fallback?: ReactNode;
 }
 
 interface State {
@@ -42,6 +44,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   render() {
     if (!this.state.hasError) return this.props.children;
+    if (this.props.fallback !== undefined) return this.props.fallback;
 
     return (
       <div className="max-w-3xl mx-auto px-6 py-16 text-center">
