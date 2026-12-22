@@ -1,6 +1,6 @@
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './ErrorBoundary';
-import { easternDateTime, projectionCopy } from '../lib/election';
+import { easternDateTime, electionPhase, projectionCopy } from '../lib/election';
 import { HOME_VIEW_PATHS } from '../lib/homeViews';
 import { Masthead } from './Masthead';
 import type { ProjectionMeta } from '../lib/types';
@@ -50,7 +50,7 @@ export function Layout({ meta }: LayoutProps) {
             <span>
               <strong>Data may be stale.</strong>{' '}
               Last updated {easternDateTime(meta.generated_at)}{' '}
-              (over {staleAfterHours} hours ago). The pipeline normally runs nightly.
+              (over {staleAfterHours} hours ago). It normally updates every night.
             </span>
           </div>
         </div>
@@ -58,7 +58,8 @@ export function Layout({ meta }: LayoutProps) {
 
       <Masthead />
 
-      <main className="flex-1">
+      {/* tabIndex: the skip link moves keyboard focus here, not only the scroll. */}
+      <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         {/* Keyed by route so each page mounts fresh — except the Home views,
             which share one key. They're one page with a view control, and
             remounting Home on every switch refetched all its data and threw
@@ -71,22 +72,44 @@ export function Layout({ meta }: LayoutProps) {
 
       <footer className="py-4 text-xs text-stone-600">
         <div className="max-w-6xl mx-auto px-6 space-y-2">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            {meta ? (
+          <div className="space-y-1 max-w-prose mx-auto sm:mx-0 text-center sm:text-left">
+            {meta && copy.frozen ? (
               <>
-                <span>
-                  {copy.updatedLabel} {easternDateTime(meta.generated_at)}
-                  {' · '}Source: {meta.data_source}
-                </span>
-                {meta.n_polls_in_average !== undefined && (
-                  <span>
-                    {copy.frozen ? 'Final average: ' : ''}
-                    {meta.n_polls_in_average} polls (last {meta.poll_window_days ?? 30}d)
-                  </span>
-                )}
+                <p>
+                  Final projection published {easternDateTime(meta.generated_at)}, from {meta.election?.baseline_cycle ?? 2024}{' '}
+                  results (U.S. House Clerk) and
+                  {meta.n_polls_in_average !== undefined ? ` ${meta.n_polls_in_average}` : ''} polls over{' '}
+                  {meta.poll_window_days ?? 30} days (Silver Bulletin).
+                </p>
+                <p>
+                  {copy.cycle} results:{' '}
+                  {electionPhase(meta.election) === 'results'
+                    ? 'each state’s official results'
+                    : 'the Associated Press count as published by NBC News until a state certifies, then the state’s official results'}
+                  .{' '}
+                  <Link
+                    to="/methodology#election-day"
+                    className="underline underline-offset-2 hover:text-brand-navy transition-colors"
+                  >
+                    How the results are sourced
+                  </Link>
+                </p>
               </>
+            ) : meta ? (
+              <p>
+                {copy.updatedLabel} {easternDateTime(meta.generated_at)}
+                {' · '}Source: {meta.data_source}
+                {meta.n_polls_in_average !== undefined &&
+                  ` · ${meta.n_polls_in_average} polls over ${meta.poll_window_days ?? 30} days`}
+              </p>
             ) : (
-              <span>The Proportional House: open source. Methodology and source data on the Methodology page.</span>
+              <p>
+                The Proportional House is open source. See the{' '}
+                <Link to="/methodology" className="underline underline-offset-2 hover:text-brand-navy transition-colors">
+                  Methodology page
+                </Link>{' '}
+                for sources.
+              </p>
             )}
           </div>
           <nav className="flex flex-wrap gap-x-3 gap-y-1 justify-center sm:justify-start border-t border-stone-200/60 pt-2" aria-label="Footer">
@@ -99,7 +122,7 @@ export function Layout({ meta }: LayoutProps) {
             <Link to="/about" className="hover:text-brand-navy transition-colors">About</Link>
           </nav>
           <div className="flex flex-wrap items-center justify-center sm:justify-between gap-x-3 gap-y-1 text-stone-500">
-            <span>
+            <span className="text-center sm:text-left">
               Open source ·{' '}
               <a
                 href="https://github.com/axelhufford/the-proportional-house"
@@ -114,12 +137,12 @@ export function Layout({ meta }: LayoutProps) {
                 href="https://github.com/axelhufford/the-proportional-house/blob/main/LICENSE"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline underline-offset-2 hover:text-brand-navy transition-colors"
+                className="whitespace-nowrap underline underline-offset-2 hover:text-brand-navy transition-colors"
               >
                 MIT License
               </a>
             </span>
-            <span>
+            <span className="text-center sm:text-right">
               A website by Axel Hufford ·{' '}
               <a
                 href="https://axelhufford.com"

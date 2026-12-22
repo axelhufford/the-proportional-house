@@ -7,6 +7,7 @@ import { Home } from './pages/Home';
 import { NotFound } from './pages/NotFound';
 import { StateRedirect } from './pages/StateRedirect';
 import { fetchJson } from './lib/fetchJson';
+import { PageLoading } from './lib/pageStatus';
 import type { ProjectionMeta, ProjectionPayload } from './lib/types';
 
 // Home stays eagerly imported — it's the landing page for nearly every visit,
@@ -34,8 +35,8 @@ const EmbedState = lazy(() =>
   import('./pages/EmbedState').then((m) => ({ default: m.EmbedState })),
 );
 
-/** Neutral placeholder while a route chunk loads. */
-function RouteFallback() {
+/** Placeholder while an embed's chunk loads. No reserved height: it sits in someone else's frame. */
+function EmbedFallback() {
   return <div className="max-w-5xl mx-auto px-4 py-12 text-stone-500">Loading…</div>;
 }
 
@@ -80,7 +81,7 @@ export default function App() {
           path="/embed/national"
           element={
             <ErrorBoundary>
-              <Suspense fallback={<RouteFallback />}>
+              <Suspense fallback={<EmbedFallback />}>
                 <EmbedNational />
               </Suspense>
             </ErrorBoundary>
@@ -90,7 +91,7 @@ export default function App() {
           path="/embed/state/:code"
           element={
             <ErrorBoundary>
-              <Suspense fallback={<RouteFallback />}>
+              <Suspense fallback={<EmbedFallback />}>
                 <EmbedState />
               </Suspense>
             </ErrorBoundary>
@@ -105,7 +106,7 @@ export default function App() {
           <Route
             path="/rankings"
             element={
-              <Suspense fallback={<RouteFallback />}>
+              <Suspense fallback={<PageLoading />}>
                 <Rankings />
               </Suspense>
             }
@@ -113,7 +114,7 @@ export default function App() {
           <Route
             path="/methodology"
             element={
-              <Suspense fallback={<RouteFallback />}>
+              <Suspense fallback={<PageLoading />}>
                 <Methodology meta={meta} />
               </Suspense>
             }
@@ -122,7 +123,7 @@ export default function App() {
           <Route
             path="/electoral-college"
             element={
-              <Suspense fallback={<RouteFallback />}>
+              <Suspense fallback={<PageLoading />}>
                 <ElectoralCollege />
               </Suspense>
             }
@@ -130,7 +131,7 @@ export default function App() {
           <Route
             path="/senate"
             element={
-              <Suspense fallback={<RouteFallback />}>
+              <Suspense fallback={<PageLoading />}>
                 <Senate />
               </Suspense>
             }
@@ -138,7 +139,7 @@ export default function App() {
           <Route
             path="/circuits"
             element={
-              <Suspense fallback={<RouteFallback />}>
+              <Suspense fallback={<PageLoading />}>
                 <Circuits />
               </Suspense>
             }
@@ -146,7 +147,7 @@ export default function App() {
           <Route
             path="/about"
             element={
-              <Suspense fallback={<RouteFallback />}>
+              <Suspense fallback={<PageLoading />}>
                 <About />
               </Suspense>
             }

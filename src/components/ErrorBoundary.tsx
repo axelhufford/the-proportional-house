@@ -50,8 +50,8 @@ export class ErrorBoundary extends Component<Props, State> {
           This page hit a snag
         </h1>
         <p className="mt-4 text-stone-700 leading-relaxed">
-          An unexpected error stopped this view from rendering. Reloading usually fixes it — if it
-          keeps happening, the map is a safe place to start over.
+          An unexpected error stopped this view from rendering. Reloading usually fixes it. If it
+          keeps happening, go back to the map.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3 text-sm">
           <button

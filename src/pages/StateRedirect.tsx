@@ -1,4 +1,5 @@
 import { Navigate, useParams } from 'react-router-dom';
+import { NotFound } from './NotFound';
 
 /**
  * Handles `/state/:code` requests inside the SPA.
@@ -23,12 +24,11 @@ export function StateRedirect() {
   const { code } = useParams<{ code: string }>();
   const upper = (code ?? '').toUpperCase();
 
-  // Light safety: only redirect for plausible 2-letter codes. Bogus paths
-  // fall through to the NotFound catch-all via the early return.
+  // Only redirect for plausible 2-letter codes; anything else is a dead link.
   const isValid = /^[A-Z]{2}$/.test(upper);
 
   if (!isValid) {
-    return <Navigate to="/" replace />;
+    return <NotFound />;
   }
   return <Navigate to={`/?state=${upper}`} replace />;
 }
