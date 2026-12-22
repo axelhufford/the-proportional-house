@@ -1,10 +1,10 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { easternDate, electionPhase } from './src/lib/election';
 import { fmtMargin } from './src/lib/format';
+import { buildLiveSummary } from './src/lib/liveSummary';
 import { ROUTE_META, SITE_ORIGIN } from './src/lib/routeMeta';
 
 const escAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
@@ -25,15 +25,6 @@ function readPublicMetaJson(): Record<string, any> | null {
   }
 }
 
-/**
- * The " Today: …" clause appended to the HOME route's description (and the
- * longer <noscript> paragraph), built from the day's meta.json. Returns
- * empty strings when the data isn't available — the static copy ships as-is.
- *
- * After the election freeze the numbers are the final pre-election projection,
- * so the clause says so and dates it by when that projection was published
- * (meta.json's own generated_at keeps moving with each run).
- */
 /** public/data/results_<cycle>.json at build time, or null when absent/garbled. */
 function readPublicResultsJson(cycle: unknown): Record<string, any> | null {
   if (typeof cycle !== 'number') return null;
@@ -42,75 +33,6 @@ function readPublicResultsJson(cycle: unknown): Record<string, any> | null {
   } catch {
     return null;
   }
-}
-
-function buildLiveSummary(meta: Record<string, any> | null): {
-  todayLine: string;
-  noscriptSummary: string;
-} {
-  const projected = meta?.national?.projected;
-  const margin = meta?.generic_ballot?.margin;
-  const date = String(meta?.generated_at ?? '').slice(0, 10);
-  if (!projected || typeof margin !== 'number' || !date) {
-    return { todayLine: '', noscriptSummary: '' };
-  }
-  const marginLabel = fmtMargin(margin);
-  const unc = meta?.uncertainty;
-  const majority = meta?.majority;
-  // The comparison is the 2024 election result, not "today's" House.
-  const actual = meta?.national?.actual;
-  const actualClause = actual ? ` (as elected in 2024: D ${actual.d_seats} / R ${actual.r_seats})` : '';
-  const pollMiss = unc
-    ? ` If polls miss by the historical ±${unc.epsilon_points} points, the range is ` +
-      `D ${unc.d_seats_low}–${unc.d_seats_high}.`
-    : '';
-  const flip = majority
-    ? ` Control of the House would flip at ${escText(fmtMargin(majority.tipping_margin))} on the generic ballot.`
-    : '';
-
-  if (electionPhase(meta?.election) !== 'projection') {
-    const frozenOn = easternDate(meta?.election?.final_projection?.generated_at ?? '') || date;
-    const cycle = meta?.election?.cycle ?? 2026;
-    // Once votes are counted, lead with the results (build_results.py).
-    const results = readPublicResultsJson(cycle);
-    const reporting = (results?.states ?? []).filter((s: any) => s.under_pr);
-    if (results && reporting.length) {
-      const ae = results.national.as_elected;
-      const pr = results.national.under_pr;
-      const status = results.meta.all_certified ? 'certified' : 'provisional';
-      const todayLine =
-        ` ${cycle} (${status}): D ${ae.d_seats} / R ${ae.r_seats} called;` +
-        ` under PR D ${pr.d_seats} / R ${pr.r_seats}` +
-        (pr.pending_seats ? `, ${pr.pending_seats} pending.` : '.');
-      const noscriptSummary =
-        `<p>${cycle} election results (${status}): ${results.meta.seats_called} of 435 races called ` +
-        `(D ${ae.d_seats} / R ${ae.r_seats}). Allocated proportionally, the votes counted so far in ` +
-        `${reporting.length} states give D ${pr.d_seats} / R ${pr.r_seats}` +
-        (pr.pending_seats ? `, with ${pr.pending_seats} seats in states not yet reporting` : '') +
-        `. The final pre-election projection, frozen ${escText(frozenOn)}, was D ${projected.d_seats} / ` +
-        `R ${projected.r_seats} at ${escText(marginLabel)}.</p>`;
-      return { todayLine, noscriptSummary };
-    }
-    const todayLine =
-      ` Final ${cycle} projection: D ${projected.d_seats} / R ${projected.r_seats}` +
-      ` (polls ${marginLabel}), frozen ${frozenOn}.`;
-    const noscriptSummary =
-      `<p>The final pre-election projection, frozen ${escText(frozenOn)}, before any ${cycle} votes were ` +
-      `counted: under the last polling average (${escText(marginLabel)}), a proportional U.S. House ` +
-      `would be D ${projected.d_seats} / R ${projected.r_seats}${actualClause}.` +
-      pollMiss + flip +
-      ` ${cycle} results are being counted.</p>`;
-    return { todayLine, noscriptSummary };
-  }
-
-  const todayLine =
-    ` Today: D ${projected.d_seats} / R ${projected.r_seats} (polls ${marginLabel}). Updated ${date}.`;
-  const noscriptSummary =
-    `<p>As of ${escText(date)}: under today's polling (${escText(marginLabel)}), a proportional ` +
-    `U.S. House would be D ${projected.d_seats} / R ${projected.r_seats}${actualClause}.` +
-    pollMiss + flip +
-    `</p>`;
-  return { todayLine, noscriptSummary };
 }
 
 /**
@@ -136,9 +58,9 @@ function buildRetrospectiveNoscript(): string {
       const pr = national?.projected_pr;
       if (!actual || !pr) return '';
       return (
-        `<li>${escText(year)}: popular vote ${escText(fmtMargin(national?.popular_vote_d_margin))}` +
-        ` — actual House D ${actual.d_seats} / R ${actual.r_seats}, allocated proportionally` +
-        ` D ${pr.d_seats} / R ${pr.r_seats}.</li>`
+        `<li>${escText(year)}: popular vote ${escText(fmtMargin(national?.popular_vote_d_margin))};` +
+        ` as elected D ${actual.d_seats} / R ${actual.r_seats};` +
+        ` under PR D ${pr.d_seats} / R ${pr.r_seats}.</li>`
       );
     })
     .filter(Boolean);
@@ -182,7 +104,7 @@ function buildNavNoscript(current: string): string {
   const retrospectives =
     current === '/retrospectives'
       ? ''
-      : '<li><a href="/retrospectives">Retrospectives write-up</a></li>';
+      : '<li><a href="/retrospectives">Retrospectives, 2016–2024 (written summary)</a></li>';
   return `<nav><p>More from The Proportional House:</p><ul>${links}${retrospectives}</ul></nav>`;
 }
 
@@ -243,18 +165,19 @@ function prerenderRouteMeta(): Plugin {
       // Live numbers for the home route: appended to the description (before
       // escaping) and swapped into the <noscript> placeholder. Empty strings
       // when meta.json is missing/old — static copy ships unchanged.
-      const { todayLine, noscriptSummary } = buildLiveSummary(readPublicMetaJson());
+      const meta = readPublicMetaJson();
+      const { todayLine, noscriptSummary } = buildLiveSummary(meta, readPublicResultsJson(meta?.election?.cycle));
       const retrospectiveNoscript = buildRetrospectiveNoscript();
       // The 50 per-state links are long, so they go on the two routes they
       // actually belong to rather than on every page: the national map and the
       // rankings leaderboards, both of which are about the states.
       const stateIndex = buildStateIndexNoscript();
-      for (const meta of Object.values(ROUTE_META)) {
-        const isHome = meta.canonicalPath === '/';
+      for (const route of Object.values(ROUTE_META)) {
+        const isHome = route.canonicalPath === '/';
         const url =
-          meta.canonicalPath === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${meta.canonicalPath}`;
-        const title = escAttr(meta.title);
-        const desc = escAttr(isHome ? meta.description + todayLine : meta.description);
+          route.canonicalPath === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${route.canonicalPath}`;
+        const title = escAttr(route.title);
+        const desc = escAttr(isHome ? route.description + todayLine : route.description);
         // Every route gets its own <noscript> body. Shipping the same generic
         // "requires JavaScript" fallback on all of them made each route look
         // like thin duplicate content to crawlers that don't run our JS.
@@ -262,17 +185,17 @@ function prerenderRouteMeta(): Plugin {
         // the numbers on the page; the rest is static prose from ROUTE_META.
         const routeNoscript = isHome
           ? noscriptSummary
-          : meta.canonicalPath === '/retrospective'
-            ? retrospectiveNoscript || meta.noscript || ''
-            : (meta.noscript ?? '');
+          : route.canonicalPath === '/retrospective'
+            ? retrospectiveNoscript || route.noscript || ''
+            : (route.noscript ?? '');
         const wantsStateIndex =
-          meta.canonicalPath === '/' || meta.canonicalPath === '/rankings';
+          route.canonicalPath === '/' || route.canonicalPath === '/rankings';
         const body =
           routeNoscript +
-          buildNavNoscript(meta.canonicalPath) +
+          buildNavNoscript(route.canonicalPath) +
           (wantsStateIndex ? stateIndex : '');
-        const html = template
-          .replace(/<title>[\s\S]*?<\/title>/, `<title>${escText(meta.title)}</title>`)
+        let html = template
+          .replace(/<title>[\s\S]*?<\/title>/, `<title>${escText(route.title)}</title>`)
           .replace(/(<meta name="description" content=")[^"]*(")/, `$1${desc}$2`)
           .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`)
           .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`)
@@ -283,11 +206,42 @@ function prerenderRouteMeta(): Plugin {
           // Per-route <noscript> body: the route's own prose, then the
           // cross-links that give the pre-JS HTML an internal link graph.
           .replace('<!--LIVE-SUMMARY-->', body);
+        // The home card carries this year's House numbers, which would be the
+        // wrong picture for a link to any other page.
+        if (!isHome) html = html.replace(/\/og-card\.png(\?v=[^"]*)?(?=")/g, '/og-site.png');
         const file =
-          meta.canonicalPath === '/' ? 'index.html' : `${meta.canonicalPath.slice(1)}.html`;
+          route.canonicalPath === '/' ? 'index.html' : `${route.canonicalPath.slice(1)}.html`;
         writeFileSync(resolve(outDir, file), html);
       }
       writeEmbedShells(outDir, template);
+    },
+  };
+}
+
+/**
+ * Copy the site's two fonts to fixed addresses under /fonts/, for the static
+ * pages (/state/*, /retrospectives, 404.html). The app's own copies have hashed
+ * names those pages can't know. See data-pipeline/static_page.py.
+ */
+function copyStaticFonts(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'copy-static-fonts',
+    apply: 'build',
+    configResolved(c) {
+      outDir = c.build.outDir;
+    },
+    closeBundle() {
+      mkdirSync(resolve(outDir, 'fonts'), { recursive: true });
+      for (const [font, name] of [
+        ['source-serif-4', 'source-serif-4.woff2'],
+        ['inter', 'inter.woff2'],
+      ]) {
+        copyFileSync(
+          resolve(`node_modules/@fontsource-variable/${font}/files/${font}-latin-wght-normal.woff2`),
+          resolve(outDir, 'fonts', name),
+        );
+      }
     },
   };
 }
@@ -371,7 +325,7 @@ function ogCacheBust(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), prerenderRouteMeta(), ogCacheBust()],
+  plugins: [react(), tailwindcss(), prerenderRouteMeta(), copyStaticFonts(), ogCacheBust()],
   build: {
     rollupOptions: {
       output: {

@@ -4,35 +4,73 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Page not found · The Proportional House</title>
-<meta name="description" content="That page doesn’t exist. Find the national map, the state rankings, the methodology, or a per-state page.">
+<meta name="description" content="That page doesn’t exist. Find the national map, the state rankings, the methodology or a state’s page.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1F2E4D">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="alternate icon" type="image/png" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- The styles, header and footer are a copy of data-pipeline/static_page.py. -->
 <style>
-  :root { --navy:#1F2E4D; --cream:#F4EDE0; --ink:#3f3f46; --mut:#71717a; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-         background: var(--cream); color: var(--ink); margin: 0; line-height: 1.6; }
-  main { max-width: 640px; margin: 0 auto; padding: 4rem 1.25rem; }
+  @font-face { font-family: "Source Serif 4 Variable"; src: url("/fonts/source-serif-4.woff2") format("woff2");
+               font-weight: 200 900; font-display: swap; }
+  @font-face { font-family: "Inter Variable"; src: url("/fonts/inter.woff2") format("woff2");
+               font-weight: 100 900; font-display: swap; }
+  :root { --navy:#1F2E4D; --cream:#F4EDE0; --d:#2166ac; --r:#b2182b; --ink:#3f3f46; --mut:#62626a;
+          --serif:"Source Serif 4 Variable", Georgia, "Times New Roman", serif; }
+  body { font-family: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--cream); color: var(--ink); margin: 0; line-height: 1.6;
+         border-top: 4px solid var(--navy); }
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: .5rem; top: .5rem; background: var(--navy); color: #fff; padding: .5rem .75rem; }
+  .site-head { max-width: 680px; margin: 0 auto; padding: 1rem 1.25rem 0; display: flex; flex-wrap: wrap;
+               align-items: center; gap: .5rem 1rem; }
+  .brand { display: flex; align-items: center; gap: .6rem; color: var(--navy); text-decoration: none;
+           font-family: var(--serif); font-size: 1.35rem; font-weight: 500; line-height: 1.1; }
+  .brand img { width: 40px; height: 40px; }
+  .site-head nav { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .875rem; }
+  .site-head nav a, .foot a { color: var(--mut); }
+  .site-head nav a { text-decoration: none; padding: .25rem 0; }
+  .site-head nav a:hover { text-decoration: underline; }
+  main { max-width: 680px; margin: 0 auto; padding: 2rem 1.25rem 2.5rem; }
+  h1, h2 { font-family: var(--serif); color: var(--navy); font-weight: 500; line-height: 1.2;
+           font-variant-numeric: lining-nums; text-wrap: balance; }
+  h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 1rem; }
+  h2 { font-size: 1.3rem; margin: 2.25rem 0 .75rem; }
+  a { color: var(--navy); }
+  a:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+  .cta { display: inline-block; background: var(--navy); color: #fff; text-decoration: none;
+         padding: .6rem 1.1rem; border-radius: 999px; font-weight: 600; }
+  .foot { max-width: 680px; margin: 0 auto; padding: 0 1.25rem 2rem; font-size: .8rem; color: var(--mut); }
+  .foot p { border-top: 1px solid #e2dccf; margin: 0; padding-top: 1rem; }
+  @media print { body { background: #fff; border-top: 0; }
+                 .skip, .site-head nav, .cta, .states { display: none; } }
   .kicker { font-size: .8rem; letter-spacing: .06em; text-transform: uppercase;
             color: var(--mut); margin: 0 0 .75rem; }
-  h1 { font-family: Georgia, "Times New Roman", serif; color: var(--navy);
-       font-weight: 600; font-size: 2rem; line-height: 1.15; margin: 0 0 1rem; }
   ul { padding-left: 1.1rem; margin: 1.25rem 0; }
   li { margin: .35rem 0; }
-  a { color: var(--navy); }
-  .cta { display: inline-block; background: var(--navy); color: #fff; text-decoration: none;
-         padding: .6rem 1.1rem; border-radius: 999px; font-weight: 600; margin-top: .5rem; }
 </style>
 </head>
 <body>
-<main>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head">
+  <a class="brand" href="/"><img src="/logomark.svg" alt="" width="40" height="40">The Proportional House</a>
+  <nav aria-label="Primary">
+    <a href="/">Map</a>
+    <a href="/rankings">Rankings</a>
+    <a href="/methodology">Methodology</a>
+    <a href="/about">About</a>
+  </nav>
+</header>
+<main id="main">
   <p class="kicker">404</p>
   <h1>That page doesn’t exist</h1>
   <p>The link you followed may be broken, or the page may have been removed.</p>
   <ul>
-    <li><a href="/">The national map</a> — the U.S. House under proportional representation, updated daily</li>
+    <li><a href="/">The national map</a>: the U.S. House under proportional representation</li>
     <li><a href="/rankings">Most distorted state delegations</a></li>
-    <li><a href="/retrospective">Past elections under PR (2016–2024)</a></li>
+    <li><a href="/retrospective">Retrospective map</a>: the 2016–2024 elections under proportional representation</li>
+    <li><a href="/retrospectives">Retrospectives, 2016–2024</a>: a written summary</li>
     <li><a href="/sandbox">Sandbox: build your own House</a></li>
     <li><a href="/electoral-college">The proportional Electoral College</a></li>
     <li><a href="/senate">The Senate’s malapportionment</a></li>
@@ -40,9 +78,12 @@
     <li><a href="/methodology">Methodology and data sources</a></li>
     <li><a href="/about">About and FAQ</a></li>
   </ul>
-  <p>Per-state pages live at <code>/state/{code}</code> — for example
-    <a href="/state/ca">/state/ca</a>. Codes are lowercase.</p>
-  <p><a class="cta" href="/">Back to the map &rarr;</a></p>
+  <p>Each state has its own page, such as <a href="/state/ca">California</a> or <a href="/state/tx">Texas</a>.</p>
+  <p><a class="cta" href="/">Back to the map&nbsp;&rarr;</a></p>
 </main>
+<footer class="foot">
+  <p>A website by <a href="https://axelhufford.com">Axel Hufford</a> &middot;
+    <a href="https://github.com/axelhufford/the-proportional-house">Open source on GitHub</a></p>
+</footer>
 </body>
 </html>

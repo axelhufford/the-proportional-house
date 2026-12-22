@@ -50,24 +50,24 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   '/retrospective': {
     title: 'Past U.S. House elections under PR, 2016–2024',
     description:
-      'Proportional representation applied to the actual votes of the 2016–2024 U.S. House elections: how many seats winner-take-all districts moved, cycle by cycle.',
+      'Proportional representation applied to the actual votes of the 2016–2024 U.S. House elections: each election as decided, and as it would be under PR.',
     canonicalPath: '/retrospective',
-    navLabel: 'Past elections under PR (2016–2024)',
+    navLabel: 'Retrospective map (2016–2024)',
     noscript:
-      '<p>Proportional allocation applied to the actual certified votes of the 2016, 2018, 2020, ' +
-      '2022 and 2024 U.S. House elections — cycle by cycle, how many seats winner-take-all ' +
-      'districts moved away from a proportional result.</p>',
+      '<p>Proportional allocation applied to the actual votes of the 2016, 2018, 2020, 2022 and ' +
+      '2024 U.S. House elections: for each one, the seats each party won and the seats it would ' +
+      'have won under proportional representation.</p>',
   },
   '/sandbox': {
     title: 'Build your own U.S. House · The Proportional House',
     description:
-      'Change the national vote, add parties, switch between PR, multi-member and mixed-member systems, or resize the U.S. House, and watch the seats recompute.',
+      'Change the national vote, add parties, switch between PR, multi-member and mixed-member systems, or resize the U.S. House, and see the seats change.',
     canonicalPath: '/sandbox',
     navLabel: 'Sandbox: build your own House',
     noscript:
       '<p>An interactive model of the U.S. House: set the national vote margin, add third parties, ' +
-      'switch the allocation method (Pure PR, multi-member districts, or MMP), impose an electoral ' +
-      'threshold, and resize the chamber beyond 435 seats — every seat count recomputes live.</p>',
+      'switch the allocation method (pure proportional representation, multi-member districts or mixed-member proportional), impose an electoral ' +
+      'threshold, and resize the chamber beyond 435 seats, and see the seats change.</p>',
   },
   '/rankings': {
     title: 'Most distorted U.S. House delegations, ranked',
@@ -76,10 +76,8 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     canonicalPath: '/rankings',
     navLabel: 'Most distorted state delegations',
     noscript:
-      '<p>Leaderboards of the state delegations that diverge most from a proportional result: the ' +
-      'largest shifts toward Democrats, the largest shifts toward Republicans, and the most ' +
-      'one-sided delegations in the country. Each state also has a static summary page ' +
-      'under /state/.</p>',
+      '<p>State delegations ranked by how far they are from a proportional result, using the 2024 ' +
+      'election and the polling projection for 2026. Each state also has its own page.</p>',
   },
   '/methodology': {
     title: 'Methodology: the Sainte-Laguë method, explained',
@@ -88,10 +86,9 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     canonicalPath: '/methodology',
     navLabel: 'Methodology and data sources',
     noscript:
-      '<p>How the Sainte-Laguë method allocates seats, with an interactive calculator, and how the ' +
-      'projection is built: the generic-ballot polling average, Sainte-Laguë seat ' +
-      'allocation, per-state elasticity, imputation for uncontested races, and the allocation ' +
-      'methods behind the Sandbox (Pure PR, MMD, MMP) — plus the known limitations of each.</p>',
+      '<p>How the Sainte-Laguë method divides seats, with an interactive calculator; how the 2026 ' +
+      'results are sourced; how the final projection was made from the polling average; the other ' +
+      'allocation methods in the Sandbox; and the limits of each.</p>',
   },
   '/about': {
     title: 'About and FAQ · The Proportional House',
@@ -113,21 +110,21 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     noscript:
       '<p>What if every state split its electoral votes in proportion to its popular vote instead ' +
       'of awarding them winner-take-all? Applied to all 13 presidential elections from 1976 to 2024 ' +
-      '(Sainte-Laguë allocation), the proportional leader differs from the actual winner in 2000 ' +
-      'and 2016. In four of the thirteen — 1992, 1996, 2000 and 2016 — no candidate reaches 270, ' +
+      '(Sainte-Laguë method), the proportional leader differs from the actual winner in 2000 ' +
+      'and 2016. In four of the thirteen (1992, 1996, 2000 and 2016) no candidate reaches 270, ' +
       'which under the Twelfth Amendment would send the election to the House.</p>',
   },
   '/senate': {
     title: 'Senate malapportionment: what it is, state by state',
     description:
-      'Malapportionment: districts of unequal population electing equal numbers of seats. In the Senate, a Wyoming voter has 68× a Californian’s representation.',
+      'Malapportionment is unequal population per seat. In the Senate, a Wyoming resident has 68.5 times a Californian’s representation.',
     canonicalPath: '/senate',
     navLabel: 'The Senate’s malapportionment',
     noscript:
       '<p>Malapportionment is when districts with very different populations elect the same ' +
       'number of representatives, so some votes carry more weight than others. ' +
       'Every state elects two senators regardless of population. On 2020 Census figures, Wyoming ' +
-      'has one senator per 288,426 residents and California one per 19,769,112 — a 68.5× gap ' +
+      'has one senator per 288,426 residents and California one per 19,769,112, a 68.5× gap ' +
       'in per-person Senate representation. The 26 smallest states hold 17.6% of the U.S. ' +
       'population and elect a 52-seat Senate majority. This page ranks all 50 states by people per ' +
       'senator.</p>',
@@ -139,10 +136,10 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     canonicalPath: '/circuits',
     navLabel: 'The federal circuit map',
     noscript:
-      '<p>The U.S. Courts of Appeals are divided into 12 geographic circuits of wildly unequal ' +
-      'size. The 9th Circuit covers 66.8 million people — about one in five Americans — against ' +
+      '<p>The U.S. Courts of Appeals are divided into 12 geographic circuits of very different ' +
+      'sizes. The 9th Circuit covers 66.8 million people, about one in five Americans, against ' +
       '14.2 million in the 1st, a 4.7× spread across 167 authorized active judgeships. This ' +
-      'page maps today\'s circuits by population and judges alongside an illustrative redraw that ' +
+      'page maps today’s circuits by population and judges alongside an illustrative redraw that ' +
       'narrows that spread to 1.9×.</p>',
   },
 };
