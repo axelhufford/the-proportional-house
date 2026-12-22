@@ -15,6 +15,7 @@ import { PENDING_COLOR, ResultsHero } from '../components/ResultsHero';
 import { SeatBar } from '../components/SeatBar';
 import { ResultsSummary } from '../components/ResultsSummary';
 import { USMap } from '../components/Map';
+import { MapDataTable } from '../components/MapDataTable';
 import { MapLegend } from '../components/MapLegend';
 import { MethodComparisonTable } from '../components/MethodComparisonTable';
 import {
@@ -42,7 +43,7 @@ import {
 } from '../lib/apportionment';
 import { ALL_METHODS, resolveEffectiveMethod, type AllocationMethodKind } from '../lib/methods';
 import { fetchJson } from '../lib/fetchJson';
-import { isFrozen, projectionCopy } from '../lib/election';
+import { ELECTION_CYCLE, isFrozen, projectionCopy } from '../lib/election';
 import {
   calledDelegation,
   hasResults,
@@ -50,7 +51,8 @@ import {
   resultsStatusLabel,
   resultsToProjectionPayload,
 } from '../lib/results';
-import { fmtMargin } from '../lib/format';
+import { fmtMargin, seatCount } from '../lib/format';
+import { UrlWriter } from '../lib/urlWriter';
 import {
   buildSandboxPayload,
   DEFAULT_HOUSE_SIZE,
@@ -70,7 +72,7 @@ import {
 } from '../lib/ballotVariant';
 import { cycleToProjectionPayload } from '../lib/retrospective';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
-import { ROUTE_META } from '../lib/routeMeta';
+import { datasetSchema, ROUTE_META } from '../lib/routeMeta';
 import type { ProjectionPayload, ViewMode, ColorMode, RetrospectivesPayload, StateRetroPoint, HistoryPayload, HouseCompositionPayload, ResultsPayload } from '../lib/types';
 
 // recharts is ~110 KB gzipped. Lazy-load the polling chart so it lands in its
@@ -79,6 +81,9 @@ import type { ProjectionPayload, ViewMode, ColorMode, RetrospectivesPayload, Sta
 const PollingTrendChart = lazy(() => import('../components/PollingTrendChart'));
 // The projection-over-time chart is also recharts — its own lazy chunk.
 const ProjectionHistoryChart = lazy(() => import('../components/ProjectionHistoryChart'));
+
+/** How long the home page waits for the results file before showing something else. */
+const RESULTS_WAIT_MS = 10_000;
 
 interface HomeProps {
   onMetaChange?: (payload: ProjectionPayload) => void;
@@ -164,6 +169,21 @@ function newMinorId(): string {
     : `minor-${Math.random().toString(36).slice(2)}`;
 }
 
+/** A hand-written link can hold a bare "%" ("50% off"), which isn't valid encoding. */
+function decodeLabel(raw: string): string {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
+function parseMinors(params: URLSearchParams): MinorState[] {
+  return ['minor1', 'minor2', 'minor3']
+    .map((key) => parseMinor(params.get(key)))
+    .filter((m): m is MinorState => m !== null);
+}
+
 function parseMinor(raw: string | null): MinorState | null {
   if (!raw) return null;
   const parts = raw.split(':');
@@ -199,7 +219,7 @@ function parseMinor(raw: string | null): MinorState | null {
       color = undefined; // defaults to CUSTOM_DEFAULT_COLOR
       labelField = rawField4;
     }
-    const label = labelField ? decodeURIComponent(labelField) : undefined;
+    const label = labelField ? decodeLabel(labelField) : undefined;
     return {
       id: newMinorId(),
       presetId: 'CUSTOM',
@@ -340,16 +360,16 @@ function buildSpec(m: MinorState, slot: MinorSlot): MinorPartySpec {
 
 /**
  * HomeView reads its scenario (view, sandbox parties, method, House size, …)
- * from the URL once, when it mounts; after that the state drives the URL, not
- * the reverse. The three view paths share one mounted HomeView (Layout gives
- * them one error-boundary key), so switching views in-page keeps the loaded
- * data and every control's state.
+ * from the URL when it mounts; after that the state drives the URL, not the
+ * reverse. The three view paths share one mounted HomeView (Layout gives them
+ * one error-boundary key), so switching views in-page keeps the loaded data and
+ * every control's state.
  *
  * Back/Forward is different: it can land on a URL whose scenario differs from
- * the current state, so a history move to another path remounts the view to
- * re-read the URL, exactly like a fresh visit. History moves within one path
- * (opening or closing a state panel) don't remount; the ?state= sync handles
- * those.
+ * the current state. A history move to another path remounts the view to re-read
+ * the URL, exactly like a fresh visit. A move within one path (closing a state
+ * panel, undoing a color change) re-reads the URL in place; see "URL → app
+ * state" in HomeView.
  */
 export function Home(props: HomeProps) {
   const location = useLocation();
@@ -368,6 +388,7 @@ function HomeView({ onMetaChange }: HomeProps) {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const navigationType = useNavigationType();
 
   const [payload, setPayload] = useState<ProjectionPayload | null>(null);
   const [topology, setTopology] = useState<Topology | null>(null);
@@ -408,21 +429,6 @@ function HomeView({ onMetaChange }: HomeProps) {
   const routeMeta = ROUTE_META[VIEW_PATH[viewMode]] ?? ROUTE_META['/'];
   useDocumentTitle(routeMeta.title, routeMeta.description, routeMeta.canonicalPath);
 
-  // Path → view: keep the active view in sync when a link changes the path
-  // from outside this component (the masthead's "Map" link from /sandbox).
-  // HomeView stays mounted across the /, /retrospective, /sandbox routes, so
-  // the initializer above only runs once — this effect handles later changes.
-  // (Back/Forward remounts instead; see `Home` below.) A value-based ref (not
-  // a "first run" flag) so it's correct under StrictMode's double-invoked
-  // effects, and so the mount path '/' of a legacy `?view=` link isn't
-  // mistaken for Current before the sync effect upgrades it to the clean path.
-  const lastPathRef = useRef(location.pathname);
-  useEffect(() => {
-    if (location.pathname === lastPathRef.current) return;
-    lastPathRef.current = location.pathname;
-    const v = pathToView(location.pathname);
-    if (v && v !== viewMode) setViewMode(v);
-  }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   // Multi-cycle retrospectives + the selected cycle (Retrospective view only).
   const [retros, setRetros] = useState<RetrospectivesPayload | null>(null);
   // True once retrospectives.json has loaded or failed. Until then the
@@ -432,23 +438,25 @@ function HomeView({ onMetaChange }: HomeProps) {
   const [composition, setComposition] = useState<HouseCompositionPayload | null>(null);
   // Projection-over-time series (accumulates daily). Non-fatal if absent.
   const [history, setHistory] = useState<HistoryPayload | null>(null);
-  // Election results (public/data/results_<cycle>.json), fetched once the
-  // projection is frozen for the election. See the effect below.
-  const [results, setResults] = useState<ResultsPayload | null>(null);
+  // Election results (public/data/results_<cycle>.json). See the effect below.
+  const [resultsFile, setResultsFile] = useState<ResultsPayload | null>(null);
+  const [resultsLoad, setResultsLoad] = useState<'loading' | 'slow' | 'done' | 'failed'>('loading');
+  const [resultsAttempt, setResultsAttempt] = useState(0);
   const [retroYear, setRetroYear] = useState<number>(() => parseRetroYear(searchParams.get('year')));
   // Sandbox slider state: hypothetical generic-ballot margin in points.
-  // Initialized from URL `ballot=` if present; otherwise from the pipeline
-  // value once the payload loads.
+  // null means "wherever the live average is"; the ?ballot= param overrides it.
   const [sandboxBallot, setSandboxBallot] = useState<number | null>(() => parseBallot(searchParams.get('ballot')));
-  // Sandbox extended mode: up to two minor parties + a per-state threshold.
-  // Initialized from URL params (?minor1, ?minor2, ?threshold). Empty
-  // array means extended mode is off and rendering stays two-party.
-  const [minors, setMinors] = useState<MinorState[]>(() => {
-    const m1 = parseMinor(searchParams.get('minor1'));
-    const m2 = parseMinor(searchParams.get('minor2'));
-    const m3 = parseMinor(searchParams.get('minor3'));
-    return [m1, m2, m3].filter((x): x is MinorState => x !== null);
-  });
+  // The margin the Sandbox shows. The slider moves in tenths, so it can't land on
+  // an average of 8.933; a value that prints the same label ("D+8.9") is taken
+  // as the average itself, so one label never stands for two different Houses.
+  const ballot =
+    sandboxBallot === null || fmtMargin(sandboxBallot) === fmtMargin(liveBallot)
+      ? liveBallot
+      : sandboxBallot;
+  // Sandbox extended mode: up to three minor parties + a per-state threshold.
+  // Initialized from URL params (?minor1…3, ?threshold). Empty array means
+  // extended mode is off and rendering stays two-party.
+  const [minors, setMinors] = useState<MinorState[]>(() => parseMinors(searchParams));
   const [threshold, setThreshold] = useState<number>(
     () => parseThreshold(searchParams.get('threshold')) ?? DEFAULT_THRESHOLD,
   );
@@ -497,11 +505,6 @@ function HomeView({ onMetaChange }: HomeProps) {
   // The URL has a `state=XX` (state code) param that resolves to a FIPS once
   // the payload loads. Stash it pending payload-load.
   const pendingStateCodeRef = useRef<string | null>(searchParams.get('state'));
-  // Track the last URL state code we've *processed* in the URL→state effect.
-  // Without this, after a close (setSelectedFips(null)) the URL→state effect
-  // would re-fire (selectedFips changed), see the still-stale ?state=WY in
-  // searchParams, and reopen the panel before the state→URL effect strips it.
-  const lastSeenUrlStateRef = useRef<string | null>(searchParams.get('state'));
   // Track the FIPS of the last-clicked state so we can return keyboard focus
   // to it when the state-detail dialog closes.
   const lastSelectedFipsRef = useRef<string | null>(null);
@@ -518,7 +521,9 @@ function HomeView({ onMetaChange }: HomeProps) {
     if (fips) {
       requestAnimationFrame(() => {
         const path = document.querySelector<SVGPathElement>(`svg path[data-fips="${fips}"]`);
-        path?.focus();
+        // The panel may have been opened from the dot map or a link, far from
+        // the main map; don't scroll the reader there.
+        path?.focus({ preventScroll: true });
       });
     }
   }, []);
@@ -534,10 +539,6 @@ function HomeView({ onMetaChange }: HomeProps) {
         if (!alive) return;
         setPayload(proj);
         setTopology(topo);
-        // Anchor the untouched sandbox slider to the selected average. Resolved
-        // off the just-fetched payload rather than `liveBallot`, which is still
-        // derived from the pre-fetch (null) payload at this point.
-        setSandboxBallot((cur) => (cur === null ? resolveVariant(proj, variantId).margin : cur));
         // Resolve any ?state=XX URL param to its FIPS now that the payload
         // is loaded. Invalid codes are silently ignored.
         const pending = pendingStateCodeRef.current;
@@ -599,80 +600,108 @@ function HomeView({ onMetaChange }: HomeProps) {
     };
   }, [onMetaChange]);
 
-  // URL → app state: when the URL gets a `?state=XX` from outside this
-  // component (StateSearch input, /state/:code redirect, browser back/
-  // forward), adopt it and open the matching panel. Without this effect
-  // the in-SPA URL change would be silently overwritten by the
-  // app-state-→-URL effect below.
+  // URL ↔ app state. The state drives the URL (next effect) except when
+  // something else changes the address, and then the page reads it (this one).
   //
-  // Gated on lastSeenUrlStateRef so the effect only fires when the URL's
-  // state code actually *changed in the URL*, not just because selectedFips
-  // changed (which would otherwise cause close → reopen loops, since the
-  // URL is updated by the second effect after a tick).
-  useEffect(() => {
-    if (!payload) return;
-    const urlStateCode = searchParams.get('state');
-    if (urlStateCode === lastSeenUrlStateRef.current) return;
-    lastSeenUrlStateRef.current = urlStateCode;
-    if (!urlStateCode) return;
-    const match = payload.states.find((s) => s.code === urlStateCode.toUpperCase());
-    if (match && match.fips !== selectedFips) {
-      lastSelectedFipsRef.current = match.fips;
-      setSelectedFips(match.fips);
-    }
-  }, [payload, searchParams, selectedFips]);
-
-  // "Click logo → go home" reset. The masthead logo is a `<Link to="/">`
-  // which clears the URL but doesn't otherwise touch the React state above
-  // (viewMode, minors, threshold, method, houseSize are all useState
-  // values that stay stuck on whatever the user set them to). Without
-  // this effect, clicking the logo from a Sandbox URL clears the URL but
-  // leaves the user visually in Sandbox — confusing.
-  //
-  // The effect only fires on the *transition* "URL went from has-params
-  // to bare" — that's the genuine logo-click signal. The previous-attempt
-  // version had every state value in the dep array, which made it fire
-  // on every toggle click, racing the state→URL effect below and
-  // reverting the user's click on the same frame (broke the Mode and
-  // Color toggles entirely). Using a ref to compare current vs prior
-  // searchParams avoids the race: the effect only runs reset when the
-  // URL actually became bare *after* having had params.
-  const prevUrlRef = useRef<string>(
-    location.pathname + (searchParams.toString() ? `?${searchParams.toString()}` : ''),
+  // Past bugs this has to keep fixed:
+  // - The writer knows which addresses it wrote itself. Reading one of those
+  //   back would undo a control the user has changed since, or, right after a
+  //   panel closes, reopen it from a stale ?state=.
+  // - `navigate` is reached through a ref, never listed as a dep: React Router
+  //   hands out a new one whenever the pathname changes, so as a dep it re-ran
+  //   the state → URL effect on every path change, with state that hadn't caught
+  //   up yet, and the two effects flipped the path back and forth forever.
+  const navigateRef = useRef(navigate);
+  navigateRef.current = navigate;
+  const [urlWriter] = useState(
+    () =>
+      new UrlWriter(location.pathname + location.search, (url, opts) =>
+        navigateRef.current(url, opts),
+      ),
   );
-  // The last URL the state → URL effect below navigated to. Switching to the
-  // Current view in-page also lands on a bare '/', but that's Home's own
-  // navigation, not a logo click, and must keep the Sandbox scenario intact.
-  const selfNavUrlRef = useRef<string | null>(null);
-  useEffect(() => {
-    const search = searchParams.toString();
-    const url = location.pathname + (search ? `?${search}` : '');
-    const prev = prevUrlRef.current;
-    prevUrlRef.current = url;
-    // Skip unless the URL just became the bare home '/' after being something
-    // else, and something other than Home's own view switch put it there.
-    if (url !== '/' || prev === '/' || url === selfNavUrlRef.current) return;
-    setViewMode('current');
-    setColorMode('balance');
-    setMinors([]);
-    setThreshold(DEFAULT_THRESHOLD);
-    setMethod('PR');
-    setMmdMagnitude(null);
-    setMmpSmdShare(null);
-    setHouseSize(DEFAULT_HOUSE_SIZE);
-    setSelectedFips(null);
-    setVariantId(DEFAULT_VARIANT_ID);
-    // sandboxBallot: snap back to the live polling margin so a future
-    // visit to Sandbox starts at the headline number, not the last value
-    // the user dragged the slider to. The bare URL means the standard
-    // average, which setVariantId above has just restored — so read that
-    // variant's margin, not the (still stale this render) liveBallot.
-    if (payload) setSandboxBallot(resolveVariant(payload, DEFAULT_VARIANT_ID).margin);
-  }, [location.pathname, searchParams, payload]);
+  // The view and open panel the current history entry stands for.
+  const lastNavKeyRef = useRef<string | null>(null);
+  const seenLocationRef = useRef(location);
 
-  // App state → URL: keep the URL in sync with the current view so links
-  // are shareable. Crucially, `searchParams` is NOT a dep here — that
-  // would clobber external URL changes from the effect above.
+  useEffect(() => {
+    if (location === seenLocationRef.current) return;
+    const prev = seenLocationRef.current;
+    seenLocationRef.current = location;
+    const url = location.pathname + location.search;
+    const isHistoryMove = navigationType === 'POP';
+    if (urlWriter.observe(url, isHistoryMove)) return;
+
+    const params = new URLSearchParams(location.search);
+    const view = pathToView(location.pathname) ?? viewMode;
+    setViewMode(view);
+
+    if (isHistoryMove) {
+      // Back/Forward: take on everything this address says. Only the settings
+      // this view writes to its address, though: the Sandbox scenario kept in
+      // memory must survive closing a panel on the home page.
+      setColorMode(parseColorMode(params.get('color')));
+      setVariantId(parseVariantId(params.get('avg')));
+      if (view === 'retrospective') {
+        const year = parseRetroYear(params.get('year'));
+        setRetroYear(!retros || retros.meta.cycles.includes(year) ? year : RETRO_DEFAULT_YEAR);
+      }
+      if (view === 'sandbox') {
+        const next = parseMinors(params);
+        // Same parties: keep the array, whose ids are the controls' React keys.
+        setMinors((cur) =>
+          cur.map(serializeMinor).join() === next.map(serializeMinor).join() ? cur : next,
+        );
+        setSandboxBallot(parseBallot(params.get('ballot')));
+        setThreshold(parseThreshold(params.get('threshold')) ?? DEFAULT_THRESHOLD);
+        const m = parseMethod(params.get('method'));
+        setMethod(m?.method ?? 'PR');
+        setMmdMagnitude(m?.mmdMagnitude ?? null);
+        setMmpSmdShare(m?.mmpSmdShare ?? null);
+        setHouseSize(parseHouseSize(params.get('house')) ?? DEFAULT_HOUSE_SIZE);
+      }
+    } else if (url === '/' && prev.pathname + prev.search !== '/') {
+      // The masthead's logo or "Map" link: start over. The link clears the
+      // address but not the state, which would leave the reader in the Sandbox.
+      setColorMode('balance');
+      setVariantId(DEFAULT_VARIANT_ID);
+      setMinors([]);
+      setSandboxBallot(null);
+      setThreshold(DEFAULT_THRESHOLD);
+      setMethod('PR');
+      setMmdMagnitude(null);
+      setMmpSmdShare(null);
+      setHouseSize(DEFAULT_HOUSE_SIZE);
+    }
+
+    // The open panel follows the address whoever changed it: a link, the search
+    // box, Back.
+    const code = params.get('state');
+    if (!payload) pendingStateCodeRef.current = code;
+    const fips = payload?.states.find((s) => s.code === code?.toUpperCase())?.fips ?? null;
+    if (fips) handleSelect(fips);
+    else if (selectedFips) handleDeselect();
+
+    // This entry already exists: whatever the state → URL effect tidies up in
+    // its address must not add another.
+    lastNavKeyRef.current = `${view}|${fips ?? ''}`;
+  }, [location, navigationType]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Write a waiting address before any click is handled (Copy link and Embed read
+  // it; a link would leave it behind), and drop it once Back/Forward has moved on.
+  useEffect(() => {
+    const flush = () => urlWriter.flush();
+    const cancel = () => urlWriter.cancel();
+    document.addEventListener('click', flush, true);
+    window.addEventListener('popstate', cancel);
+    return () => {
+      document.removeEventListener('click', flush, true);
+      window.removeEventListener('popstate', cancel);
+      urlWriter.cancel();
+    };
+  }, [urlWriter]);
+
+  // App state → URL: keep the URL in sync with the current view so links are
+  // shareable.
   //
   // Push vs replace matters for the Back button. Control churn (dragging the
   // ballot slider, nudging a threshold) uses `replace` so one drag doesn't
@@ -681,17 +710,6 @@ function HomeView({ onMetaChange }: HomeProps) {
   // replaced, so landing on / and clicking "Sandbox" overwrote the entry and
   // Back left the site entirely — and on mobile the Back gesture, the natural
   // way to dismiss the state sheet, exited instead of closing it.
-  const lastNavKeyRef = useRef<string | null>(null);
-  // `navigate` is called through a ref rather than listed as a dep: React
-  // Router hands out a new one whenever the pathname changes, so as a dep it
-  // re-ran this effect on every path change — Back included — with state that
-  // hadn't caught up to the new path yet. The effect navigated straight back,
-  // the path → view effect flipped it again, and the two looped forever.
-  const navigateRef = useRef(navigate);
-  navigateRef.current = navigate;
-  const locationRef = useRef(location);
-  locationRef.current = location;
-
   useEffect(() => {
     if (!payload) return;
     const next = new URLSearchParams();
@@ -709,10 +727,8 @@ function HomeView({ onMetaChange }: HomeProps) {
     if (viewMode === 'retrospective' && retroYear !== RETRO_DEFAULT_YEAR) {
       next.set('year', String(retroYear));
     }
-    if (viewMode === 'sandbox' && sandboxBallot !== null) {
-      if (Math.abs(sandboxBallot - liveBallot) > 0.05) {
-        next.set('ballot', sandboxBallot.toFixed(1));
-      }
+    if (viewMode === 'sandbox' && ballot !== liveBallot) {
+      next.set('ballot', ballot.toFixed(1));
     }
     // Sandbox extended params — only emit them in sandbox mode so they
     // don't clutter URLs for users on Current / Retrospective.
@@ -752,33 +768,53 @@ function HomeView({ onMetaChange }: HomeProps) {
     // Only the view and the open state panel are "navigation-worthy"; every
     // other control is churn.
     const navKey = `${viewMode}|${selectedFips ?? ''}`;
-    const isFirstEmit = lastNavKeyRef.current === null;
-    const push = !isFirstEmit && navKey !== lastNavKeyRef.current;
+    const push = lastNavKeyRef.current !== null && navKey !== lastNavKeyRef.current;
     lastNavKeyRef.current = navKey;
-    const to = { pathname: VIEW_PATH[viewMode], search: search ? `?${search}` : '' };
-    // Nothing to do when the URL already says this, e.g. state catching up to
-    // a masthead link or a Back. Navigating anyway would push a duplicate
-    // entry and wipe out Forward.
-    const here = locationRef.current;
-    if (here.pathname === to.pathname && here.search === to.search) return;
-    selfNavUrlRef.current = to.pathname + to.search;
-    navigateRef.current(to, { replace: !push });
-  }, [payload, viewMode, colorMode, retroYear, sandboxBallot, minors, threshold, method, mmdMagnitude, mmpSmdShare, houseSize, selectedFips, activeVariant, liveBallot]);
+    urlWriter.write(VIEW_PATH[viewMode] + (search ? `?${search}` : ''), push);
+  }, [urlWriter, payload, viewMode, colorMode, retroYear, ballot, minors, threshold, method, mmdMagnitude, mmpSmdShare, houseSize, selectedFips, activeVariant, liveBallot]);
 
-  // Election results, once the projection is frozen (lib/election). Optional:
-  // until a state has votes counted the file is all-pending, and a failed
-  // fetch just leaves the frozen projection on screen.
-  const frozen = payload ? isFrozen(payload.meta) : false;
-  const resultsCycle = payload?.meta.election?.cycle;
+  // Election results. Requested alongside the projection, not after it: once the
+  // projection is frozen the home page is about the results, and it stays on the
+  // skeleton until they arrive so the old projection is never shown as if it
+  // were current. If they fail, or take longer than RESULTS_WAIT_MS, the page
+  // shows the final projection under a notice that says so.
+  const resultsCycle = payload?.meta.election?.cycle ?? ELECTION_CYCLE;
   useEffect(() => {
-    if (!frozen || !resultsCycle) return;
+    let alive = true;
+    // A retry keeps the page up; only the first request may hold the skeleton.
+    setResultsLoad(resultsAttempt === 0 ? 'loading' : 'slow');
+    const timer = setTimeout(
+      () => setResultsLoad((cur) => (cur === 'loading' ? 'slow' : cur)),
+      RESULTS_WAIT_MS,
+    );
     fetchJson<ResultsPayload>(`/data/results_${resultsCycle}.json`)
-      .then(setResults)
-      .catch(() => {});
-  }, [frozen, resultsCycle]);
+      .then((r) => {
+        if (!r?.meta || !r.national || !Array.isArray(r.states)) throw new Error('Not a results file');
+        if (!alive) return;
+        setResultsFile(r);
+        setResultsLoad('done');
+      })
+      .catch(() => {
+        if (alive) setResultsLoad('failed');
+      });
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [resultsCycle, resultsAttempt]);
+  // Until the projection is frozen the file is all-pending, or a rehearsal.
+  const frozen = payload ? isFrozen(payload.meta) : false;
+  const results = frozen && resultsFile?.meta.cycle === resultsCycle ? resultsFile : null;
   // The Current view becomes the results view once any votes are counted.
   const resultsMode = viewMode === 'current' && hasResults(results);
+  const resultsMissing = frozen && (resultsLoad === 'slow' || resultsLoad === 'failed');
   const allCertified = results?.meta.all_certified ?? false;
+  // The vote the results view allocates, named for how final it is.
+  const resultsVote = allCertified
+    ? 'certified two-party vote'
+    : results?.meta.all_called
+      ? 'two-party vote (provisional until certified)'
+      : 'two-party vote counted so far';
   // Any state still without votes — only then does the map need a "gray" note.
   const statesPending = (results?.meta.status_counts.pending ?? 0) > 0;
 
@@ -799,13 +835,25 @@ function HomeView({ onMetaChange }: HomeProps) {
       // 2024-from-projection computation if the data hasn't loaded (or 404s on
       // an older deploy) — that path equals retrospectives.json's 2024 cycle.
       const cycle = retros?.cycles[String(retroYear)];
-      return cycle ? cycleToProjectionPayload(cycle, retroYear) : recomputeWithSwing(payload, 0);
+      if (!cycle) return recomputeWithSwing(payload, 0);
+      const past = cycleToProjectionPayload(cycle, retroYear);
+      if (retroYear !== 2024) return past;
+      // The 2024 shares are the projection's baseline, so they carry its adjusted
+      // districts too: pass the marker along and the state panel says so.
+      const base = new Map(payload.states.map((s) => [s.code, s]));
+      return {
+        ...past,
+        states: past.states.map((s) => ({
+          ...s,
+          imputed_district_count: base.get(s.code)?.imputed_district_count,
+          imputed_district_ids: base.get(s.code)?.imputed_district_ids,
+        })),
+      };
     }
     // sandbox
-    const ballot = sandboxBallot ?? liveBallot;
     const swing = ballot - payload.meta.baseline_2024_margin;
     return recomputeWithSwing(payload, swing);
-  }, [payload, viewMode, sandboxBallot, retros, retroYear, activeVariant, liveBallot, results]);
+  }, [payload, viewMode, ballot, retros, retroYear, activeVariant, results]);
 
   // Structural-distortion baseline for the Current-view headline decomposition.
   // PR of the *actual 2024* vote (swing = 0) minus today's 2024-elected House —
@@ -960,14 +1008,16 @@ function HomeView({ onMetaChange }: HomeProps) {
           delegations: results.states.map(prDelegation),
           toggleLabel: 'Under PR',
           rowLabel: 'Under PR',
-          subtitle: `One dot per seat, allocated by each state’s ${cycle} vote${results.meta.all_certified ? '' : ' counted so far'}`,
+          subtitle: `One dot per seat, allocated by each state’s ${cycle} vote${
+            results.meta.all_certified ? '' : results.meta.all_called ? ' (provisional)' : ' counted so far'
+          }`,
           vacantLabel: 'not yet reporting',
         },
         actual: {
           delegations: results.states.map(calledDelegation),
           toggleLabel: 'As elected',
           rowLabel: 'As elected',
-          subtitle: `One dot per seat, by the party that won it in November ${cycle}`,
+          subtitle: `One dot per seat, by the party that won it in ${cycle}`,
           vacantLabel: 'not yet called',
         },
       };
@@ -1047,7 +1097,8 @@ function HomeView({ onMetaChange }: HomeProps) {
     !payload ||
     !topology ||
     !effectivePayload ||
-    (viewMode === 'retrospective' && !retrosSettled)
+    (viewMode === 'retrospective' && !retrosSettled) ||
+    (viewMode === 'current' && frozen && resultsLoad === 'loading')
   ) {
     return <HomeSkeleton />;
   }
@@ -1056,41 +1107,66 @@ function HomeView({ onMetaChange }: HomeProps) {
     ? effectivePayload.states.find((s) => s.fips === selectedFips) ?? null
     : null;
 
-  const ballot = sandboxBallot ?? liveBallot;
   const sandboxSwing = ballot - payload.meta.baseline_2024_margin;
 
   // Every string on this page whose meaning changes at the election freeze.
   const copy = projectionCopy(payload.meta);
 
-  // Current generic-ballot average, for the polling-trend card under the map.
-  const pollMargin = liveBallot;
+  // The average on the polling card. Beside the results it is always the final
+  // projection's own: an old ?avg= link would otherwise show another average
+  // there with nothing to say which.
+  const pollMargin = resultsMode ? payload.meta.generic_ballot_margin : liveBallot;
   const pollLabel = fmtMargin(pollMargin);
 
-  // Dataset JSON-LD for the homepage — declares the projection as a public
-  // dataset that Google Dataset Search and other crawlers can index. Kept
-  // page-scoped (only emitted on /) so it doesn't pollute every route.
-  const datasetSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Dataset',
-    name: 'U.S. House proportional representation projection',
-    description: 'State-by-state projection of the U.S. House of Representatives under proportional representation, based on 2024 House election results, generic-ballot polling, and Sainte-Laguë seat allocation.',
-    url: 'https://proportionalhouse.org/',
-    isAccessibleForFree: true,
-    // Data license (CC BY 4.0): free to reuse with attribution. Clears the
-    // "missing field license" Dataset warning and lets Google Dataset Search
-    // filter/surface it by license.
-    license: 'https://creativecommons.org/licenses/by/4.0/',
-    creator: {
-      '@type': 'Person',
-      name: 'Axel Hufford',
-      url: 'https://axelhufford.com',
-    },
-    distribution: {
-      '@type': 'DataDownload',
-      encodingFormat: 'application/json',
-      contentUrl: 'https://proportionalhouse.org/data/projection.json',
-    },
-  };
+  // First day the projection was made live; everything before it is reconstructed.
+  const firstLiveDate = history?.points.find((p) => !p.reconstructed)?.date;
+  const firstLive = firstLiveDate && fmtUtcDate(firstLiveDate, 'long');
+
+  // The 2026 sentence in the 2016 explainer: only once the comparison is whole.
+  const gap2026 =
+    results && hasResults(results) && results.meta.all_called && !results.national.under_pr.pending_seats
+      ? results.national.under_pr.d_seats - results.national.as_elected.d_seats
+      : null;
+
+  // Dataset JSON-LD, so Google Dataset Search and other crawlers can index the
+  // public files behind this view. The Sandbox is hypothetical and has none.
+  const datasets =
+    viewMode === 'sandbox'
+      ? []
+      : viewMode === 'retrospective'
+        ? [
+            datasetSchema({
+              name: 'Past U.S. House elections under proportional representation',
+              description:
+                'State-by-state seats in past U.S. House elections: as elected, and as Sainte-Laguë allocation of the actual votes would have assigned them.',
+              canonicalPath: '/retrospective',
+              dataPath: '/data/retrospectives.json',
+            }),
+          ]
+        : [
+            datasetSchema({
+              name: 'U.S. House proportional representation projection',
+              description:
+                'State-by-state projection of the U.S. House of Representatives under proportional representation, based on 2024 House election results, generic-ballot polling, and Sainte-Laguë seat allocation.',
+              canonicalPath: '/',
+              dataPath: '/data/projection.json',
+            }),
+            ...(resultsMode && results
+              ? [
+                  datasetSchema({
+                    name: `${results.meta.cycle} U.S. House results under proportional representation`,
+                    description: `State-by-state ${results.meta.cycle} U.S. House results: votes, seats as elected, and seats under Sainte-Laguë allocation of the same votes.`,
+                    canonicalPath: '/',
+                    dataPath: `/data/results_${results.meta.cycle}.json`,
+                  }),
+                ]
+              : []),
+          ];
+
+  // With extra parties the map colors each state by its leading party, so the
+  // balance/distortion choice doesn't apply.
+  const colorsByParty = viewMode === 'sandbox' && minors.length > 0;
+  const mapColorMode = colorsByParty ? 'balance' : colorMode;
 
   return (
     <>
@@ -1101,13 +1177,37 @@ function HomeView({ onMetaChange }: HomeProps) {
         </>
       ) : (
       <>
+      {viewMode === 'current' && resultsMissing && (
+        <div className="max-w-6xl mx-auto w-full px-6 pt-4">
+          <div
+            role="status"
+            className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-stone-800"
+          >
+            <p>
+              {resultsLoad === 'failed'
+                ? `The ${resultsCycle} results didn’t load.`
+                : `The ${resultsCycle} results are still loading.`}{' '}
+              The numbers below are the final projection’s
+              {copy.frozenOnLong && `, published ${copy.frozenOnLong}`}, not the results.
+            </p>
+            {resultsLoad === 'failed' && (
+              <button
+                type="button"
+                onClick={() => setResultsAttempt((n) => n + 1)}
+                className="rounded-full bg-brand-navy px-3 py-1 font-medium text-white hover:bg-brand-navy-mid transition-colors"
+              >
+                Try again
+              </button>
+            )}
+          </div>
+        </div>
+      )}
       <HomeHero
         payload={effectivePayload}
         viewMode={viewMode}
         structuralDGain={structuralDGain ?? undefined}
         onSelectView={setViewMode}
         sandboxPayload={sandboxPayload}
-        methodLabel={effective.label}
         retroYear={retroYear}
         weeklyDelta={weeklyDelta}
         ballotVariants={variants}
@@ -1128,12 +1228,13 @@ function HomeView({ onMetaChange }: HomeProps) {
       </>
       )}
 
-      <section id="main" className="max-w-6xl mx-auto w-full px-6 py-3">
+      <section className="max-w-6xl mx-auto w-full px-6 py-3">
         <ModeToggle
           viewMode={viewMode}
           onViewModeChange={setViewMode}
           colorMode={colorMode}
           onColorModeChange={setColorMode}
+          hideColorBy={colorsByParty}
           currentTab={
             // Keyed on the results themselves, not the active view: the tab must
             // keep its name while Retrospective or Sandbox is open.
@@ -1141,13 +1242,13 @@ function HomeView({ onMetaChange }: HomeProps) {
               ? {
                   label: `${results.meta.cycle} Results`,
                   desc: resultsStatusLabel(results),
-                  title: `${results.meta.cycle} election results: the House voters elected vs. a proportional allocation of the votes${allCertified ? '' : ' counted'}.`,
+                  title: `${results.meta.cycle} election results: the House voters elected, compared with a proportional allocation of their votes.`,
                 }
               : copy.frozen
               ? {
                   label: copy.viewLabel,
                   desc: copy.viewDesc,
-                  title: `The final pre-election projection${copy.frozenOn ? `, frozen ${copy.frozenOn}` : ''}, vs. a proportional allocation of the projected statewide vote.`,
+                  title: `The final projection${copy.frozenOn ? `, published ${copy.frozenOn}` : ''}: a proportional allocation of each state’s projected vote.`,
                 }
               : undefined
           }
@@ -1227,45 +1328,48 @@ function HomeView({ onMetaChange }: HomeProps) {
                 onSelect={setRetroYear}
               />
             )}
-            {retros && (
+            {retros?.meta.cycles.includes(2016) && (
               <details className="text-sm text-stone-700 bg-stone-50 border border-stone-200 rounded-lg p-4">
                 <summary className="cursor-pointer font-medium text-brand-navy">
                   Why is 2016 such an outlier?
                 </summary>
                 <div className="mt-2 space-y-2 text-stone-600 leading-relaxed">
                   <p>
-                    In 2016, Democrats won about 49% of the House vote nationwide but only 45% of the
-                    seats. Proportional representation would have closed almost all of that gap, adding
-                    roughly 20 Democratic seats. And it wasn’t one rogue state. A dozen states with
-                    Republican-drawn maps (Texas, Pennsylvania, Ohio, North Carolina, Michigan,
-                    Georgia, and more) each turned a near-even statewide vote into a lopsided
-                    delegation. Those were the most aggressive maps of the decade, drawn after the
-                    2010 census and not yet thrown out by courts.
+                    In 2016 Democrats won about 49% of the two-party House vote but 45% of the seats:
+                    194 of 435. Under proportional representation they would have won 214. The largest
+                    shifts toward Democrats were three seats each in North Carolina, Ohio, Pennsylvania
+                    and Texas, all states with Republican-drawn maps. Other states moved the other
+                    way, led by California with five seats toward Republicans.
                   </p>
                   <p>
-                    It also reflects something the map keeps showing: Democratic voters cluster in
-                    cities, so the party piles up big margins in a few districts and “wastes” a lot of
-                    votes. By 2018 Pennsylvania’s map had been struck down and redrawn, and a strong
-                    Democratic year turned votes into seats more efficiently. The maps behind 2022 and
-                    2024 are close to nationally balanced: independent-commission and court-ordered
-                    redraws (Michigan, North Carolina) landed alongside offsetting new gerrymanders —
-                    Democratic in Illinois, Republican in Florida and Texas — so they roughly cancel
-                    out. That’s why proportional representation changes far fewer seats now — the small
-                    gaps you see in the other cycles.
+                    District lines are only part of the explanation. Democratic voters are concentrated
+                    in cities, so the party wins some districts by very large margins. Some races also
+                    had only one major party on the ballot. Pennsylvania’s map was struck down and
+                    redrawn before the 2018 election. From 2018 to 2024, shifts toward each party in
+                    different states nearly canceled out, and the proportional result was within two
+                    seats of the actual one each time.
+                    {gap2026 !== null && (
+                      <>
+                        {' '}In {resultsCycle}{' '}
+                        {gap2026 === 0
+                          ? 'the two matched'
+                          : `the gap was ${seatCount(Math.abs(gap2026))} toward ${gap2026 > 0 ? 'Democrats' : 'Republicans'}`}
+                        {allCertified ? '' : ' (provisional)'}.
+                      </>
+                    )}
                   </p>
                 </div>
               </details>
             )}
             <div className="text-sm text-stone-700 bg-stone-50 border border-stone-200 rounded-lg p-4">
               <strong>{retroYear} Retrospective.</strong>{' '}
-              What if {retroYear}’s actual House votes had been allocated by proportional
-              representation, with no swing applied? This isolates the distortion of that election’s
-              district map from any polling or projection.
-              {retroYear !== 2024 &&
-                ' Prior-cycle vote totals come from the MIT Election Lab; 2024 from the U.S. House Clerk.'}
-              {' '}
+              What if the {retroYear} House votes had been turned into seats by proportional
+              representation? This uses the actual votes, not polls.{' '}
+              {retroYear === 2024
+                ? 'Vote totals come from the U.S. House Clerk.'
+                : 'Vote totals come from the MIT Election Data and Science Lab.'}{' '}
               <a href="/retrospectives" className="underline underline-offset-2 hover:text-brand-navy whitespace-nowrap">
-                Read the write-up →
+                Read the written summary, 2016–2024 →
               </a>
             </div>
           </div>
@@ -1276,12 +1380,12 @@ function HomeView({ onMetaChange }: HomeProps) {
            * map so newcomers know what they're looking at before they look. */}
           <div className="mb-3 space-y-2">
             <p className="text-xs text-stone-500">
-              <span className="hidden sm:inline">Hover a state for its numbers · click any state for full detail.</span>
-              <span className="sm:hidden">Tap any state for its numbers and full detail.</span>
+              <span className="hidden sm:inline">Hover over a state for its numbers, or click it for full detail.</span>
+              <span className="sm:hidden">Tap a state for its numbers and full detail.</span>
             </p>
             {resultsMode && results && colorMode === 'distortion' && (
               // The map compares PR with the House voters elected, so say what
-              // that House is so far.
+              // that House is.
               <div className="rounded-lg bg-stone-50 border border-stone-200 px-3 py-2">
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                   <span className="text-[11px] uppercase tracking-wider text-stone-500 font-medium">
@@ -1303,11 +1407,11 @@ function HomeView({ onMetaChange }: HomeProps) {
               </div>
             )}
             <MapLegend
-              mode={colorMode}
+              mode={mapColorMode}
               sandboxPayload={sandboxPayload}
               caption={
                 resultsMode && colorMode === 'balance'
-                  ? `Each state’s color shows which party holds more of its seats under PR of the ${allCertified ? 'certified vote' : 'votes counted so far'}.`
+                  ? `Each state’s color shows which party holds more of its seats under PR, using the ${resultsVote}.`
                   : undefined
               }
               resultsNote={
@@ -1325,54 +1429,36 @@ function HomeView({ onMetaChange }: HomeProps) {
           <USMap
             topology={topology}
             states={effectivePayload.states}
-            colorMode={colorMode}
+            colorMode={mapColorMode}
             selectedFips={selectedFips}
             onSelect={handleSelect}
             sandboxPayload={sandboxPayload}
+            retroYear={viewMode === 'retrospective' ? retroYear : undefined}
+            smallStateButtons
           />
           {/* Screen-reader-only tabular fallback for the map. */}
-          <div className="sr-only">
-            <table>
-              <caption>
-                {resultsMode
-                  ? `${results?.meta.cycle} House results by state: ${allCertified ? 'as elected' : 'races called'}, and a proportional allocation of the votes${allCertified ? '' : ' counted'}.`
-                  : colorMode === 'balance'
-                  ? 'Projected House delegation by state under proportional representation.'
-                  : 'Distortion shift by state under proportional representation.'}
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">State</th>
-                  <th scope="col">Seats</th>
-                  <th scope="col">{resultsMode ? (allCertified ? 'As elected' : 'Races called') : 'As elected (2024)'}</th>
-                  <th scope="col">{resultsMode ? `Under PR (${allCertified ? 'certified vote' : 'votes counted'})` : 'Projected under PR'}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {effectivePayload.states.map((s) => (
-                  <tr key={s.fips}>
-                    <th scope="row">{s.name}</th>
-                    <td>{s.seats}</td>
-                    <td>{`Democratic ${s.actual.d_seats}, Republican ${s.actual.r_seats}`}</td>
-                    <td>
-                      {s.result?.status === 'pending'
-                        ? 'No votes reported yet'
-                        : `Democratic ${s.projected.d_seats}, Republican ${s.projected.r_seats}`}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <MapDataTable
+            states={effectivePayload.states}
+            colorMode={mapColorMode}
+            results={resultsMode ? results : null}
+            sandboxPayload={sandboxPayload}
+            retroYear={viewMode === 'retrospective' ? retroYear : undefined}
+          />
           <p className="mt-3 text-xs text-stone-500">
             {resultsMode
-              ? colorMode === 'distortion'
-                ? allCertified
-                  ? 'Each state’s seats are allocated by its certified two-party vote and compared with the delegation voters elected.'
-                  : 'Each state’s seats are allocated by its two-party vote counted so far and compared with the races called there; a state stays gray until all its races are called.'
-                : `Each state’s seats are allocated by its ${allCertified ? 'certified two-party vote' : 'two-party vote counted so far'}` +
-                  (statesPending ? '; states in gray have no votes reported yet.' : '.')
-              : 'Each state’s seats are allocated by its projected statewide vote share.'}{' '}
+              ? `Each state’s seats are allocated by its ${resultsVote}` +
+                (colorMode !== 'distortion'
+                  ? statesPending
+                    ? '; states in gray have no votes reported yet.'
+                    : '.'
+                  : results?.meta.all_called
+                    ? ' and compared with the delegation voters elected.'
+                    : ' and compared with the races called there; a state stays gray until all its races are called.')
+              : viewMode === 'retrospective'
+                ? `Each state’s seats are allocated by its actual ${retroYear} House vote.`
+                : sandboxPayload
+                  ? `Each state’s seats come from its vote in your scenario, under ${sandboxPayload.method_label}.`
+                  : 'Each state’s seats are allocated by its projected statewide vote.'}{' '}
             <Link to="/methodology" className="underline underline-offset-2 hover:text-brand-navy">
               How it’s calculated
             </Link>
@@ -1446,9 +1532,9 @@ function HomeView({ onMetaChange }: HomeProps) {
               </Suspense>
             </div>
             <p className="mt-3 text-xs text-stone-500">
-              Each dot is one poll; size scales with sample size. The navy line is the same weighted
-              average (30-day window, 14-day half-life) we use in the projection.
-              {copy.frozen && ' Polls stopped counting when the projection was frozen for Election Day.'}{' '}
+              Each dot is one poll; larger dots are larger samples. The line is the weighted average
+              the projection {copy.frozen ? 'used' : 'uses'}: the last 30 days of polls, with recent
+              polls counting more.{' '}
               Source: Silver Bulletin’s public generic-ballot database.
             </p>
           </div>
@@ -1467,28 +1553,22 @@ function HomeView({ onMetaChange }: HomeProps) {
               </h2>
               <p className="text-xs text-stone-500">
                 Projected Democratic seats, daily {copy.frozen ? 'from' : 'since'}{' '}
-                {new Date(`${history.points[0].date}T00:00:00Z`).toLocaleDateString(undefined, {
-                  month: 'short',
-                  day: 'numeric',
-                  year: 'numeric',
-                  timeZone: 'UTC',
-                })}
-                {copy.frozen && copy.frozenOn && ` to the final projection on ${copy.frozenOn}`}
+                {fmtUtcDate(history.points[0].date, 'short')}
+                {copy.frozen && ` to the final projection${copy.frozenOn ? ` (${copy.frozenOn})` : ''}`}
               </p>
             </div>
             <div className="mt-4">
               <Suspense fallback={<ChartSkeleton className="h-[260px]" />}>
-                <ProjectionHistoryChart points={history.points} height={260} />
+                <ProjectionHistoryChart points={history.points} height={260} publishedOn={copy.frozenOn} />
               </Suspense>
             </div>
             <p className="mt-3 text-xs text-stone-500">
-              Each point is that day’s projection of Democratic seats; the dashed line marks 218,
-              a House majority.{copy.frozen && ' The series ends at the final pre-election projection.'} Earlier
-              points are <em>reconstructed</em> from Nate Silver’s generic-ballot
-              poll archive — hover any point for detail.{' '}
-              <Link className="underline hover:text-brand-navy" to="/methodology#limitations">
-                How &amp; why
-              </Link>.
+              The dashed line marks 218 seats, a House majority.{' '}
+              {firstLive ? `Points before ${firstLive}` : 'Earlier points'} are <em>reconstructed</em>{' '}
+              from Nate Silver’s generic-ballot poll archive. Hover over or tap any point for detail.{' '}
+              <Link className="underline hover:text-brand-navy" to="/methodology#reconstructed-history">
+                How they were reconstructed
+              </Link>
             </p>
           </div>
           </Reveal>
@@ -1499,8 +1579,7 @@ function HomeView({ onMetaChange }: HomeProps) {
         <Reveal>
           <div className="mt-8 pt-6 border-t border-stone-200/70 text-center">
             <p className="text-sm text-stone-500 max-w-xl mx-auto">
-              More experiments, beyond the House: the same structural lens turned on the presidency
-              and the Senate.
+              Also on this site: the presidency and the Senate.
             </p>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
               <Link
@@ -1546,12 +1625,26 @@ function HomeView({ onMetaChange }: HomeProps) {
         document.body
       )}
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(datasetSchema) }}
-      />
+      {datasets.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(datasets.length === 1 ? datasets[0] : datasets),
+          }}
+        />
+      )}
     </>
   );
+}
+
+/** A calendar date with no time ("2026-06-02"), read in UTC so it can't slip a day. */
+function fmtUtcDate(iso: string, month: 'short' | 'long'): string {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
+    month,
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 }
 
 /** 119 → "119th", 121 → "121st". */

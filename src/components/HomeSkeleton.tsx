@@ -1,5 +1,5 @@
 /**
- * Loading placeholder for the homepage, shown while projection + topology load.
+ * Loading placeholder for the homepage, shown while projection, results + topology load.
  * Pulsing blocks preview the real layout (hero number, hemicycle, scoreboard,
  * map) so the first paint isn't a bare spinner and there's no jump when data
  * arrives. Decorative shapes are aria-hidden; an sr-only status line + aria-busy
@@ -13,7 +13,7 @@ export function HomeSkeleton() {
       aria-busy="true"
       aria-live="polite"
     >
-      <span className="sr-only">Loading the projection…</span>
+      <span className="sr-only">Loading the projection and results…</span>
 
       <div aria-hidden="true" className="animate-pulse">
         {/* Hero: headline + big number (left) and hemicycle arc (right). */}

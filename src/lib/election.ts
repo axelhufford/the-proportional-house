@@ -15,6 +15,9 @@
  */
 import type { ElectionMeta, ElectionPhase, ProjectionMeta } from './types';
 
+/** The election this build covers. projection.json's own cycle wins once it loads. */
+export const ELECTION_CYCLE = 2026;
+
 export function electionPhase(
   election: ElectionMeta | null | undefined,
   now: number = Date.now(),
@@ -36,13 +39,14 @@ export function isFrozen(
 /**
  * Calendar date of a timestamp in Eastern time, e.g. "Nov 3, 2026". Eastern
  * because the freeze is an Election Day event; a 1 AM ET run is "Nov 3" to
- * the reader even though it's Nov 3 06:00 UTC.
+ * the reader even though it's Nov 3 06:00 UTC. Labels use the short month;
+ * sentences use the long one ("November 3, 2026").
  */
-export function easternDate(iso: string): string {
+export function easternDate(iso: string, month: 'short' | 'long' = 'short'): string {
   const ms = Date.parse(iso);
   if (!Number.isFinite(ms)) return '';
   return new Date(ms).toLocaleDateString('en-US', {
-    month: 'short',
+    month,
     day: 'numeric',
     year: 'numeric',
     timeZone: 'America/New_York',
@@ -83,13 +87,15 @@ export interface ProjectionCopy {
   updatedLabel: string;
   /** Date the frozen projection was published (Eastern), or '' before the freeze. */
   frozenOn: string;
+  /** The same date for running text: "November 2, 2026". */
+  frozenOnLong: string;
 }
 
 export function projectionCopy(
   meta: Pick<ProjectionMeta, 'election' | 'generated_at'> | null | undefined,
   now: number = Date.now(),
 ): ProjectionCopy {
-  const cycle = meta?.election?.cycle ?? 2026;
+  const cycle = meta?.election?.cycle ?? ELECTION_CYCLE;
   if (!isFrozen(meta, now)) {
     return {
       frozen: false,
@@ -101,6 +107,7 @@ export function projectionCopy(
       shareLabel: 'CURRENT POLLING',
       updatedLabel: 'Updated',
       frozenOn: '',
+      frozenOnLong: '',
     };
   }
   const frozenOn = meta?.generated_at ? easternDate(meta.generated_at) : '';
@@ -114,5 +121,6 @@ export function projectionCopy(
     shareLabel: 'FINAL PROJECTION',
     updatedLabel: 'Final projection published',
     frozenOn,
+    frozenOnLong: meta?.generated_at ? easternDate(meta.generated_at, 'long') : '',
   };
 }
