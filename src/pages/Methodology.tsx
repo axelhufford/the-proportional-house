@@ -127,8 +127,8 @@ export function Methodology(_props: MethodologyProps) {
           </li>
           <li>
             <strong>Presidential votes by congressional district.</strong>{' '}
-            <Ext href={DOWNBALLOT}>The Downballot</Ext>. Used for elasticity and for the four adjusted
-            2024 races.
+            <Ext href={DOWNBALLOT}>The Downballot</Ext>. Used for elasticity and for the adjusted 2024
+            races.
           </li>
         </ul>
       </Section>

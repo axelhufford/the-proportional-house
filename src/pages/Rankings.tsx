@@ -7,6 +7,7 @@ import { StateTable } from '../components/StateTable';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { ROUTE_META } from '../lib/routeMeta';
 import { buildStateSilhouettes } from '../lib/stateSilhouettes';
+import { withHouseVote2024 } from '../lib/houseVote2024';
 import { fetchJson } from '../lib/fetchJson';
 import { easternDate } from '../lib/election';
 import { PageLoadError, PageLoading } from '../lib/pageStatus';
@@ -256,7 +257,7 @@ export function Rankings() {
             Every state. Select a column heading to sort, or a state to see its 2026 results.
           </p>
           <div className="mt-4">
-            <StateTable states={payload.states} />
+            <StateTable states={withHouseVote2024(payload).states} />
           </div>
         </Reveal>
       </section>
