@@ -4,7 +4,7 @@ import { PARTY_D, PARTY_R } from '../lib/parties';
 
 const D_COLOR = PARTY_D.color;
 const R_COLOR = PARTY_R.color;
-const NEUTRAL = '#888780';
+const NEUTRAL = '#5C5C5A';
 
 interface Props {
   series: RetroSeriesPoint[];
@@ -74,7 +74,7 @@ export function RetrospectiveTrend({ series, selectedYear, onSelect }: Props) {
               className="cursor-pointer"
             >
               {/* full-column hit target */}
-              <rect x={cx - colW / 2} y={8} width={colW} height={H - 16} fill="transparent" />
+              <rect x={cx - colW / 2} y={8} width={colW} height={H - 10} fill="transparent" />
               {/* selected highlight */}
               {selected && (
                 <rect x={cx - colW / 2 + 2} y={10} width={colW - 4} height={H - 34} rx={6}

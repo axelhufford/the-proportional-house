@@ -1387,8 +1387,8 @@ function HomeView({ onMetaChange }: HomeProps) {
               ) : (
                 'Vote totals come from the MIT Election Data and Science Lab.'
               )}{' '}
-              <a href="/retrospectives" className="underline underline-offset-2 hover:text-brand-navy whitespace-nowrap">
-                Read the written summary, 2016–2024 →
+              <a href="/retrospectives" className="underline underline-offset-2 hover:text-brand-navy">
+                Read the written summary, 2016–2024&nbsp;→
               </a>
             </div>
           </div>
