@@ -96,7 +96,7 @@ export function RetrospectiveTrend({ series, selectedYear, onSelect }: Props) {
                 className="max-sm:text-[20px]"
                 fontWeight={selected ? 700 : 400}
                 fill={selected ? '#1F2E4D' : '#5C5C5A'}
-                fontFamily="'Inter Variable', sans-serif">{p.year}</text>
+                fontFamily="'Inter Variable', sans-serif">{p.year}</text>{' '}
               <text x={cx} y={labelY} textAnchor="middle" fontSize={14}
                 className="max-sm:text-[20px]"
                 fontWeight={selected ? 700 : 600} fill={color}
