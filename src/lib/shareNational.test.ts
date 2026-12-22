@@ -36,7 +36,7 @@ describe('buildNationalTweetIntent', () => {
 
   it('puts the gaining party first and calls the Sandbox a what-if', () => {
     expect(tweet('sandbox', 210, 215)).toBe(
-      'A what-if: with the national House vote at R+3.4, proportional representation would give a House of D 210 / R 225 (+5 R / −5 D vs. the 2024 result).',
+      'A what-if: with the national House vote at R+3.4, proportional representation would produce a House of D 210 / R 225 (+5 R / −5 D vs. the 2024 result).',
     );
   });
 
