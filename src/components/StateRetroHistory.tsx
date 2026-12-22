@@ -27,7 +27,7 @@ export function StateRetroHistory({ points }: { points: StateRetroPoint[] }) {
               title={`${p.year}: as elected D ${p.actual_d} / R ${p.actual_r}; under PR D ${p.pr_d} / R ${p.pr_r}`}
             >
               <span
-                className="text-xs font-semibold tabular-nums leading-none"
+                className="text-xs font-semibold tabular-nums leading-none text-stone-500"
                 style={{ color: toward ? color : undefined }}
               >
                 {label}
