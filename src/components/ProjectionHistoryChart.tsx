@@ -18,7 +18,7 @@ import { SegmentedControl } from './SegmentedControl';
 
 function fmtDate(iso: string): string {
   // iso is YYYY-MM-DD (UTC calendar date); format in UTC to avoid off-by-one.
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -29,7 +29,7 @@ function fmtDate(iso: string): string {
 // X-axis ticks: month + year (the series spans multiple years, and "Feb 24"
 // day-of-month ticks read ambiguously like a year).
 function fmtAxis(iso: string): string {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
     month: 'short',
     year: 'numeric',
     timeZone: 'UTC',
@@ -58,7 +58,7 @@ const SELECT_OPTIONS: { value: Selection; label: string; title: string }[] = [
   {
     value: 'compare' as Selection,
     label: 'Compare',
-    title: 'Overlay all four methods to compare how each has moved over time.',
+    title: 'Show all four methods together.',
   },
 ];
 
@@ -77,12 +77,25 @@ interface TooltipEntry {
   payload: Row;
 }
 
-function HistTooltip({ active, payload }: { active?: boolean; payload?: TooltipEntry[] }) {
+function HistTooltip({
+  active,
+  payload,
+  publishedOn,
+}: {
+  active?: boolean;
+  payload?: TooltipEntry[];
+  publishedOn?: string;
+}) {
   if (!active || !payload?.length) return null;
   const row = payload[0].payload;
   return (
     <div className="bg-white border border-stone-200 rounded-md px-2 py-1.5 text-xs shadow-sm">
-      <div className="font-medium text-stone-900">{fmtDate(row.date)}</div>
+      {/* The final point is filed under the UTC day after it was published. */}
+      <div className="font-medium text-stone-900">
+        {!row.final
+          ? fmtDate(row.date)
+          : `Final projection${publishedOn ? `, published ${publishedOn}` : ''}`}
+      </div>
       <div className="mt-0.5 space-y-0.5">
         {payload.map((e) => {
           if (typeof e.value !== 'number') return null;
@@ -91,7 +104,7 @@ function HistTooltip({ active, payload }: { active?: boolean; payload?: TooltipE
             <div key={e.dataKey}>
               <span className="font-medium" style={{ color: e.color }}>{label}</span>{' '}
               <span className="text-dem">D {e.value}</span>
-              <span className="text-stone-500"> · </span>
+              <span className="text-stone-500"> / </span>
               <span className="text-rep">R {TOTAL_SEATS - e.value}</span>
             </div>
           );
@@ -101,9 +114,6 @@ function HistTooltip({ active, payload }: { active?: boolean; payload?: TooltipE
       {row.reconstructed && (
         <div className="mt-0.5 text-stone-500 italic">Reconstructed from poll archive</div>
       )}
-      {row.final && (
-        <div className="mt-0.5 font-medium text-stone-700">Final pre-election projection</div>
-      )}
     </div>
   );
 }
@@ -111,6 +121,13 @@ function HistTooltip({ active, payload }: { active?: boolean; payload?: TooltipE
 interface Props {
   points: HistoryPoint[];
   height?: number;
+  /** Date the final projection was published, e.g. "Nov 2, 2026"; '' before that. */
+  publishedOn?: string;
+}
+
+/** Gridline step that keeps the seat axis to a handful of round numbers. */
+function seatStep(range: number): number {
+  return range > 80 ? 20 : 10;
 }
 
 /**
@@ -121,13 +138,13 @@ interface Props {
  * the majority threshold. Lazy-loaded (recharts is its own chunk).
  */
 const COMPARE_EXPLAINER =
-  'MMD-3 / MMD-5 split each state into 3- or 5-seat districts (less proportional than statewide PR); MMP-50 mixes single-member-district seats with party-list seats. Pure PR is statewide proportional.';
+  'MMD-3 and MMD-5 split each state into three- or five-seat districts, with PR inside each. MMP-50 fills half the seats from single-member districts and half from party lists. Pure PR allocates all of a state’s seats by its statewide vote.';
 
 function explainerFor(sel: Selection): string {
   return sel === 'compare' ? COMPARE_EXPLAINER : METHOD_DESCRIPTIONS[sel];
 }
 
-export function ProjectionHistoryChart({ points, height = 260 }: Props) {
+export function ProjectionHistoryChart({ points, height = 260, publishedOn }: Props) {
   const [selection, setSelection] = useState<Selection>('PR');
   // Hovered/focused method (from the selector) — drives a live explainer that's
   // far more discoverable than the native `title` tooltip. Falls back to the
@@ -159,8 +176,7 @@ export function ProjectionHistoryChart({ points, height = 260 }: Props) {
     [points],
   );
 
-  // Which method lines to draw. A single non-PR selection also shows Pure PR
-  // faint as a reference; Compare draws all four.
+  // Which method lines to draw: Compare draws all four.
   // A single non-PR selection also draws Pure PR faint, as a reference line.
   const showPrReference = selection !== 'PR' && selection !== 'compare';
   const visibleIds: MethodId[] = useMemo(() => {
@@ -173,7 +189,7 @@ export function ProjectionHistoryChart({ points, height = 260 }: Props) {
 
   // Auto-scale the y-domain over whatever's visible (MMD/MMP land well off the
   // Pure-PR ~218 band), but always keep the 218 majority line in frame.
-  const { yMin, yMax } = useMemo(() => {
+  const { yMin, yMax, yTicks, low, high } = useMemo(() => {
     const vals: number[] = [];
     for (const row of data) {
       for (const id of visibleIds) {
@@ -181,11 +197,22 @@ export function ProjectionHistoryChart({ points, height = 260 }: Props) {
         if (typeof v === 'number') vals.push(v);
       }
     }
-    return {
-      yMin: Math.floor(Math.min(218, ...vals) - 4),
-      yMax: Math.ceil(Math.max(218, ...vals) + 4),
-    };
+    const low = Math.min(...vals);
+    const high = Math.max(...vals);
+    const step = seatStep(Math.max(218, high) - Math.min(218, low));
+    const yMin = Math.floor(Math.min(218, low) / step) * step;
+    const yMax = Math.ceil(Math.max(218, high) / step) * step;
+    const yTicks: number[] = [];
+    for (let v = yMin; v <= yMax; v += step) yTicks.push(v);
+    return { yMin, yMax, yTicks, low, high };
   }, [data, visibleIds]);
+
+  // One label per month, at the month's first point (not the opening, partial
+  // month); the axis then drops every nth to fit the width.
+  const monthTicks = useMemo(
+    () => data.filter((r, i) => i > 0 && r.date.slice(0, 7) !== data[i - 1].date.slice(0, 7)).map((r) => r.date),
+    [data],
+  );
 
   const showLegend = visibleIds.length > 1;
   // Once the projection is frozen for the election, the series ends on a
@@ -220,20 +247,38 @@ export function ProjectionHistoryChart({ points, height = 260 }: Props) {
           </div>
         )}
       </div>
+      {data.length > 0 && (
+        <p className="sr-only">
+          Projected Democratic seats under{' '}
+          {selection === 'compare' ? 'all four methods' : SERIES.find((x) => x.id === selection)?.label}
+          , {fmtDate(data[0].date)} to{' '}
+          {finalDate && publishedOn ? publishedOn : fmtDate(data[data.length - 1].date)}:{' '}
+          {selection === 'compare'
+            ? visibleIds
+                .map((id) => `${SERIES.find((x) => x.id === id)?.label} ends at ${data[data.length - 1][id]}`)
+                .join(', ')
+            : `from ${data[0][selection]} to ${data[data.length - 1][selection]}`}
+          . Lowest point shown {low}, highest {high}. A majority is 218.
+        </p>
+      )}
+      <div aria-hidden="true">
       <ResponsiveContainer width="100%" height={height}>
         <LineChart data={data} margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
           <CartesianGrid stroke="#f0ede6" vertical={false} />
           <XAxis
             dataKey="date"
             tickFormatter={fmtAxis}
-            tick={{ fontSize: 10, fill: '#888' }}
+            tick={{ fontSize: 10, fill: '#57534e' }}
             stroke="#d6d3d1"
             tickLine={false}
-            minTickGap={44}
+            ticks={monthTicks}
+            interval="equidistantPreserveStart"
+            minTickGap={16}
           />
           <YAxis
             domain={[yMin, yMax]}
-            tick={{ fontSize: 10, fill: '#888' }}
+            ticks={yTicks}
+            tick={{ fontSize: 10, fill: '#57534e' }}
             stroke="#d6d3d1"
             tickLine={false}
             width={36}
@@ -243,7 +288,7 @@ export function ProjectionHistoryChart({ points, height = 260 }: Props) {
             y={218}
             stroke="#a8a29e"
             strokeDasharray="3 3"
-            label={{ value: '218 = majority', position: 'insideTopRight', fontSize: 10, fill: '#a8a29e' }}
+            label={{ value: '218 = majority', position: 'insideTopRight', fontSize: 10, fill: '#57534e' }}
           />
           {finalDate && (
             <ReferenceLine
@@ -271,9 +316,10 @@ export function ProjectionHistoryChart({ points, height = 260 }: Props) {
               />
             );
           })}
-          <Tooltip content={<HistTooltip />} cursor={{ stroke: '#d6d3d1', strokeDasharray: '3 3' }} />
+          <Tooltip content={<HistTooltip publishedOn={publishedOn} />} cursor={{ stroke: '#d6d3d1', strokeDasharray: '3 3' }} />
         </LineChart>
       </ResponsiveContainer>
+      </div>
       {/* Brief explainer — these acronyms first appear here, so name what they
         * mean and deep-link to the full Methodology section. Updates live as you
         * hover/focus a method in the selector (native `title` is too slow to
@@ -281,7 +327,7 @@ export function ProjectionHistoryChart({ points, height = 260 }: Props) {
       <p className="mt-2 text-xs text-stone-500">
         {explainerFor(hovered ?? selection)}{' '}
         <Link to="/methodology#methods" className="underline hover:text-brand-navy">
-          What do MMD &amp; MMP mean? →
+          What do MMD and MMP mean? →
         </Link>
       </p>
     </div>

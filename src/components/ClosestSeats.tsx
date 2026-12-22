@@ -78,7 +78,7 @@ export function ClosestSeats({ flips, currentMargin, onSelectState }: Props) {
           </div>
       <p className="mt-3 text-xs text-stone-500">
         How far the national margin (now {fmtMargin(currentMargin)}) would have to move for the
-        next seat to change parties. Click a state for its full breakdown.
+        next seat to change parties. Choose a state for its full detail.
       </p>
     </section>
   );

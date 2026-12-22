@@ -1,4 +1,5 @@
 import type { RetroSeriesPoint } from '../lib/types';
+import { fmtSigned, seatCount } from '../lib/format';
 import { PARTY_D, PARTY_R } from '../lib/parties';
 
 const D_COLOR = PARTY_D.color;
@@ -13,18 +14,18 @@ interface Props {
 
 /**
  * Cross-cycle trend: a small signed bar chart of PR seats − actual seats for
- * each retrospective cycle. Up/blue = the map cost Democrats seats (PR would
- * add them); down/red = it cost Republicans. Bars are clickable to select the
+ * each retrospective cycle. Up/blue = PR would give Democrats more seats;
+ * down/red = more to Republicans. Bars are clickable to select the
  * cycle; the selected one is emphasized. Hand-rolled SVG (no chart lib).
  */
 export function RetrospectiveTrend({ series, selectedYear, onSelect }: Props) {
   if (series.length === 0) return null;
 
   const W = 560;
-  const H = 210;
+  const H = 224;
   const padX = 24;
   const zeroY = 104;
-  const maxBar = 72;
+  const maxBar = 70;
   const maxAbs = Math.max(1, ...series.map((p) => Math.abs(p.d_gain)));
   const colW = (W - padX * 2) / series.length;
   const barW = Math.min(46, colW * 0.5);
@@ -33,11 +34,12 @@ export function RetrospectiveTrend({ series, selectedYear, onSelect }: Props) {
   return (
     <figure className="m-0">
       <figcaption className="text-xs text-stone-600 mb-1">
-        Each bar: seats proportional representation would have added, vs. the actual result. Up (blue)
-        = toward Democrats, down (red) = toward Republicans. Click a year to view its map.
+        Seats that would change under proportional representation, compared with the House elected
+        that year. Up (blue) is toward Democrats, down (red) toward Republicans. Choose a year to see
+        its map.
       </figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img"
-        aria-label="Proportional-representation seat shift by election cycle">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-2xl h-auto" role="group"
+        aria-label="Seat shift under proportional representation, by election year">
         {/* zero baseline */}
         <line x1={padX} y1={zeroY} x2={W - padX} y2={zeroY} stroke="#d6d3d1" strokeWidth={1} />
         {series.map((p, i) => {
@@ -47,8 +49,8 @@ export function RetrospectiveTrend({ series, selectedYear, onSelect }: Props) {
           const barH = p.d_gain === 0 ? 0 : Math.max(4, h(p.d_gain));
           const barY = up ? zeroY - barH : zeroY;
           const selected = p.year === selectedYear;
-          const label = p.d_gain > 0 ? `+${p.d_gain}` : `${p.d_gain}`;
-          const labelY = up ? barY - 7 : zeroY + barH + 16;
+          const label = fmtSigned(p.d_gain);
+          const labelY = up ? barY - 7 : zeroY + barH + 18;
           return (
             <g
               key={p.year}
@@ -57,7 +59,7 @@ export function RetrospectiveTrend({ series, selectedYear, onSelect }: Props) {
               aria-pressed={selected}
               aria-label={`${p.year}: proportional representation ${
                 p.d_gain === 0 ? 'matched the actual result' :
-                `would have shifted about ${Math.abs(p.d_gain)} seats toward ${up ? 'Democrats' : 'Republicans'}`
+                `would have shifted ${seatCount(Math.abs(p.d_gain))} toward ${up ? 'Democrats' : 'Republicans'}`
               }`}
               onClick={() => onSelect(p.year)}
               onKeyDown={(e) => {
@@ -65,8 +67,9 @@ export function RetrospectiveTrend({ series, selectedYear, onSelect }: Props) {
               }}
               // No focus:outline-none here — it used to beat the global
               // zero-specificity :where() focus ring, leaving these year bars
-              // with no visible keyboard focus at all. index.css strokes
-              // g[role="button"]:focus-visible instead.
+              // with no visible keyboard focus at all. index.css strokes the
+              // first rect of a focused g[role="button"], so the hit target
+              // below must stay the first child.
               className="cursor-pointer"
             >
               {/* full-column hit target */}
@@ -88,9 +91,11 @@ export function RetrospectiveTrend({ series, selectedYear, onSelect }: Props) {
                 strokeWidth={selected ? 1.5 : 0}
               />
               <text x={cx} y={labelY} textAnchor="middle" fontSize={14}
+                className="max-sm:text-[20px]"
                 fontWeight={selected ? 700 : 600} fill={color}
                 fontFamily="'Inter Variable', sans-serif">{label}</text>
               <text x={cx} y={H - 8} textAnchor="middle" fontSize={13}
+                className="max-sm:text-[20px]"
                 fontWeight={selected ? 700 : 400}
                 fill={selected ? '#1F2E4D' : '#5C5C5A'}
                 fontFamily="'Inter Variable', sans-serif">{p.year}</text>

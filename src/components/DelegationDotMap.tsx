@@ -9,6 +9,7 @@ import {
   type StateDelegation,
 } from '../lib/seatDots';
 import { PARTY_D, PARTY_R } from '../lib/parties';
+import { CalledCount } from './CalledCount';
 import { SegmentedControl } from './SegmentedControl';
 
 /** One side of the toggle: a full set of state delegations plus its copy. */
@@ -31,7 +32,7 @@ export interface DelegationSet {
 interface Props {
   topology: Topology;
   title: string;
-  /** Seats as PR allocates them — the same projection as the main map. */
+  /** Seats as PR allocates them — the same numbers as the main map. */
   proportional: DelegationSet;
   /** Who actually holds (or won) the seats — the live chamber, or a cycle as elected. */
   actual: DelegationSet;
@@ -68,6 +69,15 @@ function geometryFor(topology: Topology): SeatDotGeometry {
 
 function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** One side of a state's row in the screen-reader table. */
+function spell(del: StateDelegation, vacantLabel = 'vacant'): string {
+  return (
+    `Democratic ${del.d}, Republican ${del.r}` +
+    (del.other ? `, other ${del.other}` : '') +
+    (del.vacant ? `, ${vacantLabel} ${del.vacant}` : '')
+  );
 }
 
 function sumDelegations(delegations: StateDelegation[]) {
@@ -201,7 +211,8 @@ function DelegationDotMapInner({ topology, title, proportional, actual, onSelect
       <div ref={frameRef} className="relative mt-2" onMouseMove={moveTooltip}>
         <svg
           viewBox={`0 0 ${placement.width} ${placement.height}`}
-          className="w-full h-auto"
+          // Phone-size labels run a little past the drawing's right edge.
+          className="w-full h-auto overflow-visible"
           role="img"
           aria-label={summary}
         >
@@ -232,6 +243,8 @@ function DelegationDotMapInner({ topology, title, proportional, actual, onSelect
                 y={c.labelY}
                 dominantBaseline="central"
                 fontSize={10}
+                // The drawing shrinks to a third on phones, so its labels grow.
+                className="max-sm:text-[26px]"
                 fontWeight={600}
                 fill={hoverFips === c.fips ? '#1F2E4D' : '#57534e'}
               >
@@ -303,11 +316,23 @@ function DelegationDotMapInner({ topology, title, proportional, actual, onSelect
                       {set.rowLabel}
                     </dt>
                     <dd className={`tabular-nums ${active ? 'font-medium' : 'text-stone-500'}`}>
-                      <span className={active ? 'text-dem' : ''}>D {del.d}</span>
-                      {' · '}
-                      <span className={active ? 'text-rep' : ''}>R {del.r}</span>
-                      {del.other > 0 && ` · ${del.other} other`}
-                      {del.vacant > 0 && ` · ${del.vacant} ${set.vacantLabel ?? 'vacant'}`}
+                      {active ? (
+                        <CalledCount
+                          seats={{
+                            d_seats: del.d,
+                            r_seats: del.r,
+                            other_seats: del.other,
+                            uncalled_seats: del.vacant,
+                          }}
+                          uncalledLabel={set.vacantLabel ?? 'vacant'}
+                        />
+                      ) : (
+                        <>
+                          D {del.d} / R {del.r}
+                          {del.other > 0 && ` · ${del.other} other`}
+                          {del.vacant > 0 && ` · ${del.vacant} ${set.vacantLabel ?? 'vacant'}`}
+                        </>
+                      )}
                     </dd>
                   </div>
                 ))}
@@ -319,15 +344,15 @@ function DelegationDotMapInner({ topology, title, proportional, actual, onSelect
 
       <p className="mt-3 text-xs text-stone-500">
         Each dot is one seat, with Democrats on the left of each state and Republicans on the
-        right. The six smallest Northeast states are drawn offshore. Flip between{' '}
-        {proportional.toggleLabel} and {actual.toggleLabel} to watch the seats that change hands.{' '}
-        <span className="hidden sm:inline">Hover a state for its numbers, or click it for full detail.</span>
+        right. Six small East Coast states are drawn offshore. Switch between{' '}
+        {proportional.toggleLabel} and {actual.toggleLabel} to see the seats that change.{' '}
+        <span className="hidden sm:inline">Hover over a state for its numbers, or click it for full detail.</span>
         <span className="sm:hidden">Tap a state for its numbers and full detail.</span>
       </p>
 
       <div className="sr-only">
         <table>
-          <caption>{`Seats by state: ${proportional.rowLabel} vs. ${actual.rowLabel}.`}</caption>
+          <caption>{`Seats by state: ${proportional.rowLabel} compared with ${actual.rowLabel}.`}</caption>
           <thead>
             <tr>
               <th scope="col">State</th>
@@ -341,13 +366,9 @@ function DelegationDotMapInner({ topology, title, proportional, actual, onSelect
               return (
                 <tr key={pr.fips}>
                   <th scope="row">{pr.name}</th>
-                  <td>{`Democratic ${pr.d}, Republican ${pr.r}`}</td>
+                  <td>{spell(pr, proportional.vacantLabel)}</td>
                   <td>
-                    {act
-                      ? `Democratic ${act.d}, Republican ${act.r}` +
-                        (act.other ? `, other ${act.other}` : '') +
-                        (act.vacant ? `, ${actual.vacantLabel ?? 'vacant'} ${act.vacant}` : '')
-                      : '—'}
+                    {act ? spell(act, actual.vacantLabel) : '—'}
                   </td>
                 </tr>
               );

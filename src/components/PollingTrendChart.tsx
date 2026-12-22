@@ -29,7 +29,7 @@ interface ChartPoint {
   id: number;             // stable index, so the hovered dot can be identified
   ts: number;             // poll midpoint as ms epoch (Recharts numeric X)
   margin: number;         // raw or adjusted net (D - R) in points
-  smoothed: number | null; // 14-day weighted moving average up to this point
+  smoothed: number | null; // 30-day weighted average (14-day half-life) up to this point
   pollster: string;
   sample_size: number;
   population: string;
@@ -42,8 +42,7 @@ const WINDOW_DAYS = 30;
 const MS_PER_DAY = 86_400_000;
 
 // Module-level cache so opening the panel for State A then State B doesn't refetch.
-// On failure we clear the cache and rethrow, so a transient error doesn't pin
-// the chart to a permanent "Loading…" — the next panel open retries.
+// On failure we clear the cache and rethrow, so the next mount tries again.
 let cache: Promise<TrendPayload> | null = null;
 function fetchTrend(): Promise<TrendPayload> {
   if (cache) return cache;
@@ -100,11 +99,11 @@ function smoothTrend(polls: RawPoll[]): ChartPoint[] {
 // timezone — e.g. May 1 00:00 UTC would otherwise read "Apr 30" / "Apr").
 function fmtDate(ts: number | string): string {
   const d = typeof ts === 'number' ? new Date(ts) : new Date(Date.parse(ts));
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
 
 function fmtMonth(ts: number): string {
-  return new Date(ts).toLocaleDateString(undefined, { month: 'short', timeZone: 'UTC' });
+  return new Date(ts).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
 }
 
 /** Return ~5 evenly-spaced first-of-month timestamps spanning [xMin, xMax]. */
@@ -213,6 +212,7 @@ function marginTicks(lo: number, hi: number): number[] {
 
 export function PollingTrendChart({ currentAverageMargin, height = 160, frozen = false }: Props) {
   const [raw, setRaw] = useState<RawPoll[] | null>(null);
+  const [failed, setFailed] = useState(false);
   // The hovered/tapped poll drives the tooltip + highlight. cx/cy are SVG
   // pixel coords (the surface fills the wrapper at 0,0), so they double as the
   // tooltip's position inside the relative wrapper.
@@ -231,7 +231,7 @@ export function PollingTrendChart({ currentAverageMargin, height = 160, frozen =
         if (alive) setRaw(d.polls);
       })
       .catch(() => {
-        // Silently degrade; the rest of the panel still works.
+        if (alive) setFailed(true);
       });
     return () => {
       alive = false;
@@ -241,7 +241,11 @@ export function PollingTrendChart({ currentAverageMargin, height = 160, frozen =
   const points = useMemo(() => (raw ? smoothTrend(raw) : null), [raw]);
 
   if (!points || points.length === 0) {
-    return <div className="text-xs text-stone-500">Loading polling trend…</div>;
+    return (
+      <div className="text-xs text-stone-500">
+        {failed || points ? 'The polling chart didn’t load.' : 'Loading the polling chart…'}
+      </div>
+    );
   }
 
   const xMin = points[0].ts;
@@ -256,9 +260,9 @@ export function PollingTrendChart({ currentAverageMargin, height = 160, frozen =
   // Mirrors the sr-only table fallback the map uses.
   const srSummary =
     `Generic-ballot polling over ${frozen ? 'the final' : 'the last'} 180 days, ${fmtDate(xMin)} to ${fmtDate(xMax)}: ` +
-    `${points.length} polls. ${frozen ? 'Final' : 'Current'} 14-day weighted average ${fmtMargin(currentAverageMargin)}. ` +
+    `${points.length} polls. ${frozen ? 'Final' : 'Current'} 30-day weighted average ${fmtMargin(currentAverageMargin)}. ` +
     `Individual polls range from ${fmtMargin(lo)} to ${fmtMargin(hi)}. ` +
-    `Positive values favor Democrats; negative favor Republicans.`;
+    `D+ means Democrats lead; R+ means Republicans lead.`;
 
   // Tooltip placement: centered above the dot, clamped to the wrapper width so
   // it can't run off the edges; flips below when the dot is near the top.
@@ -280,7 +284,7 @@ export function PollingTrendChart({ currentAverageMargin, height = 160, frozen =
       <ResponsiveContainer width="100%" height={height}>
         <ComposedChart
           data={points}
-          margin={{ top: 8, right: 16, bottom: 4, left: 0 }}
+          margin={{ top: 8, right: 44, bottom: 4, left: 0 }}
           onMouseLeave={handleLeave}
         >
           <XAxis
@@ -290,7 +294,7 @@ export function PollingTrendChart({ currentAverageMargin, height = 160, frozen =
             scale="time"
             ticks={monthlyTicks(xMin, xMax, 5)}
             tickFormatter={fmtMonth}
-            tick={{ fontSize: 10, fill: '#888' }}
+            tick={{ fontSize: 10, fill: '#57534e' }}
             stroke="#d6d3d1"
             tickLine={false}
             minTickGap={8}
@@ -300,7 +304,7 @@ export function PollingTrendChart({ currentAverageMargin, height = 160, frozen =
             domain={[yMin, yMax]}
             ticks={marginTicks(yMin, yMax)}
             tickFormatter={(v: number) => (v === 0 ? 'Even' : fmtMargin(v, 0))}
-            tick={{ fontSize: 10, fill: '#888' }}
+            tick={{ fontSize: 10, fill: '#57534e' }}
             stroke="#d6d3d1"
             tickLine={false}
             width={48}
@@ -311,19 +315,20 @@ export function PollingTrendChart({ currentAverageMargin, height = 160, frozen =
             stroke="#1F2E4D"
             strokeWidth={1}
             label={({ viewBox }: { viewBox?: { x?: number; y?: number; width?: number } }) => (
-              // A white halo keeps the label readable where it crosses poll dots.
+              // In the right margin, clear of the poll dots.
               <text
-                x={(viewBox?.x ?? 0) + (viewBox?.width ?? 0) - 4}
-                y={(viewBox?.y ?? 0) - 6}
-                textAnchor="end"
-                fontSize={10}
+                x={(viewBox?.x ?? 0) + (viewBox?.width ?? 0) + 6}
+                y={viewBox?.y ?? 0}
+                fontSize={11}
                 fontWeight={600}
                 fill="#1F2E4D"
-                stroke="#fff"
-                strokeWidth={3}
-                paintOrder="stroke"
               >
-                {`${frozen ? 'final' : 'now'}: ${fmtMargin(currentAverageMargin)}`}
+                <tspan x={(viewBox?.x ?? 0) + (viewBox?.width ?? 0) + 6} dy={-2}>
+                  {frozen ? 'Final' : 'Now'}
+                </tspan>
+                <tspan x={(viewBox?.x ?? 0) + (viewBox?.width ?? 0) + 6} dy={12}>
+                  {fmtMargin(currentAverageMargin)}
+                </tspan>
               </text>
             )}
           />
