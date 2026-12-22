@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { easternDate, electionPhase, isFrozen, projectionCopy } from './election';
+import { easternDate, easternDateTime, electionPhase, isFrozen, projectionCopy } from './election';
 import type { ElectionMeta } from './types';
 
 const FREEZE = '2026-11-03T10:00:00Z';
@@ -60,5 +60,19 @@ describe('easternDate', () => {
     expect(easternDate('2026-11-03T04:30:00Z')).toBe('Nov 2, 2026');
     expect(easternDate('2026-11-03T06:05:00Z')).toBe('Nov 3, 2026');
     expect(easternDate('nope')).toBe('');
+  });
+});
+
+describe('easternDateTime', () => {
+  it('joins the date and time itself, so Safari cannot put "at" between them', () => {
+    const real = Date.prototype.toLocaleString;
+    // What Safari returns when one call asks for both the date and the time.
+    Date.prototype.toLocaleString = () => 'Nov 2, 2026 at 9:30 PM';
+    try {
+      expect(easternDateTime('2026-11-03T02:30:00Z')).toMatch(/^Nov 2, 2026, 9:30\s[AP]M ET$/);
+      expect(easternDateTime('nope')).toBe('');
+    } finally {
+      Date.prototype.toLocaleString = real;
+    }
   });
 });

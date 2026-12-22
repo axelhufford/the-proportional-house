@@ -53,20 +53,27 @@ export function easternDate(iso: string, month: 'short' | 'long' = 'short'): str
   });
 }
 
-/** "Nov 2, 2026, 9:30 PM ET" — a timestamp read in Eastern time, wherever the reader is. */
-export function easternDateTime(iso: string): string {
+/** "9:30 PM ET" — the time of day of a timestamp in Eastern time. */
+export function easternTime(iso: string): string {
   const ms = Date.parse(iso);
   if (!Number.isFinite(ms)) return '';
   return (
-    new Date(ms).toLocaleString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
+    new Date(ms).toLocaleTimeString('en-US', {
       hour: 'numeric',
       minute: '2-digit',
       timeZone: 'America/New_York',
     }) + ' ET'
   );
+}
+
+/**
+ * "Nov 2, 2026, 9:30 PM ET" — a timestamp read in Eastern time, wherever the
+ * reader is. Date and time are joined here because Safari puts "at" between
+ * them when it formats both at once.
+ */
+export function easternDateTime(iso: string): string {
+  const date = easternDate(iso);
+  return date && `${date}, ${easternTime(iso)}`;
 }
 
 export interface ProjectionCopy {

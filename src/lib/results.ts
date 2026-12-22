@@ -12,6 +12,7 @@
  * and the panel labels it as the projection. Nothing that sums or compares
  * results may read a pending state's `projected` — use `isReporting`.
  */
+import { easternTime } from './election';
 import type { ProjectionPayload, ResultsPayload, ResultsState, StateProjection } from './types';
 
 /** A state with votes counted. Pending states carry the projection, not results. */
@@ -137,18 +138,9 @@ export function fmtAsOfDay(iso: string | null | undefined): string {
 
 /** "Nov 4, 11:30 PM ET" — results timestamps are read in Eastern time. */
 export function fmtAsOf(iso: string | null | undefined): string {
-  if (!iso) return '';
-  const ms = Date.parse(iso);
-  if (!Number.isFinite(ms)) return '';
-  return (
-    new Date(ms).toLocaleString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-      timeZone: 'America/New_York',
-    }) + ' ET'
-  );
+  const day = easternDay(iso ?? '');
+  // Joined by hand: Safari writes "Nov 4 at 11:30 PM" when asked for both.
+  return day && `${day}, ${easternTime(iso ?? '')}`;
 }
 
 /**
