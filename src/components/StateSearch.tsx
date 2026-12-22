@@ -9,8 +9,8 @@ import type { ProjectionPayload, StateProjection } from '../lib/types';
  * Implementation: a plain <input list="…"> backed by a <datalist>. The
  * browser handles the dropdown, fuzzy match, and keyboard navigation —
  * no library, no JS overhead, fully accessible. Trade-off vs a custom
- * Combobox: limited styling control over the dropdown, no "did you
- * mean" hinting. Worth it for instant load + native a11y.
+ * Combobox: limited styling control over the dropdown. Submitting text that
+ * matches no state shows a short message under the box.
  *
  * The component fetches /data/projection.json itself the first time it
  * mounts. The browser caches the file so subsequent mounts are free.
@@ -21,6 +21,7 @@ export function StateSearch() {
   const navigate = useNavigate();
   const [states, setStates] = useState<StateProjection[] | null>(null);
   const [value, setValue] = useState('');
+  const [message, setMessage] = useState('');
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -30,8 +31,7 @@ export function StateSearch() {
         if (!cancelled) setStates(payload.states);
       })
       .catch(() => {
-        // Silent fail — the search just stays empty rather than breaking
-        // the masthead.
+        // Leaves the list empty; submitting then says it hasn't loaded.
       });
     return () => {
       cancelled = true;
@@ -40,16 +40,22 @@ export function StateSearch() {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!states) return;
     const needle = value.trim().toLowerCase();
     if (!needle) return;
+    if (!states) {
+      setMessage('The list of states hasn’t loaded. Try again in a moment.');
+      return;
+    }
     // Match against name (datalist sets this on selection) or 2-letter code.
     const match = states.find(
       (s) =>
         s.name.toLowerCase() === needle ||
         s.code.toLowerCase() === needle,
     );
-    if (!match) return;
+    if (!match) {
+      setMessage(`No state matches “${value.trim().slice(0, 30)}”. Try a full name or a two-letter code.`);
+      return;
+    }
     navigate(`/?state=${match.code}`);
     setValue('');
     inputRef.current?.blur();
@@ -61,6 +67,7 @@ export function StateSearch() {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const next = e.target.value;
     setValue(next);
+    setMessage('');
     if (!states) return;
     const exact = states.find((s) => s.name === next);
     if (exact) {
@@ -74,10 +81,9 @@ export function StateSearch() {
     <form
       role="search"
       onSubmit={handleSubmit}
-      // Take available width on mobile (input becomes a comfortable target),
-      // fixed 176 px on sm+. `min-w-0` prevents flex-1 from refusing to
-      // shrink below input's intrinsic placeholder width.
-      className="flex items-center flex-1 sm:flex-none min-w-0"
+      // Always its own row below sm: sharing one with the nav left the input
+      // 26 px wide on a 390 px phone. Fixed 176 px on sm+.
+      className="relative w-full sm:w-auto sm:flex-none"
       aria-label="Jump to a state"
     >
       <label htmlFor="state-search-input" className="sr-only">
@@ -93,13 +99,25 @@ export function StateSearch() {
         placeholder="Jump to state…"
         autoComplete="off"
         spellCheck="false"
-        className="w-full sm:w-44 min-w-0 px-3 py-1.5 text-sm rounded-full border border-stone-300 bg-white text-stone-800 placeholder:text-stone-500 focus:outline-none focus:border-brand-navy focus:ring-1 focus:ring-brand-navy"
+        aria-invalid={message !== ''}
+        aria-describedby="state-search-message"
+        className="block w-full sm:w-44 min-w-0 px-3 py-1.5 text-sm rounded-full border border-stone-300 bg-white text-stone-800 placeholder:text-stone-500 focus:outline-none focus:border-brand-navy focus:ring-1 focus:ring-brand-navy"
       />
       <datalist id="state-search-list">
         {states?.map((s) => (
           <option key={s.fips} value={s.name} />
         ))}
       </datalist>
+      {/* Always rendered, so screen readers announce it when the text arrives.
+          Below the box on phones; over the header's padding on sm+, so the nav
+          doesn't move. */}
+      <p
+        id="state-search-message"
+        role="status"
+        className="text-xs text-stone-700 not-empty:mt-1 not-empty:px-3 sm:absolute sm:top-full sm:left-0 sm:z-20 sm:w-72 sm:bg-brand-cream"
+      >
+        {message}
+      </p>
     </form>
   );
 }
