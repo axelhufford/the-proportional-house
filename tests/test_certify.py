@@ -44,7 +44,10 @@ def test_published_file_matches_the_district_file():
     house = {r["code"]: r for r in read("house_2026.csv")}
     assert {c for c, r in house.items() if r["status"] == "certified"} == set(new)
     for code, row in new.items():
-        assert {k: house[code][k] for k in row} == row
+        filed = {k: house[code][k] for k in row}
+        # The date only: a state entered on the morning it certified has that time.
+        filed["as_of"], row["as_of"] = filed["as_of"][:10], row["as_of"][:10]
+        assert filed == row
 
 
 def test_a_state_can_be_entered_on_the_morning_it_certifies():
