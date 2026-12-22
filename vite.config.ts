@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -219,34 +219,6 @@ function prerenderRouteMeta(): Plugin {
 }
 
 /**
- * Copy the site's two fonts to fixed addresses under /fonts/, for the static
- * pages (/state/*, /retrospectives, 404.html). The app's own copies have hashed
- * names those pages can't know. See data-pipeline/static_page.py.
- */
-function copyStaticFonts(): Plugin {
-  let outDir = 'dist';
-  return {
-    name: 'copy-static-fonts',
-    apply: 'build',
-    configResolved(c) {
-      outDir = c.build.outDir;
-    },
-    closeBundle() {
-      mkdirSync(resolve(outDir, 'fonts'), { recursive: true });
-      for (const [font, name] of [
-        ['source-serif-4', 'source-serif-4.woff2'],
-        ['inter', 'inter.woff2'],
-      ]) {
-        copyFileSync(
-          resolve(`node_modules/@fontsource-variable/${font}/files/${font}-latin-wght-normal.woff2`),
-          resolve(outDir, 'fonts', name),
-        );
-      }
-    },
-  };
-}
-
-/**
  * Emit a static shell for every /embed/* route.
  *
  * These used to be served by the `/*  /index.html  200` catch-all in
@@ -325,7 +297,7 @@ function ogCacheBust(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), prerenderRouteMeta(), copyStaticFonts(), ogCacheBust()],
+  plugins: [react(), tailwindcss(), prerenderRouteMeta(), ogCacheBust()],
   build: {
     rollupOptions: {
       output: {

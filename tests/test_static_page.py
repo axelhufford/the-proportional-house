@@ -23,7 +23,8 @@ def test_404_has_no_placeholder_or_stale_cadence():
     assert "{code}" not in PAGE and "updated daily" not in PAGE
 
 
-def test_fonts_are_copied_by_the_build():
-    config = (REPO_ROOT / "vite.config.ts").read_text(encoding="utf-8")
+def test_fonts_are_the_apps_own_files():
+    app_css = (REPO_ROOT / "src" / "index.css").read_text(encoding="utf-8")
     for name in ("source-serif-4.woff2", "inter.woff2"):
-        assert f"/fonts/{name}" in static_page.BASE_CSS and f"'{name}'" in config
+        assert (REPO_ROOT / "public" / "fonts" / name).is_file()
+        assert f"/fonts/{name}" in static_page.BASE_CSS and f"/fonts/{name}" in app_css

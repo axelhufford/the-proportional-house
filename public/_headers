@@ -68,3 +68,8 @@
 # year so repeat visitors skip the re-download entirely.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# The site's fonts. Their names don't change with their content, so a replaced
+# font needs a new file name.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable

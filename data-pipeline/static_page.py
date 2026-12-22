@@ -5,8 +5,8 @@ fonts and base styles the app gets from its components are written here once.
 public/404.html is maintained by hand and carries a copy of BASE_CSS, header()
 and footer(); tests/test_static_page.py fails if the copy falls behind.
 
-The two fonts are copied to /fonts/ at build time (copyStaticFonts in
-vite.config.ts). Without them the pages fall back to Georgia and the system font.
+The two fonts are the app's own, from public/fonts, so a reader who goes on to
+the app already has them.
 """
 
 from __future__ import annotations
