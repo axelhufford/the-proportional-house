@@ -278,6 +278,15 @@ describe('Home and the address bar', () => {
 describe('Home wording', () => {
   setup();
   beforeEach(() => stubFetch([]));
+
+  it('forgets the Sandbox method in the other views: Retrospective downloads stay on', async () => {
+    await open('/sandbox?method=mmd-5');
+    expect(el.textContent).toContain('work only for two parties');
+    await click([...el.querySelectorAll('[role="tab"], button, a')].find((n) => /Retrospective/.test(n.textContent!)));
+    await settle(50);
+    expect(address).toContain('/retrospective');
+    expect(el.textContent).not.toContain('work only for two parties');
+  });
   const table = () => el.querySelector('.sr-only table')!.textContent!;
 
   it('counts new parties’ seats instead of a two-party shift', async () => {

@@ -983,6 +983,13 @@ function HomeView({ onMetaChange }: HomeProps) {
   // history.json only ever recorded the standard average, so on any other
   // ballot variant there is no week-ago figure to compare against — the chip
   // is suppressed rather than shown quoting margins the headline contradicts.
+  // The Sandbox's settings stay in memory when the reader changes view, but the
+  // other views always show plain PR of a 435-seat House.
+  const inSandbox = viewMode === 'sandbox';
+  const shownMethod = inSandbox ? method : 'PR';
+  const shownMethodLabel = inSandbox && effective.canonicalKey === null ? effective.label : undefined;
+  const shownHouseSize = inSandbox ? houseSize : DEFAULT_HOUSE_SIZE;
+
   const weeklyDelta = useMemo(
     () =>
       history && (!activeVariant || activeVariant.id === DEFAULT_VARIANT_ID)
@@ -1241,9 +1248,9 @@ function HomeView({ onMetaChange }: HomeProps) {
         payload={effectivePayload}
         viewMode={viewMode}
         sandboxPayload={sandboxPayload}
-        method={method}
-        methodLabel={effective.canonicalKey === null ? effective.label : undefined}
-        houseSize={houseSize}
+        method={shownMethod}
+        methodLabel={shownMethodLabel}
+        houseSize={shownHouseSize}
         structuralDGain={structuralDGain ?? undefined}
         retroYear={retroYear}
         composition={composition}
@@ -1662,9 +1669,9 @@ function HomeView({ onMetaChange }: HomeProps) {
             allStates={effectivePayload.states}
             onClose={handleDeselect}
             sandboxState={sandboxPayload?.states.find((s) => s.fips === selectedState.fips) ?? null}
-            method={method}
-            methodLabel={effective.canonicalKey === null ? effective.label : undefined}
-            houseSize={houseSize}
+            method={shownMethod}
+            methodLabel={shownMethodLabel}
+            houseSize={shownHouseSize}
             threshold={threshold}
             retroHistory={selectedRetroHistory}
             viewMode={viewMode}

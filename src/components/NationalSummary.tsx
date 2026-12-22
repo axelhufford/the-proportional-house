@@ -185,7 +185,7 @@ export function NationalSummary({
   // and 435 seats. The files, card, post and embed carry only the two-party
   // numbers, so they would leave the rest of the scenario out.
   const inExtendedSandbox =
-    hasMinors || method !== 'PR' || houseSize !== DEFAULT_HOUSE_SIZE;
+    viewMode === 'sandbox' && (hasMinors || method !== 'PR' || houseSize !== DEFAULT_HOUSE_SIZE);
   const disabledTooltip = hasMinors
     ? 'Unavailable while extra parties are active'
     : method !== 'PR'
