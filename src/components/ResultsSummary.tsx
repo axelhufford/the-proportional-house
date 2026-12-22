@@ -1,6 +1,6 @@
-import { fmtMargin } from '../lib/format';
+import { fmtMargin, fmtSigned } from '../lib/format';
 import { PARTY_D, PARTY_R } from '../lib/parties';
-import { checkedLabel, fmtAsOf } from '../lib/results';
+import { checkedLabel, fmtUpdated } from '../lib/results';
 import type { HouseCompositionPayload, ResultsPayload } from '../lib/types';
 import { CalledCount } from './CalledCount';
 import { PENDING_COLOR } from './ResultsHero';
@@ -29,8 +29,9 @@ export function ResultsSummary({ results, composition }: Props) {
   const reporting = results.states.filter((s) => s.under_pr !== null).length;
 
   const liveNote =
-    composition && composition.meta.congress && composition.meta.congress > 119
-      ? `Sworn in: D ${composition.national.d_seats} · R ${composition.national.r_seats}` +
+    composition?.meta.congress && composition.meta.congress > 119
+      ? `Today: D ${composition.national.d_seats} / R ${composition.national.r_seats}` +
+        (composition.national.other_seats ? ` · ${composition.national.other_seats} other` : '') +
         (composition.national.vacant ? ` · ${composition.national.vacant} vacant` : '')
       : undefined;
 
@@ -39,13 +40,9 @@ export function ResultsSummary({ results, composition }: Props) {
       <div className="max-w-6xl mx-auto px-6 pt-3 pb-2">
         <div className="rounded-xl border border-stone-200 border-l-4 border-l-brand-navy bg-white shadow-sm overflow-hidden grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-stone-200">
           <Cell
-            label={meta.all_certified ? `Under PR (${meta.cycle} vote)` : `Under PR (${meta.cycle} votes counted)`}
+            label={meta.all_certified ? `Under PR (${meta.cycle} vote)` : `Under PR (${meta.cycle} vote${complete ? ', provisional' : ' counted so far'})`}
             value={
-              <>
-                <span className="text-dem">D {pr.d_seats}</span>
-                <span className="text-stone-500"> · </span>
-                <span className="text-rep">R {pr.r_seats}</span>
-              </>
+              <CalledCount seats={pr} />
             }
             bar={
               <SeatBar
@@ -64,7 +61,6 @@ export function ResultsSummary({ results, composition }: Props) {
             value={
               <CalledCount
                 seats={el}
-                uncalledLabel="uncalled"
                 uncalledClassName="text-stone-500 text-base font-medium"
               />
             }
@@ -89,7 +85,7 @@ export function ResultsSummary({ results, composition }: Props) {
                   <span className="text-stone-500">±0</span>
                 ) : (
                   <span className={dGain > 0 ? 'text-dem' : 'text-rep'}>
-                    {dGain > 0 ? '+' : ''}{dGain} D / {dGain > 0 ? '−' : '+'}{Math.abs(dGain)} R
+                    {fmtSigned(dGain)} D / {fmtSigned(-dGain)} R
                   </span>
                 )
               ) : (
@@ -99,13 +95,13 @@ export function ResultsSummary({ results, composition }: Props) {
             note={
               complete
                 ? undefined
-                : `${meta.seats_called}/435 races called` + (reporting < 50 ? ` · ${reporting}/50 states reporting` : '')
+                : `${meta.seats_called} of ${national.seats} races called` + (reporting < 50 ? ` · ${reporting} of 50 states reporting` : '')
             }
           />
         </div>
 
         <div className="mt-2.5 text-xs text-stone-500">
-          {meta.all_certified ? 'Two-party' : 'Counted two-party'} House vote:{' '}
+          Two-party House vote{complete ? '' : ' counted so far'}:{' '}
           <span className="font-medium text-stone-700">
             {national.two_party_d_margin_points == null ? '—' : fmtMargin(national.two_party_d_margin_points)}
           </span>
@@ -114,9 +110,9 @@ export function ResultsSummary({ results, composition }: Props) {
             'all 50 states certified'
           ) : (
             <>
-              {meta.status_counts.certified} certified · {meta.status_counts.provisional} provisional
+              {meta.status_counts.certified} states certified · {meta.status_counts.provisional} provisional
               {meta.status_counts.pending ? ` · ${meta.status_counts.pending} not yet reporting` : ''}
-              {meta.as_of && <> · latest update {fmtAsOf(meta.as_of)}</>}
+              {meta.as_of && <> · latest update {fmtUpdated(meta)}</>}
               {checkedLabel(meta) && <> · {checkedLabel(meta)}</>}
             </>
           )}

@@ -1,0 +1,80 @@
+import { readFileSync } from 'node:fs';
+import { act, type ReactNode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, it, vi } from 'vitest';
+import type { ResultsPayload } from '../lib/types';
+import { ProjectionScorecard } from './ProjectionScorecard';
+import { ResultsHero } from './ResultsHero';
+import { ResultsSummary } from './ResultsSummary';
+import { RetrospectiveTrend } from './RetrospectiveTrend';
+
+const shipped = JSON.parse(readFileSync('public/data/results_2026.json', 'utf8')) as ResultsPayload;
+
+/** The shipped results as they would read at another stage of the count. */
+function at(stage: 'counting' | 'provisional' | 'certified'): ResultsPayload {
+  const r = structuredClone(shipped);
+  r.meta.all_certified = stage === 'certified';
+  r.meta.all_called = stage !== 'counting';
+  r.vs_final_projection!.provisional = stage !== 'certified';
+  r.meta.status_counts =
+    stage === 'certified'
+      ? { pending: 0, provisional: 0, certified: 50 }
+      : { pending: 0, provisional: 2, certified: 48 };
+  if (stage === 'certified') r.states.forEach((s) => (s.status = 'certified'));
+  if (stage === 'counting') {
+    r.national.as_elected = { d_seats: 231, r_seats: 144, other_seats: 0, uncalled_seats: 60 };
+  }
+  return r;
+}
+
+function text(node: ReactNode): string {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  const el = document.createElement('div');
+  const root = createRoot(el);
+  act(() => root.render(<MemoryRouter>{node}</MemoryRouter>));
+  const out = el.textContent! + [...el.querySelectorAll('[aria-label]')].map((x) => x.getAttribute('aria-label')).join(' ');
+  act(() => root.unmount());
+  vi.unstubAllGlobals();
+  return out;
+}
+const page = (r: ResultsPayload) =>
+  text(
+    <>
+      <ResultsHero results={r} />
+      <ResultsSummary results={r} />
+      <ProjectionScorecard results={r} />
+    </>,
+  );
+
+describe('results wording at each stage', () => {
+  it('while races are open, counts only what is called', () => {
+    const t = page(at('counting'));
+    expect(t).toContain('D 231 / R 144 · 60 not yet called');
+    expect(t).toContain('so far');
+  });
+
+  it('once every race is called, says provisional and never "so far"', () => {
+    const t = page(at('provisional'));
+    expect(t).toMatch(/provisional/i);
+    expect(t).not.toContain('so far');
+    expect(t).not.toMatch(/frozen/i);
+    expect(t).toContain('published Nov 2, 2026');
+  });
+
+  it('once every state certifies, drops "provisional" altogether', () => {
+    const t = page(at('certified'));
+    expect(t).not.toMatch(/provisional|so far/i);
+    expect(t).toContain('all 50 states certified');
+  });
+});
+
+it('counts one seat as a seat, and prints a true minus, in the past-years chart', () => {
+  const point = (year: number, d_gain: number) =>
+    ({ year, d_gain, seats: 435 }) as unknown as Parameters<typeof RetrospectiveTrend>[0]['series'][number];
+  const t = text(
+    <RetrospectiveTrend series={[point(2020, 1), point(2024, -2)]} selectedYear={2024} onSelect={() => {}} />,
+  );
+  expect(t).toContain('would have shifted 1 seat toward Democrats');
+  expect(t).toContain('−2');
+});

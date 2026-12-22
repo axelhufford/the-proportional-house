@@ -34,7 +34,7 @@ export function SeatBar({
             key={p.id}
             className="transition-[width] duration-[250ms] ease-out motion-reduce:transition-none"
             style={{ width: `${pct}%`, backgroundColor: p.color }}
-            title={`${p.label ?? p.id}: ${p.seats}${total > 0 ? ` (${formatSeatPct(p.seats, total)})` : ''}`}
+            title={`${p.label ?? p.id}: ${p.seats} ${formatSeatPct(p.seats, total)}`.trim()}
           />
         );
       })}

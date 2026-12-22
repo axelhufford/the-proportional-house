@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PARTY_D, PARTY_R } from '../lib/parties';
-import { checkedLabel, fmtAsOf, resultsStatusLabel } from '../lib/results';
+import { seatCount } from '../lib/format';
+import { checkedLabel, fmtUpdated, resultsStatusLabel } from '../lib/results';
 import type { ResultsPayload } from '../lib/types';
 import { CalledCount } from './CalledCount';
 import { Hemicycle } from './Hemicycle';
@@ -30,12 +31,11 @@ export function ResultsHero({ results }: Props) {
   const complete = meta.all_called && pr.pending_seats === 0;
   const dGain = pr.d_seats - el.d_seats;
   const absGain = Math.abs(dGain);
-  const seats = (n: number) => (n === 1 ? 'seat' : 'seats');
   const towardColor = dGain > 0 ? 'text-dem' : dGain < 0 ? 'text-rep' : 'text-stone-700';
   const reporting = results.states.filter((s) => s.under_pr !== null).length;
 
-  // The seat chart shows either the House under PR of the votes counted or the
-  // House as elected so far (uncalled races gray).
+  // The seat chart shows either the House under PR of the vote or the House as
+  // elected, with any uncalled races gray.
   const [chart, setChart] = useState<'pr' | 'elected'>('pr');
   const hemiParties =
     chart === 'pr'
@@ -53,7 +53,7 @@ export function ResultsHero({ results }: Props) {
         ];
   const hemiAria =
     chart === 'pr'
-      ? `${cycle} U.S. House under proportional representation of the votes counted: ` +
+      ? `${cycle} U.S. House under proportional representation of the vote${complete ? '' : ' counted so far'}: ` +
         `D ${pr.d_seats}, R ${pr.r_seats}` +
         (pr.pending_seats ? `, ${pr.pending_seats} seats in states not yet reporting` : '') +
         '.'
@@ -66,7 +66,7 @@ export function ResultsHero({ results }: Props) {
     <section className="max-w-6xl mx-auto w-full px-6 pt-4 sm:pt-6">
       <p className="text-xs uppercase tracking-wider text-stone-500 font-medium">
         {cycle} election results · {status}
-        {meta.as_of && !meta.all_certified ? ` · as of ${fmtAsOf(meta.as_of)}` : ''}
+        {meta.as_of && !meta.all_certified ? ` · as of ${fmtUpdated(meta)}` : ''}
         {!meta.all_certified && checkedLabel(meta) ? ` · ${checkedLabel(meta)}` : ''}
       </p>
       <h1 className="mt-1 font-serif text-4xl sm:text-6xl font-medium text-brand-navy tracking-tight leading-[1.03]">
@@ -87,10 +87,10 @@ export function ResultsHero({ results }: Props) {
                 </span>
                 <span className="pb-1.5 text-sm sm:text-base font-medium leading-snug">
                   {dGain === 0 ? (
-                    <span className="text-stone-600">seats — no net shift under PR</span>
+                    <span className="text-stone-600">seats: no net shift under PR</span>
                   ) : (
                     <>
-                      <span className="text-stone-700">{seats(absGain)}</span>{' '}
+                      <span className="text-stone-700">{absGain === 1 ? 'seat' : 'seats'}</span>{' '}
                       <span className={towardColor}>
                         toward {dGain > 0 ? 'Democrats' : 'Republicans'}
                       </span>
@@ -104,25 +104,26 @@ export function ResultsHero({ results }: Props) {
               <p className="mt-4 text-base sm:text-lg text-stone-800 leading-relaxed">
                 {dGain === 0 ? (
                   <>
-                    In the {cycle} election, the House voters elected matched what proportional
-                    representation of their votes would have produced.
+                    In the {cycle} election, the House voters elected had the same party split that
+                    proportional representation of their votes would have produced:{' '}
+                    <CalledCount seats={pr} />.
                   </>
                 ) : (
                   <>
                     In the {cycle} election, proportional representation of the votes would have
-                    shifted the House about{' '}
+                    shifted the House{' '}
                     <strong className={towardColor}>
-                      {absGain} {seats(absGain)} toward {dGain > 0 ? 'Democrats' : 'Republicans'}
+                      {seatCount(absGain)} toward {dGain > 0 ? 'Democrats' : 'Republicans'}
                     </strong>
-                    : D {pr.d_seats} / R {pr.r_seats}, against the D {el.d_seats} / R {el.r_seats}
-                    {el.other_seats ? ` / ${el.other_seats} other` : ''} voters elected.
+                    , from the <CalledCount seats={el} /> voters elected to <CalledCount seats={pr} />.
                   </>
                 )}
               </p>
               {!meta.all_certified && (
                 <p className="mt-3 text-sm text-stone-600 leading-relaxed">
-                  Every race is called, but counts are provisional until each state certifies (
-                  {meta.status_counts.certified} of 50 so far); the numbers can still move.
+                  Every race is called. Vote counts are provisional until each state certifies its
+                  results ({meta.status_counts.certified} of 50 have), so the seats under
+                  proportional representation can still change.
                 </p>
               )}
             </>
@@ -140,14 +141,13 @@ export function ResultsHero({ results }: Props) {
                   </>
                 ) : null}
                 . Allocated proportionally, the vote counted so far gives{' '}
-                <strong className="text-dem">D {pr.d_seats}</strong> ·{' '}
-                <strong className="text-rep">R {pr.r_seats}</strong>
+                <strong><CalledCount seats={pr} /></strong>
                 {pr.pending_seats ? `, with ${pr.pending_seats} seats in states not yet reporting` : ''}.
               </p>
               <p className="mt-3 text-sm text-stone-600 leading-relaxed">
-                The headline comparison, proportional representation against the House voters
-                elected, waits until every race is called. Every number here is provisional:
-                partial counts shift as mail and late ballots come in.
+                The comparison between proportional representation and the House voters elected waits
+                until every race is called. Every number here is provisional: partial counts shift
+                as mail and late ballots come in.
               </p>
             </>
           )}
@@ -193,10 +193,13 @@ export function ResultsHero({ results }: Props) {
           <figcaption className="mt-2 flex items-center justify-center gap-x-3 gap-y-1 flex-wrap text-xs text-stone-500">
             {chart === 'pr' ? (
               <>
-                <span>{cycle} votes{meta.all_certified ? '' : ' counted'}, under PR</span>
+                <span>
+                  {cycle} vote{meta.all_certified ? '' : complete ? ' (provisional)' : ' counted so far'}, under PR
+                </span>
                 <span aria-hidden="true" className="text-stone-300">·</span>
-                <span className="font-semibold tabular-nums" style={{ color: PARTY_D.color }}>D {pr.d_seats}</span>
-                <span className="font-semibold tabular-nums" style={{ color: PARTY_R.color }}>R {pr.r_seats}</span>
+                <span className="font-semibold">
+                  <CalledCount seats={pr} />
+                </span>
                 {pr.pending_seats > 0 && (
                   <span className="tabular-nums" style={{ color: OTHER_COLOR }}>
                     {pr.pending_seats} not yet reporting
@@ -206,7 +209,7 @@ export function ResultsHero({ results }: Props) {
             ) : (
               <>
                 <span>
-                  {cycle} races called{meta.all_called ? '' : ' so far'}
+                  {meta.all_called ? `${cycle} House as elected` : `${cycle} races called so far`}
                 </span>
                 <span aria-hidden="true" className="text-stone-300">·</span>
                 <span className="font-semibold">

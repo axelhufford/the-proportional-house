@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { easternDate } from '../lib/election';
 import { fmtMargin } from '../lib/format';
 import type { ResultsPayload } from '../lib/types';
+import { CalledCount } from './CalledCount';
 
 interface Props {
   results: ResultsPayload;
@@ -19,7 +20,9 @@ export function ProjectionScorecard({ results }: Props) {
   const counted = vs.counted_two_party_d_margin_points;
   const miss = counted == null ? null : vs.final_generic_ballot_margin - counted;
   const reporting = results.states.filter((s) => s.under_pr && s.two_party_share && s.final_projection);
-  const frozenOn = easternDate(vs.final_generated_at);
+  const publishedOn = easternDate(vs.final_generated_at);
+  const counting = !meta.all_called;
+  const missPoints = miss == null ? 0 : Number(Math.abs(miss).toFixed(1));
 
   return (
     <section
@@ -28,8 +31,12 @@ export function ProjectionScorecard({ results }: Props) {
     >
       <h2 className="font-serif text-xl sm:text-2xl text-brand-navy">How the final projection compares</h2>
       <p className="text-xs text-stone-500">
-        The projection frozen {frozenOn} vs. the {meta.cycle}{' '}
-        {vs.provisional ? 'votes counted so far (provisional)' : 'certified results'}
+        The final projection, published {publishedOn}, against the {meta.cycle}{' '}
+        {!vs.provisional
+          ? 'certified results'
+          : counting
+            ? 'votes counted so far (provisional)'
+            : 'results (provisional)'}
       </p>
 
       <dl className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
@@ -37,29 +44,27 @@ export function ProjectionScorecard({ results }: Props) {
           <dt className="text-[11px] uppercase tracking-wider text-stone-500">National margin</dt>
           <dd className="mt-0.5 tabular-nums">
             Final polls <strong>{fmtMargin(vs.final_generic_ballot_margin)}</strong>
-            {' · '}{vs.provisional ? 'counted' : 'result'} <strong>{counted == null ? '—' : fmtMargin(counted)}</strong>
+            {' · '}{counting ? 'counted so far' : 'result'} <strong>{counted == null ? '—' : fmtMargin(counted)}</strong>
           </dd>
           {miss != null && (
             <dd className="text-xs text-stone-500 mt-0.5">
-              Polls {miss > 0 ? 'overstated Democrats' : miss < 0 ? 'overstated Republicans' : 'matched'}
-              {miss !== 0 && ` by ${Math.abs(miss).toFixed(1)} pts`}{vs.provisional ? ' so far' : ''}
+              {missPoints === 0
+                ? 'The final polls matched the vote'
+                : `The final polls overstated ${miss > 0 ? 'Democrats' : 'Republicans'} by ${missPoints.toFixed(1)} points`}
+              {vs.provisional && ' (provisional)'}
             </dd>
           )}
         </div>
         <div className="rounded-lg bg-stone-50 border border-stone-200 px-3 py-2">
           <dt className="text-[11px] uppercase tracking-wider text-stone-500">Final projection, under PR</dt>
           <dd className="mt-0.5 tabular-nums">
-            <span className="text-dem font-semibold">D {vs.final_projected_pr.d_seats}</span>
-            {' · '}
-            <span className="text-rep font-semibold">R {vs.final_projected_pr.r_seats}</span>
+            <strong><CalledCount seats={vs.final_projected_pr} /></strong>
           </dd>
         </div>
         <div className="rounded-lg bg-stone-50 border border-stone-200 px-3 py-2">
-          <dt className="text-[11px] uppercase tracking-wider text-stone-500">{vs.provisional ? 'Votes counted' : 'Certified vote'}, under PR</dt>
+          <dt className="text-[11px] uppercase tracking-wider text-stone-500">{vs.provisional ? `${meta.cycle} vote${counting ? ' counted so far' : ''}` : 'Certified vote'}, under PR</dt>
           <dd className="mt-0.5 tabular-nums">
-            <span className="text-dem font-semibold">D {vs.pr_on_counted_votes.d_seats}</span>
-            {' · '}
-            <span className="text-rep font-semibold">R {vs.pr_on_counted_votes.r_seats}</span>
+            <strong><CalledCount seats={vs.pr_on_counted_votes} /></strong>
             {vs.pr_on_counted_votes.pending_seats > 0 && (
               <span className="text-stone-500"> · {vs.pr_on_counted_votes.pending_seats} pending</span>
             )}
@@ -70,7 +75,7 @@ export function ProjectionScorecard({ results }: Props) {
       {reporting.length > 0 && (
         <details className="mt-4 text-sm">
           <summary className="cursor-pointer font-medium text-brand-navy rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy">
-            State by state ({reporting.length} reporting)
+            State by state{reporting.length < 50 && ` (${reporting.length} of 50 reporting)`}
           </summary>
           <div className="mt-2 overflow-x-auto">
             <table className="w-full text-xs tabular-nums">
@@ -78,9 +83,9 @@ export function ProjectionScorecard({ results }: Props) {
                 <tr className="text-left text-stone-500 border-b border-stone-200">
                   <th scope="col" className="py-1 pr-3 font-medium">State</th>
                   <th scope="col" className="py-1 pr-3 font-medium">Projected D share</th>
-                  <th scope="col" className="py-1 pr-3 font-medium">{vs.provisional ? 'Counted' : 'Certified'} D share</th>
+                  <th scope="col" className="py-1 pr-3 font-medium">{meta.cycle} D share</th>
                   <th scope="col" className="py-1 pr-3 font-medium">Projected PR</th>
-                  <th scope="col" className="py-1 pr-3 font-medium">{vs.provisional ? 'Counted' : 'Certified'} PR</th>
+                  <th scope="col" className="py-1 pr-3 font-medium">{meta.cycle} PR</th>
                   <th scope="col" className="py-1 font-medium">Status</th>
                 </tr>
               </thead>
@@ -92,11 +97,12 @@ export function ProjectionScorecard({ results }: Props) {
                       <th scope="row" className="py-1 pr-3 font-medium text-stone-800 text-left">{s.name}</th>
                       <td className="py-1 pr-3">{(fp.d_share * 100).toFixed(1)}%</td>
                       <td className="py-1 pr-3">{(s.two_party_share!.d_share * 100).toFixed(1)}%</td>
-                      <td className="py-1 pr-3">D {fp.d_seats} · R {fp.r_seats}</td>
-                      <td className="py-1 pr-3">D {s.under_pr!.d_seats} · R {s.under_pr!.r_seats}</td>
+                      <td className="py-1 pr-3 whitespace-nowrap">D {fp.d_seats} / R {fp.r_seats}</td>
+                      <td className="py-1 pr-3 whitespace-nowrap">D {s.under_pr!.d_seats} / R {s.under_pr!.r_seats}</td>
                       <td className="py-1 text-stone-500">
                         {s.status}
-                        {s.reporting_pct != null && s.status !== 'certified' ? ` · ${s.reporting_pct}% in` : ''}
+                        {/* NBC's figure tops out near 100% long before certification. */}
+                        {s.reporting_pct != null && s.reporting_pct < 99 && s.status !== 'certified' ? ` · ${s.reporting_pct}% in` : ''}
                       </td>
                     </tr>
                   );
@@ -108,11 +114,11 @@ export function ProjectionScorecard({ results }: Props) {
       )}
 
       <p className="mt-3 text-xs text-stone-500">
-        The final projection is republished exactly as it stood before any votes were counted.
+        The final projection has not changed since it was published, before any votes were counted.
         To explore it on the map, open the{' '}
         <Link to="/sandbox" className="underline hover:text-brand-navy">Sandbox</Link>, which starts
-        at the final polling average. {vs.provisional ? '“Counted”' : '“Certified”'} shares are two-party House votes; a state with an
-        uncontested race counts only the votes cast, as in the past-cycle retrospectives.
+        at the final polling average. Shares are of the two-party House vote. Where a race was
+        uncontested, only the votes cast are counted, as in the retrospectives.
       </p>
     </section>
   );

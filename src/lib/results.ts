@@ -5,8 +5,8 @@
  * `resultsToProjectionPayload` adapts results into the ProjectionPayload shape
  * the map, dot map and state panel already render — the same move
  * `cycleToProjectionPayload` makes for past cycles:
- *   actual    → seats CALLED so far (uncalled seats ride along in `result`)
- *   projected → Sainte-Laguë of the two-party vote counted so far
+ *   actual    → seats called (any uncalled ones ride along in `result`)
+ *   projected → Sainte-Laguë of the two-party vote as counted
  * A state with no votes counted keeps its frozen final projection in
  * `projected`, flagged by `result.status === 'pending'`: the map draws it gray
  * and the panel labels it as the projection. Nothing that sums or compares
@@ -149,6 +149,14 @@ export function fmtAsOf(iso: string | null | undefined): string {
       timeZone: 'America/New_York',
     }) + ' ET'
   );
+}
+
+/**
+ * When the newest numbers are from. While races are being called the time of day
+ * matters; after that a certification carries only a date, stored as noon.
+ */
+export function fmtUpdated(meta: { as_of: string | null; all_called: boolean }): string {
+  return meta.all_called ? fmtAsOfDay(meta.as_of) : fmtAsOf(meta.as_of);
 }
 
 /** "Nov 29" — a day in Eastern time. */

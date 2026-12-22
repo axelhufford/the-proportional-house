@@ -1,3 +1,4 @@
+import { readableTextColor } from '../lib/colors';
 import { formatSeatPct } from '../lib/format';
 
 /**
@@ -5,7 +6,7 @@ import { formatSeatPct } from '../lib/format';
  *
  * Renders:
  *   - Optional small heading line (e.g. "Today", "Projected under PR").
- *   - Numbers row, colored by party (e.g. "D 32 (60%) · R 21 (40%)" or
+ *   - Numbers row, colored by party (e.g. "D 32 (60%) / R 21 (40%)" or
  *     "D 28 (53%) · R 19 (36%) · PROG 3 (6%) · AF 2 (4%)" in extended sandbox).
  *     The parenthetical share is contextual to the strip's total (sum of all
  *     parties shown here — i.e., the state's delegation size or the national
@@ -43,8 +44,8 @@ export function SeatStrip({ heading, parties, size = 'default' }: Props) {
   const total = parties.reduce((s, p) => s + p.seats, 0);
   const numberClass =
     size === 'compact'
-      ? 'font-semibold text-sm tabular-nums'
-      : 'font-semibold text-lg tabular-nums';
+      ? 'font-semibold text-sm tabular-nums whitespace-nowrap'
+      : 'font-semibold text-lg tabular-nums whitespace-nowrap';
   const barClass =
     size === 'compact'
       ? 'mt-1 h-1.5 rounded-full bg-stone-100 overflow-hidden flex'
@@ -53,7 +54,7 @@ export function SeatStrip({ heading, parties, size = 'default' }: Props) {
     size === 'compact'
       ? 'text-[10px] uppercase tracking-wider text-stone-500'
       : 'text-xs text-stone-500';
-  const dotClass = size === 'compact' ? 'text-stone-300 text-xs' : 'text-stone-500 text-sm';
+  const dotClass = size === 'compact' ? 'text-stone-500 text-xs' : 'text-stone-500 text-sm';
   const gap = size === 'compact' ? 'gap-1.5' : 'gap-2';
   // Muted parenthetical % alongside the seat integer. Small + lower-contrast
   // so the integer still reads as the headline number; the share is a
@@ -78,8 +79,8 @@ export function SeatStrip({ heading, parties, size = 'default' }: Props) {
             const pct = formatSeatPct(p.seats, total);
             return (
               <span key={p.id} className="inline-flex items-baseline gap-1.5">
-                {i > 0 && <span className={dotClass} aria-hidden>·</span>}
-                <span className={numberClass} style={{ color: p.color }}>
+                {i > 0 && <span className={dotClass}>{visibleNumbers.length === 2 ? '/' : '·'}</span>}
+                <span className={numberClass} style={{ color: readableTextColor(p.color) }}>
                   {(p.label ?? p.id)} {p.seats}
                   {pct && <span className={pctClass}>{pct}</span>}
                 </span>
