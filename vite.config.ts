@@ -149,7 +149,7 @@ function preloadPageData(html: string, page: string): string {
   const links = (PAGE_DATA[page] ?? [])
     .map((name) => (name === 'results' ? `results_${cycle}` : name))
     .filter((name) => existsSync(resolve(`public/data/${name}.json`)))
-    .map((name) => `    <link rel="preload" href="/data/${name}.json" as="fetch" crossorigin />\n`)
+    .map((name) => `    <link rel="preload" href="/data/${name}.json" as="fetch" />\n`)
     .join('');
   return html.replace('  </head>', `${links}  </head>`);
 }

@@ -41,7 +41,10 @@ async function load(url: string, timeoutMs: number): Promise<unknown> {
     controller.abort();
   }, timeoutMs);
   try {
-    const res = await fetch(url, { signal: controller.signal });
+    // The mode and credentials let the browser use the early download that
+    // vite.config.ts puts in the page (PAGE_DATA). Without them it fetches the
+    // file again. They also mean this only works for the site's own files.
+    const res = await fetch(url, { signal: controller.signal, mode: 'no-cors', credentials: 'include' });
     if (!res.ok) {
       throw new Error(`Failed to load ${url}: ${res.status} ${res.statusText}`);
     }
