@@ -146,7 +146,7 @@ export function allocateMMD(input: MethodAllocationInput, size: number): number[
  *   2. SMD seats for D and R come from the 2024 delegation scaled
  *      down to the SMD count: smd_d = round(actual_d / actual_total ×
  *      smd_count) (likewise R). Minors get zero SMD seats — they don't
- *      hold no seats in that House. Any rounding leftover from the
+ *      hold any seats in that House. Any rounding leftover from the
  *      SMD count goes to whichever major has the larger fractional
  *      remainder (stable tie-break to D).
  *   3. Compute target proportional seats per party: target_i = round(

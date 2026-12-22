@@ -288,8 +288,8 @@ export function Sandbox({
                 className="w-full accent-stone-900"
               />
               <p className="text-xs text-stone-500 mt-1">
-                Parties below this share within a state win no seats. Real PR systems usually set
-                this at 4–5%.
+                Parties below this share within a state win no seats. Germany and New Zealand
+                use 5%.
               </p>
             </div>
           </div>
@@ -393,7 +393,7 @@ export function Sandbox({
       {/* 4 — Size of the House. */}
       <Group
         title="Size of the House"
-        description="The 435 cap is a 1929 law, not the Constitution. A bigger chamber makes each state’s seats more proportional."
+        description="The House is set at 435 seats by a 1929 law, not by the Constitution. Under statewide PR, a bigger House usually matches each state’s vote more closely."
         value={<span className="tabular-nums font-medium text-stone-900">{houseSize} seats</span>}
       >
         <div className="flex flex-wrap gap-1.5">

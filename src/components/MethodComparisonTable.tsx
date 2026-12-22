@@ -263,7 +263,7 @@ export function MethodComparisonTable({
               {hoveredMethod.description}
             </>
           ) : (
-            <>Hover over or select a method name for a one-line definition.</>
+            <span data-interactive-hint="">Hover over or select a method name for a one-line definition.</span>
           )}
         </span>{' '}
         This model’s MMP always fills exactly the chosen House size. It adds no extra (“overhang”)
