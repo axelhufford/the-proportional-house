@@ -48,9 +48,9 @@ function scaleLabels(mode: ColorMode, sandboxPayload?: SandboxPayload | null): L
   // "as elected" is the latest election.
   const elected = sandboxPayload ? 'the delegation elected in 2024' : 'the delegation voters elected';
   return {
-    left: `${method} shifts toward R`,
+    left: `${method} shifts toward\u00a0R`,
     center: 'Same as elected',
-    right: `${method} shifts toward D`,
+    right: `${method} shifts toward\u00a0D`,
     aria: `Color scale: orange for states where ${method} would shift seats toward Republicans compared with ${elected}, purple for shifts toward Democrats, gray for no change.`,
     caption: `Each state’s color shows which way its seats would move ${sandboxPayload ? 'in your scenario' : `under ${method}`}, compared with ${elected}.`,
   };
@@ -101,7 +101,8 @@ export function MapLegend({ mode, sandboxPayload, resultsNote, caption }: Props)
   const labels = scaleLabels(mode, sandboxPayload);
 
   return (
-    <div>
+    // A color key means nothing on the page without JavaScript, which has no map.
+    <div data-interactive-hint="">
       <div
         className="h-4 w-full rounded-full"
         style={{ background: gradient }}

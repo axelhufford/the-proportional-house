@@ -32,7 +32,8 @@ export function RetrospectiveTrend({ series, selectedYear, onSelect }: Props) {
   const h = (g: number) => (Math.abs(g) / maxAbs) * maxBar;
 
   return (
-    <figure className="m-0">
+    // Nothing to show on the page without JavaScript, which keeps no drawings.
+    <figure data-interactive-hint="">
       <figcaption className="text-xs text-stone-600 mb-1">
         Seats that would change under proportional representation, compared with the House elected
         that year. Up (blue) is toward Democrats, down (red) toward Republicans.{' '}

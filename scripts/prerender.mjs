@@ -112,8 +112,9 @@ async function settle(root) {
   throw new Error(`not settled after ${LIMIT_MS / 1000} seconds`);
 }
 
-// Controls and their labels ([data-interactive-hint]) mean nothing without JavaScript.
-const DROP = 'script:not([type="application/ld+json"]), style, svg, canvas, input, select, textarea, label, [aria-hidden="true"], [role="tablist"], [role="radiogroup"], [role="tooltip"], [hidden], [data-interactive-hint]';
+// Controls, their labels, and text about a map or chart ([data-interactive-hint])
+// mean nothing without JavaScript. Neither does the phone copy of a text written twice.
+const DROP = 'script:not([type="application/ld+json"]), style, svg, canvas, input, select, textarea, label, [aria-hidden="true"], [role="tablist"], [role="radiogroup"], [role="tooltip"], [hidden], [data-interactive-hint], [class~="sm:hidden"]:not([class~="lg:inline"])';
 const KEEP_ATTRS = new Set(['href', 'scope', 'colspan', 'rowspan', 'datetime', 'type']);
 const ID_TAGS = new Set(['SECTION', 'LI', 'H2', 'H3']);
 const INLINE = new Set(['A', 'STRONG', 'EM', 'B', 'I', 'CODE', 'SUP', 'SUB', 'ABBR', 'TIME', 'BR']);
@@ -133,6 +134,8 @@ function simplify(main) {
     const links = [...el.querySelectorAll('a')];
     if (links.length && links.every((a) => a.getAttribute('href')?.startsWith('#'))) el.remove();
   });
+  // A margin stood in for the space in "D 213 (49%)".
+  copy.querySelectorAll('span[class*="ml-"]').forEach((el) => el.before(' '));
   for (const el of [...copy.querySelectorAll('*')]) {
     if (el.tagName === 'SCRIPT') continue;
     for (const { name } of [...el.attributes]) {
@@ -146,6 +149,13 @@ function simplify(main) {
     if (el.nextSibling && el.nextSibling.nodeType === 1 && !INLINE.has(el.nextSibling.tagName)) el.after(' ');
   });
   copy.querySelectorAll('span').forEach((el) => el.replaceWith(...el.childNodes));
+  // Links laid out side by side as buttons would run together.
+  copy.normalize();
+  copy.querySelectorAll('a + a').forEach((el) => {
+    const prev = el.previousSibling;
+    if (prev.nodeType === 1) el.before(' · ');
+    else if (!prev.textContent.trim()) prev.replaceWith(' · ');
+  });
   let emptied = true;
   while (emptied) {
     emptied = false;

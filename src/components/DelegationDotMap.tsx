@@ -74,7 +74,7 @@ function capitalize(s: string): string {
 /** One side of a state's row in the screen-reader table. */
 function spell(del: StateDelegation, vacantLabel = 'vacant'): string {
   return (
-    `Democratic ${del.d}, Republican ${del.r}` +
+    `Democratic\u00a0${del.d}, Republican\u00a0${del.r}` +
     (del.other ? `, other ${del.other}` : '') +
     (del.vacant ? `, ${vacantLabel} ${del.vacant}` : '')
   );
@@ -162,7 +162,7 @@ function DelegationDotMapInner({ topology, title, proportional, actual, onSelect
   ).filter((row): row is { set: DelegationSet; del: StateDelegation; active: boolean } => !!row.del);
 
   const summary =
-    `${title}, ${shown.toggleLabel.toLowerCase()}: one dot per seat, grouped by state. ` +
+    `${title}. ${shown.toggleLabel}: one dot per seat, grouped by state. ` +
     `Nationally ${totals.d} Democrats and ${totals.r} Republicans` +
     (totals.other ? `, ${totals.other} other` : '') +
     (totals.vacant ? `, ${totals.vacant} ${shown.vacantLabel ?? (totals.vacant === 1 ? 'vacant seat' : 'vacant seats')}` : '') +
@@ -171,7 +171,10 @@ function DelegationDotMapInner({ topology, title, proportional, actual, onSelect
   return (
     <section
       aria-labelledby="delegation-dot-map-heading"
-      className="mt-4 bg-white rounded-xl border border-stone-200 shadow-sm p-4 sm:p-6"
+      // The page without JavaScript has no dots, and the main map's table
+      // already gives every number here.
+      data-interactive-hint=""
+      className="print:break-inside-avoid mt-4 bg-white rounded-xl border border-stone-200 shadow-sm p-4 sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div>
@@ -364,7 +367,7 @@ function DelegationDotMapInner({ topology, title, proportional, actual, onSelect
             </tr>
           </thead>
           <tbody>
-            {proportional.delegations.map((pr) => {
+            {proportional.delegations.slice().sort((a, b) => a.name.localeCompare(b.name)).map((pr) => {
               const act = actualByFips.get(pr.fips);
               return (
                 <tr key={pr.fips}>

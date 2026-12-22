@@ -83,7 +83,7 @@ describe('MapLegend', () => {
     expect(extra).toContain('Stripes');
     const mmd = buildSandboxPayload(PAYLOAD, [], 0, 'MMD-3', 435, { mmdMagnitude: 4 });
     const scale = render(<MapLegend mode="distortion" sandboxPayload={mmd} />).textContent;
-    expect(scale).toContain('MMD-4 shifts toward D');
+    expect(scale).toContain('MMD-4 shifts toward\u00a0D');
     expect(scale).toContain('elected in 2024');
   });
 });
