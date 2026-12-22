@@ -44,8 +44,8 @@ export function SeatStrip({ heading, parties, size = 'default' }: Props) {
   const total = parties.reduce((s, p) => s + p.seats, 0);
   const numberClass =
     size === 'compact'
-      ? 'font-semibold text-sm tabular-nums whitespace-nowrap'
-      : 'font-semibold text-lg tabular-nums whitespace-nowrap';
+      ? 'font-semibold text-sm tabular-nums'
+      : 'font-semibold text-base sm:text-lg tabular-nums';
   const barClass =
     size === 'compact'
       ? 'mt-1 h-1.5 rounded-full bg-stone-100 overflow-hidden flex'
@@ -55,14 +55,16 @@ export function SeatStrip({ heading, parties, size = 'default' }: Props) {
       ? 'text-[10px] uppercase tracking-wider text-stone-500'
       : 'text-xs text-stone-500';
   const dotClass = size === 'compact' ? 'text-stone-500 text-xs' : 'text-stone-500 text-sm';
-  const gap = size === 'compact' ? 'gap-1.5' : 'gap-2';
+  const gap = size === 'compact' ? 'gap-1.5' : 'gap-x-1 sm:gap-x-2';
   // Muted parenthetical % alongside the seat integer. Small + lower-contrast
   // so the integer still reads as the headline number; the share is a
   // secondary cue you can glance at without doing the division in your head.
+  // Two strips share a phone's width, so the default size shrinks there, and
+  // below 375px drops the shares, to keep "D 36 / R 16" on one line.
   const pctClass =
     size === 'compact'
       ? 'ml-1 text-[10px] font-normal text-stone-500 tabular-nums'
-      : 'ml-1 text-xs font-normal text-stone-500 tabular-nums';
+      : 'ml-1 text-[11px] sm:text-xs font-normal text-stone-500 tabular-nums max-[374px]:hidden';
 
   // Numbers row: skip parties with 0 seats so the line doesn't get noisy
   // when a threshold zeroes a minor (sandbox extended).
@@ -78,8 +80,12 @@ export function SeatStrip({ heading, parties, size = 'default' }: Props) {
           visibleNumbers.map((p, i) => {
             const pct = formatSeatPct(p.seats, total);
             return (
-              <span key={p.id} className="inline-flex items-baseline gap-1.5">
-                <span className={numberClass} style={{ color: readableTextColor(p.color) }}>
+              <span key={p.id} className={`inline-flex items-baseline ${size === 'compact' ? 'gap-1.5' : 'gap-1 sm:gap-1.5'}`}>
+                {/* One line, unless the Sandbox has a party with a long name. */}
+                <span
+                  className={`${numberClass} ${(p.label ?? p.id).length > 10 ? '[overflow-wrap:anywhere]' : 'whitespace-nowrap'}`}
+                  style={{ color: readableTextColor(p.color) }}
+                >
                   {(p.label ?? p.id)} {p.seats}
                   {pct && <span className={pctClass}>{pct}</span>}
                 </span>
