@@ -145,6 +145,7 @@ def build_html(retro: dict, results: dict | None = None) -> str:
   p {{ margin: 0 0 1rem; }}
   table {{ margin: 1rem 0 1.5rem; }}
   @media (max-width: 400px) {{ table {{ font-size: .78rem; }} th, td {{ padding: .45rem .25rem; }} }}
+  @media (min-width: 375px) and (max-width: 480px) {{ th:nth-child(3), td:nth-child(3) {{ padding-left: .6rem; }} }}
   .note {{ font-size: .9rem; color: var(--mut); margin-top: 2rem; }}
 </style>
 </head>

@@ -401,10 +401,10 @@ export function HomeHero({
           <Hemicycle parties={hemiParties} ariaLabel={hemiAria} className="w-full max-w-md mx-auto" />
           <figcaption className="mt-2 flex items-center justify-center gap-x-3 gap-y-1 flex-wrap text-xs text-stone-500">
             <span>{hemiCaption}</span>
-            <span aria-hidden="true" className="text-stone-300">·</span>
-            <span className="inline-flex flex-wrap items-baseline gap-x-2">
+            <span aria-hidden="true" className={`text-stone-300 ${hemiParties.length > 2 ? 'max-sm:hidden' : ''}`}>·</span>
+            <span className={`inline-flex flex-wrap items-baseline ${hemiParties.length === 2 ? 'gap-x-1' : 'gap-x-2'}`}>
               {hemiParties.map((p, i) => (
-                <span key={p.id} className="inline-flex items-baseline gap-x-2">
+                <span key={p.id} className={`inline-flex items-baseline ${hemiParties.length === 2 ? 'gap-x-1' : 'gap-x-2'}`}>
                   <span
                     className="font-semibold tabular-nums [overflow-wrap:anywhere]"
                     style={{ color: readableTextColor(p.color) }}

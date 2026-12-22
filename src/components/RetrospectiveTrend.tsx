@@ -33,13 +33,13 @@ export function RetrospectiveTrend({ series, selectedYear, onSelect }: Props) {
 
   return (
     // Nothing to show on the page without JavaScript, which keeps no drawings.
-    <figure data-interactive-hint="">
+    <figure data-interactive-hint="" className="max-w-2xl">
       <figcaption className="text-xs text-stone-600 mb-1">
         Seats that would change under proportional representation, compared with the House elected
         that year. Up (blue) is toward Democrats, down (red) toward Republicans.{' '}
         <span data-interactive-hint="">Choose a year to see its map.</span>
       </figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-2xl h-auto" role="group"
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="group"
         aria-label="Seat shift under proportional representation, by election year">
         {/* zero baseline */}
         <line x1={padX} y1={zeroY} x2={W - padX} y2={zeroY} stroke="#d6d3d1" strokeWidth={1} />

@@ -87,7 +87,7 @@ export function Circuits() {
   const rows = [...group.circuits].sort((a, b) => b.population - a.population);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 sm:py-10">
+    <div className="max-w-5xl mx-auto px-6 py-8 sm:py-10">
       <header className="max-w-3xl">
         <p className="text-xs uppercase tracking-wider text-stone-500 font-medium">An experiment</p>
         <h1 className="mt-1 font-serif text-3xl sm:text-4xl font-medium text-brand-navy tracking-tight">
@@ -188,7 +188,7 @@ export function Circuits() {
                       </td>
                       <td className="py-1.5 pl-2 max-[374px]:pl-1 text-right tabular-nums text-stone-700">
                         {ppj ? fmt(ppj) : '—'}
-                        {isDC && <span className="block text-[11px] text-stone-500">federal cases</span>}
+                        {isDC && <span className="block text-[11px] text-stone-500">not comparable</span>}
                       </td>
                     </tr>
                   );

@@ -604,7 +604,7 @@ export function StateDetailContent({
                 <>
                   Swing applied to this state: <span className={stateSwing > 0 ? 'font-medium text-dem' : 'font-medium text-rep'}>{swingLabel}</span>
                   {Math.abs(elasticity - 1.0) > 0.05 && (
-                    <> (national swing {Math.abs(meta.swing).toFixed(1)} × elasticity {elasticity.toFixed(2)})</>
+                    <> (national swing {Math.abs(meta.swing).toFixed(1)} × elasticity {elasticity.toFixed(2)}, before rounding)</>
                   )}
                 </>
               );

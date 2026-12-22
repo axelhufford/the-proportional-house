@@ -74,7 +74,7 @@ export function Senate() {
   const under = byRep.slice(-6).reverse();
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 sm:py-10">
+    <div className="max-w-5xl mx-auto px-6 py-8 sm:py-10">
       <header className="max-w-3xl">
         <p className="text-xs uppercase tracking-wider text-stone-500 font-medium">An experiment</p>
         <h1 className="mt-1 font-serif text-3xl sm:text-4xl font-medium text-brand-navy tracking-tight">

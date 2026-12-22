@@ -156,7 +156,7 @@ export function Methodology(_props: MethodologyProps) {
         />
         <p>
           California’s elasticity is {california.elasticity.toFixed(2)}, so its swing was{' '}
-          {california.swing.toFixed(1)} points. That gave Democrats {california.dSeatsFinal} of the
+          {california.swing.toFixed(1)} points (these figures are rounded). That gave Democrats {california.dSeatsFinal} of the
           state’s 52 seats, up from {california.dSeats2024} when the same formula is applied to the 2024
           vote, the largest gain of any state. Pennsylvania’s elasticity is{' '}
           {pennsylvania.elasticity.toFixed(2)}, so its swing was about half the national one,{' '}
@@ -319,8 +319,8 @@ export function Methodology(_props: MethodologyProps) {
           <li>
             <strong>D’Hondt</strong>. Votes are divided by 1, 2, 3, 4 and so on. The divisors rise more
             slowly than in Sainte-Laguë, which helps larger parties win the last seats. Spain, Portugal,
-            Belgium and the Netherlands use it. A 12-seat state that votes 62% to 38% splits 7-5 under
-            Sainte-Laguë and 8-4 under D’Hondt.
+            Belgium and the Netherlands use it. A 12-seat state that votes 62% to 38% splits <span className="whitespace-nowrap">7-5</span> under
+            Sainte-Laguë and <span className="whitespace-nowrap">8-4</span> under D’Hondt.
           </li>
           <li>
             <strong>Hamilton (largest remainder)</strong>. Each party gets the whole number of seats its
@@ -530,8 +530,8 @@ export function Methodology(_props: MethodologyProps) {
             <strong>The early projection history is reconstructed.</strong> Points before June 2, 2026, were
             not published at the time. We applied the final method to the polls taken up to each date. Two
             things could make them differ from what we would have published: Silver Bulletin updates its
-            adjustments for polling firms, and polls can be added to its database later. These points are marked
-            in the chart and the data.
+            adjustments for polling firms, and polls can be added to its database later. These points are labeled
+            in the data, and in the chart when you point at one.
           </li>
         </ul>
       </Section>

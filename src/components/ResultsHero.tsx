@@ -66,8 +66,12 @@ export function ResultsHero({ results }: Props) {
     <section className="max-w-6xl mx-auto w-full px-6 pt-4 sm:pt-6">
       <p className="text-xs uppercase tracking-wider text-stone-500 font-medium">
         {cycle} election results · {status}
-        {meta.as_of && !meta.all_certified ? ` · as of ${fmtUpdated(meta)}` : ''}
-        {!meta.all_certified && checkedLabel(meta) ? ` · ${checkedLabel(meta)}` : ''}
+        {meta.as_of && !meta.all_certified && (
+          <> · <span className="sm:whitespace-nowrap">as of <span className="whitespace-nowrap">{fmtUpdated(meta)}</span></span></>
+        )}
+        {!meta.all_certified && checkedLabel(meta) && (
+          <> · <span className="whitespace-nowrap">{checkedLabel(meta)}</span></>
+        )}
       </p>
       <h1 className="mt-1 font-serif text-4xl sm:text-6xl font-medium text-brand-navy tracking-tight leading-[1.03]">
         The U.S. House under proportional representation

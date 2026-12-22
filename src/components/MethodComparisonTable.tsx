@@ -107,7 +107,7 @@ export function MethodComparisonTable({
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="text-xs uppercase tracking-wider text-stone-500 bg-stone-50/40">
+          <thead className="text-xs uppercase tracking-wider text-stone-500 bg-stone-50">
             <tr>
               <th scope="col" className={`text-left font-medium py-2 bg-stone-50 ${METHOD_CELL}`}>Method</th>
               {columnParties.map((p) => (

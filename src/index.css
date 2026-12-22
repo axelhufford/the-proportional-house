@@ -130,11 +130,13 @@ body {
     outline-offset: 2px;
   }
 
-  /* Only breaks a word that is wider than the screen, as with large text. */
+  /* Breaks a word only if it is wider than the screen, as with large text, and
+   * doesn't leave one word alone on the last line. */
   h1,
   h2,
   h3 {
     overflow-wrap: break-word;
+    text-wrap: balance;
   }
 }
 

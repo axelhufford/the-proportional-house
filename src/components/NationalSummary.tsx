@@ -324,7 +324,7 @@ export function NationalSummary({
                 {' · '}<Term id="swing">Swing</Term> applied:{' '}
                 <span className={`font-medium ${leanTextClass(meta.swing)}`}>{fmtSwing(meta.swing)}</span>
                 {' · '}Method:{' '}
-                <span className="font-medium text-stone-700">
+                <span className="font-medium text-stone-700 whitespace-nowrap">
                   {method === 'PR' ? 'Sainte-Laguë' : activeMethodLabel}
                 </span>
               </>
