@@ -3,6 +3,8 @@ for social-share previews.
 
 Reads:
   - public/data/projection.json (per-state projected + actual seats)
+  - public/data/results_<cycle>.json, once the election is under way
+  - data-pipeline/baseline/ (past cycles, through build_retrospectives)
 
 Writes:
   - public/og-card.png                 — 1200×630 home OG image with the live
@@ -26,9 +28,12 @@ from __future__ import annotations
 
 import html
 import json
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+import build_retrospectives
+from static_page import BASE_CSS, ICON_LINKS, TABLE_CSS, footer, header, seats_word, split
 
 # NOTE: resvg_py (a binary wheel for SVG→PNG) is imported lazily inside main(),
 # not here. It's in requirements.txt so CI re-renders the cards on every deploy,
@@ -38,9 +43,6 @@ from zoneinfo import ZoneInfo
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PROJECTION_PATH = REPO_ROOT / "public" / "data" / "projection.json"
 META_PATH = REPO_ROOT / "public" / "data" / "meta.json"
-# Past cycles (2016–2024) under PR, per state — gives each static state page
-# its own election-by-election table rather than one templated paragraph.
-RETRO_PATH = REPO_ROOT / "public" / "data" / "retrospectives.json"
 
 
 def frozen_on(meta: dict) -> str | None:
@@ -59,11 +61,22 @@ def frozen_on(meta: dict) -> str | None:
     if ts.tzinfo is None:
         ts = ts.replace(tzinfo=timezone.utc)
     return ts.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+
+
+def _long_date(iso_day: str) -> str:
+    """'2026-11-02' → 'November&nbsp;2, 2026', for use in a sentence."""
+    d = date.fromisoformat(iso_day)
+    return f"{d:%B}&nbsp;{d.day}, {d.year}"
+
+
 OG_DIR = REPO_ROOT / "public" / "og"
 STATE_HTML_DIR = REPO_ROOT / "public" / "state"
 # Home share card. index.html points og:image at /og-card.png, so we overwrite
 # that committed file with a freshly-rendered one carrying the live headline.
 HOME_OG_PATH = REPO_ROOT / "public" / "og-card.png"
+# Share card with no numbers, for every other page (vite.config.ts and
+# generate_content_pages.py point at it).
+SITE_OG_PATH = REPO_ROOT / "public" / "og-site.png"
 # Brand fonts (Source Serif 4 + Inter) shipped with the repo so the cards render
 # identically everywhere — matched by family name, independent of the runner's
 # installed fonts. See fonts/README.md.
@@ -96,9 +109,30 @@ LOGOMARK_SVG = """<g transform="translate(60, 95) scale(1.8)">
 </g>"""
 
 
+D_BLUE, R_RED, GRAY = "#2166ac", "#B2182B", "#5C5C5A"
+
+
+def _shift_text(d_gain: int) -> tuple[str, str]:
+    """('+3 seats toward Republicans', its color): the same wording and the
+    matching party color for either direction."""
+    if d_gain == 0:
+        return "No shift", GRAY
+    n = abs(d_gain)
+    party, color = ("Democrats", D_BLUE) if d_gain > 0 else ("Republicans", R_RED)
+    return f"+{n} {seats_word(n)} toward {party}", color
+
+
+def _svg_split(x: int, y: int, size: int, d: int, r: int) -> str:
+    return f"""<text x="{x}" y="{y}" font-family="'Inter', -apple-system, sans-serif" font-size="{size}" font-weight="600">
+    <tspan fill="{D_BLUE}">D {d}</tspan>
+    <tspan fill="{GRAY}" font-weight="400">/</tspan>
+    <tspan fill="{R_RED}">R {r}</tspan>
+  </text>"""
+
+
 def build_card_svg(
     state: dict, *, left_label: str = "AS ELECTED 2024", right_label: str = "PROJECTED UNDER PR",
-    shift_override: tuple[str, str] | None = None,
+    shift_override: tuple[str, str] | None = None, provisional: bool = False,
 ) -> str:
     """Return a 1200x630 SVG OG card for a single state.
 
@@ -108,18 +142,13 @@ def build_card_svg(
     code = state["code"]
     actual = state["actual"]
     projected = state["projected"]
-    d_gain = projected["d_seats"] - actual["d_seats"]
     if shift_override is not None:
         shift_label, shift_color = shift_override
-    elif d_gain == 0:
-        shift_label = "No shift under PR"
-        shift_color = "#5C5C5A"
-    elif d_gain > 0:
-        shift_label = f"+{d_gain} D under PR"
-        shift_color = "#1F2E4D"
     else:
-        shift_label = f"+{abs(d_gain)} R under PR"
-        shift_color = "#A04848"
+        shift_label, shift_color = _shift_text(projected["d_seats"] - actual["d_seats"])
+        shift_label += " under PR"
+    if provisional:
+        shift_label += " (provisional)"
 
     # Layout: logomark on left, content on right.
     # Right column starts at x ≈ 480, runs to ≈ 1140 (660px wide).
@@ -127,26 +156,18 @@ def build_card_svg(
   <rect width="1200" height="630" fill="#F4EDE0"/>
   {LOGOMARK_SVG}
   <text x="500" y="200" font-family="'Source Serif 4', 'Times New Roman', Georgia, serif" font-size="64" font-weight="500" fill="#1F2E4D" letter-spacing="-0.01em">{name}</text>
-  <text x="500" y="240" font-family="'Source Serif 4', 'Times New Roman', Georgia, serif" font-size="22" font-style="italic" fill="#5C5C5A">{state['seats']} House {'seat' if state['seats'] == 1 else 'seats'} under proportional representation</text>
+  <text x="500" y="240" font-family="'Source Serif 4', 'Times New Roman', Georgia, serif" font-size="22" font-style="italic" fill="{GRAY}">{state['seats']} House {seats_word(state['seats'])} under proportional representation (PR)</text>
 
-  <text x="500" y="320" font-family="'Inter', -apple-system, sans-serif" font-size="14" letter-spacing="2" fill="#888780">{left_label}</text>
-  <text x="500" y="370" font-family="'Inter', -apple-system, sans-serif" font-size="48" font-weight="600">
-    <tspan fill="#2166ac">D {actual['d_seats']}</tspan>
-    <tspan fill="#5C5C5A" font-weight="400">  ·  </tspan>
-    <tspan fill="#B2182B">R {actual['r_seats']}</tspan>
-  </text>
+  <text x="500" y="318" font-family="'Inter', -apple-system, sans-serif" font-size="18" letter-spacing="1" fill="{GRAY}">{left_label}</text>
+  {_svg_split(500, 370, 48, actual['d_seats'], actual['r_seats'])}
 
-  <text x="820" y="320" font-family="'Inter', -apple-system, sans-serif" font-size="14" letter-spacing="2" fill="#888780">{right_label}</text>
-  <text x="820" y="370" font-family="'Inter', -apple-system, sans-serif" font-size="48" font-weight="600">
-    <tspan fill="#2166ac">D {projected['d_seats']}</tspan>
-    <tspan fill="#5C5C5A" font-weight="400">  ·  </tspan>
-    <tspan fill="#B2182B">R {projected['r_seats']}</tspan>
-  </text>
+  <text x="820" y="318" font-family="'Inter', -apple-system, sans-serif" font-size="18" letter-spacing="1" fill="{GRAY}">{right_label}</text>
+  {_svg_split(820, 370, 48, projected['d_seats'], projected['r_seats'])}
 
   <text x="500" y="450" font-family="'Source Serif 4', 'Times New Roman', Georgia, serif" font-size="28" font-style="italic" fill="{shift_color}">{shift_label}</text>
 
   <text x="500" y="555" font-family="'Source Serif 4', 'Times New Roman', Georgia, serif" font-size="20" fill="#1F2E4D">The Proportional House</text>
-  <text x="500" y="585" font-family="'Inter', -apple-system, sans-serif" font-size="14" fill="#888780">proportionalhouse.org/state/{code.lower()}</text>
+  <text x="500" y="585" font-family="'Inter', -apple-system, sans-serif" font-size="18" fill="{GRAY}">proportionalhouse.org/state/{code.lower()}</text>
 </svg>"""
 
 
@@ -164,53 +185,48 @@ def build_home_card_svg(national: dict, meta: dict) -> str:
     """
     actual = national["actual"]
     projected = national["projected"]
-    d_gain = projected["d_seats"] - actual["d_seats"]
-    if d_gain == 0:
-        headline = "No shift under PR"
-        headline_color = "#5C5C5A"
-    elif d_gain > 0:
-        headline = f"+{d_gain} seats toward Democrats"
-        headline_color = "#2166ac"
-    else:
-        headline = f"+{abs(d_gain)} seats toward Republicans"
-        headline_color = "#B2182B"
+    headline, headline_color = _shift_text(projected["d_seats"] - actual["d_seats"])
 
     margin = meta.get("generic_ballot_margin", 0.0)
     polling = f"D+{margin:.1f}" if margin >= 0 else f"R+{abs(margin):.1f}"
-    under = "under the final pre-election polling" if frozen_on(meta) else "under today's polling"
+    average = "the final polls" if frozen_on(meta) else "today’s polls"
     return _home_card(
-        headline, headline_color, f"{under} ({polling})",
+        headline, headline_color, f"under PR in {average} ({polling}), compared with 2024",
         "AS ELECTED 2024", actual, "PROJECTED UNDER PR", projected,
     )
 
 
 def _home_card(headline: str, headline_color: str, subline: str,
                left_label: str, left: dict, right_label: str, right: dict) -> str:
-    """The home card's frame: headline, italic subline, two labeled D/R splits."""
-    actual, projected = left, right
+    """The home card's frame: headline, italic subline, two labeled D/R splits.
+    src/lib/shareNational.ts draws the "Save as image" card the same way."""
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#F4EDE0"/>
   {LOGOMARK_SVG}
-  <text x="500" y="150" font-family="'Inter', -apple-system, sans-serif" font-size="16" letter-spacing="3" fill="#888780">THE PROPORTIONAL HOUSE</text>
+  <text x="500" y="150" font-family="'Inter', -apple-system, sans-serif" font-size="16" letter-spacing="3" fill="{GRAY}">THE PROPORTIONAL HOUSE</text>
   <text x="500" y="218" font-family="'Source Serif 4', 'Times New Roman', Georgia, serif" font-size="46" font-weight="600" fill="{headline_color}" letter-spacing="-0.01em">{headline}</text>
-  <text x="500" y="258" font-family="'Source Serif 4', 'Times New Roman', Georgia, serif" font-size="22" font-style="italic" fill="#5C5C5A">{subline}</text>
+  <text x="500" y="258" font-family="'Source Serif 4', 'Times New Roman', Georgia, serif" font-size="22" font-style="italic" fill="{GRAY}">{subline}</text>
 
-  <text x="500" y="345" font-family="'Inter', -apple-system, sans-serif" font-size="14" letter-spacing="2" fill="#888780">{left_label}</text>
-  <text x="500" y="395" font-family="'Inter', -apple-system, sans-serif" font-size="48" font-weight="600">
-    <tspan fill="#2166ac">D {actual['d_seats']}</tspan>
-    <tspan fill="#5C5C5A" font-weight="400">  ·  </tspan>
-    <tspan fill="#B2182B">R {actual['r_seats']}</tspan>
-  </text>
+  <text x="500" y="343" font-family="'Inter', -apple-system, sans-serif" font-size="16" letter-spacing="1" fill="{GRAY}">{left_label}</text>
+  {_svg_split(500, 393, 42, left['d_seats'], left['r_seats'])}
 
-  <text x="820" y="345" font-family="'Inter', -apple-system, sans-serif" font-size="14" letter-spacing="2" fill="#888780">{right_label}</text>
-  <text x="820" y="395" font-family="'Inter', -apple-system, sans-serif" font-size="48" font-weight="600">
-    <tspan fill="#2166ac">D {projected['d_seats']}</tspan>
-    <tspan fill="#5C5C5A" font-weight="400">  ·  </tspan>
-    <tspan fill="#B2182B">R {projected['r_seats']}</tspan>
-  </text>
+  <text x="820" y="343" font-family="'Inter', -apple-system, sans-serif" font-size="16" letter-spacing="1" fill="{GRAY}">{right_label}</text>
+  {_svg_split(820, 393, 42, right['d_seats'], right['r_seats'])}
 
   <text x="500" y="555" font-family="'Source Serif 4', 'Times New Roman', Georgia, serif" font-size="20" fill="#1F2E4D">The Proportional House</text>
-  <text x="500" y="585" font-family="'Inter', -apple-system, sans-serif" font-size="14" fill="#888780">proportionalhouse.org</text>
+  <text x="500" y="585" font-family="'Inter', -apple-system, sans-serif" font-size="18" fill="{GRAY}">proportionalhouse.org</text>
+</svg>"""
+
+
+def build_site_card_svg() -> str:
+    """The card for pages that aren't about the current House numbers (Senate,
+    circuits, Electoral College, retrospectives…): the site's name, no figures."""
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#F4EDE0"/>
+  {LOGOMARK_SVG}
+  <text x="500" y="295" font-family="'Source Serif 4', 'Times New Roman', Georgia, serif" font-size="56" font-weight="500" fill="#1F2E4D" letter-spacing="-0.01em">The Proportional House</text>
+  <text x="500" y="345" font-family="'Source Serif 4', 'Times New Roman', Georgia, serif" font-size="25" font-style="italic" fill="{GRAY}">Mapping the U.S. House under proportional representation</text>
+  <text x="500" y="585" font-family="'Inter', -apple-system, sans-serif" font-size="18" fill="{GRAY}">proportionalhouse.org</text>
 </svg>"""
 
 
@@ -220,15 +236,21 @@ def _uncalled_phrase(n: int) -> str:
 
 def build_results_card_svg(state: dict, result: dict, cycle: int) -> str:
     """A state's OG card once it has votes counted: races called vs. PR of the
-    vote counted. No shift is claimed while a race is uncalled."""
+    vote counted. No shift is claimed while a race is uncalled, or when a seat
+    went to neither major party (the two splits then don't cover the same seats)."""
     ae, pr = result["as_elected"], result["under_pr"]
     certified = result["status"] == "certified"
-    uncalled = ae["uncalled_seats"]
+    uncalled, other = ae["uncalled_seats"], ae["other_seats"]
+    shift = None
+    if uncalled:
+        shift = (_uncalled_phrase(uncalled), GRAY)
+    elif other:
+        shift = (f"{other} {seats_word(other)} won by neither major party", GRAY)
     return build_card_svg(
         {**state, "actual": {"d_seats": ae["d_seats"], "r_seats": ae["r_seats"]}, "projected": pr},
-        left_label=f"AS ELECTED {cycle}" if uncalled == 0 else "CALLED SO FAR",
-        right_label=f"UNDER PR · {cycle} VOTE" if certified else "UNDER PR · VOTES COUNTED",
-        shift_override=(_uncalled_phrase(uncalled), "#5C5C5A") if uncalled else None,
+        left_label=f"AS ELECTED {cycle}" if uncalled == 0 else f"CALLED SO FAR, {cycle}",
+        right_label=f"UNDER PR · {cycle} VOTE" if uncalled == 0 else f"UNDER PR · {cycle} COUNT",
+        shift_override=shift, provisional=not certified and uncalled == 0,
     )
 
 
@@ -242,29 +264,30 @@ def build_results_home_card_svg(results: dict) -> str:
     status = "certified" if meta["all_certified"] else "provisional"
     reporting = sum(1 for s in results["states"] if s.get("under_pr"))
     if complete:
-        d_gain = pr["d_seats"] - ae["d_seats"]
-        if d_gain == 0:
-            headline, color = "No shift under PR", "#5C5C5A"
-        elif d_gain > 0:
-            headline, color = f"+{d_gain} seats toward Democrats", "#2166ac"
+        if ae["other_seats"]:
+            headline, color = f"{cycle} House under PR", "#1F2E4D"
         else:
-            headline, color = f"+{abs(d_gain)} seats toward Republicans", "#B2182B"
-        sub = f"{cycle} House results under PR ({status})"
+            headline, color = _shift_text(pr["d_seats"] - ae["d_seats"])
+        sub = f"under PR, compared with the seats won in {cycle} ({status})"
     else:
         headline, color = f"{cycle} results: counting", "#1F2E4D"
         sub = f"{meta['seats_called']} of 435 races called · {reporting} of 50 states reporting"
     return _home_card(
         headline, color, sub,
-        f"AS ELECTED {cycle}" if meta["all_called"] else "CALLED SO FAR", ae,
-        f"UNDER PR · {cycle} VOTE" if meta["all_certified"] else "UNDER PR · VOTES COUNTED", pr,
+        f"AS ELECTED {cycle}" if meta["all_called"] else f"CALLED SO FAR, {cycle}", ae,
+        f"UNDER PR · {cycle} VOTE" if complete else f"UNDER PR · {cycle} COUNT", pr,
     )
 
 
 def _two_party(tp: dict) -> str:
-    """'D 60.7% · R 39.3%' — R is 100 minus the rounded D so the pair always
+    """'D 60.7% / R 39.3%' — R is 100 minus the rounded D so the pair always
     sums to 100.0 (rounding each share separately can show 100.1%)."""
     d = round(tp["d_share"] * 100, 1)
-    return f"D {d:.1f}% &middot; R {100 - d:.1f}%"
+    return f"D&nbsp;{d:.1f}% / R&nbsp;{100 - d:.1f}%"
+
+
+def _other_seats(ae: dict) -> str:
+    return f" &middot; {ae['other_seats']}&nbsp;other" if ae.get("other_seats") else ""
 
 
 def _eastern_day(iso: str) -> str:
@@ -277,6 +300,13 @@ def _eastern_day(iso: str) -> str:
         ts = ts.replace(tzinfo=timezone.utc)
     d = ts.astimezone(ZoneInfo("America/New_York"))
     return f"{d:%b} {d.day}, {d.year}"
+
+
+def _one_seat_winner(s: dict) -> str:
+    """Who holds a one-seat state's seat: 'a Democrat', 'a Republican', …"""
+    if s["d_seats"]:
+        return "a Democrat"
+    return "a Republican" if s["r_seats"] else "a candidate from neither major party"
 
 
 def build_votes_html(name: str, result: dict | None, cycle: int | None) -> str:
@@ -296,18 +326,39 @@ def build_votes_html(name: str, result: dict | None, cycle: int | None) -> str:
     if as_of:
         reporting.append(f"as of {as_of}")
     source = result.get("reporting_source")
-    credit = ""
-    if source and result.get("source_url"):
-        credit = f'<a href="{result["source_url"]}">{source} count</a>'
-    elif source:
-        credit = f"{source} count"
+    url = result.get("source_url") or ""
+    # certify.py clears reporting_source, so a certified state's credit comes
+    # from its status: source_url is then the state's own certified results.
+    if certified:
+        credit = "official state results"
+    elif source == "AP" and "nbcnews.com" in url:
+        credit = "Associated Press count, published by NBC News"
+    else:
+        credit = f"{html.escape(source)} count" if source else ""
+    if credit and url:
+        credit = f'<a href="{html.escape(url, quote=True)}">{credit}</a>'
+    elif certified:
+        credit = ""
     inner = " ".join(reporting)
     if credit:
         inner = f"{inner}; {credit}" if inner else credit
     tail = f" ({inner})" if inner else ""
-    label = f"{cycle} House votes in {name}" + ("" if certified else ", counted so far")
+    uncalled = (result.get("as_elected") or {}).get("uncalled_seats")
+    progress = "" if certified else ", counted so far" if uncalled else " (provisional)"
+    label = f"{cycle} House votes in {name}{progress}"
     note = f" {html.escape(result['note'])}" if result.get("note") else ""
     return f'  <p class="votes">{label}: {" &middot; ".join(parts)}{tail}.{note}</p>\n'
+
+
+# The 2024 baseline replaced one House vote it should have left alone. Shown
+# only while the baseline still lists that district as replaced.
+REPLACED_BY_MISTAKE = {
+    "Vermont": (
+        "The 2024 shares use the state&rsquo;s presidential vote, which replaced its House vote by mistake. "
+        "Vermont had both a Democrat (Becca Balint, 218,398 votes) and a Republican "
+        "(Mark Coester, 104,451). The House vote gives the same one seat."
+    ),
+}
 
 
 def build_history_html(
@@ -315,45 +366,56 @@ def build_history_html(
 ) -> str:
     """The state's House delegation election by election — two-party vote, seats
     as elected, seats under PR — newest first, 2026 included once it reports.
-    Every number comes straight from results_<cycle>.json / retrospectives.json."""
-    def seats(d: int, r: int) -> str:
-        return f'<span class="d">D&nbsp;{d}</span> &middot; <span class="r">R&nbsp;{r}</span>'
+    Every number comes straight from results_<cycle>.json / build_retrospectives.
 
+    &dagger; marks races without both a Democrat and a Republican. The footnote
+    says their votes count as cast, except where the 2024 baseline replaced them."""
+    dagger = "<sup>&dagger;</sup>"
     rows: list[str] = []
+    marked: list[str] = []  # "7 in 2022", newest first
+    exception = ""
+    mistake = ""
     if result and result.get("under_pr") and result.get("two_party_share"):
         ae, upr, tp = result["as_elected"], result["under_pr"], result["two_party_share"]
         word = "certified" if result.get("status") == "certified" else "provisional"
-        elected = seats(ae["d_seats"], ae["r_seats"])
-        if ae.get("other_seats"):
-            elected += f" &middot; {ae['other_seats']}&nbsp;other"
+        elected = split(ae["d_seats"], ae["r_seats"]) + _other_seats(ae)
+        n = result.get("uncontested_district_count") or 0
+        if n:
+            marked.append(f"{n} in {cycle}")
         if ae.get("uncalled_seats"):
             elected += f' <span class="mut">+{ae["uncalled_seats"]}&nbsp;uncalled</span>'
         rows.append(
-            f'      <tr><th scope="row">{cycle} <span class="mut">({word})</span></th>'
+            f'      <tr><th scope="row">{cycle}{dagger if n else ""} <span class="mut">({word})</span></th>'
             f'<td>{_two_party(tp)}</td>'
-            f'<td>{elected}</td><td>{seats(upr["d_seats"], upr["r_seats"])}</td></tr>'
+            f'<td>{elected}</td><td>{split(upr["d_seats"], upr["r_seats"])}</td></tr>'
         )
-    uncontested: list[str] = []
     for h in sorted(history or [], key=lambda h: -int(h["year"])):
-        n = h.get("uncontested_district_count") or 0
-        mark = "<sup>&dagger;</sup>" if n else ""
+        n = h.get("single_party_race_count") or 0
+        replaced = h.get("imputed_district_count") or 0
+        mark = dagger if n else ""
         if n:
-            uncontested.append(f"{n} in {h['year']}")
+            marked.append(f"{n} in {h['year']}")
+        if n and replaced:
+            where = ("that district" if n == 1 else "those districts") if replaced >= n else f"{replaced} of those districts"
+            exception = (f", except in {h['year']}, when the House vote in {where} was replaced "
+                         f"with the presidential vote there")
+        elif replaced and name in REPLACED_BY_MISTAKE:
+            mark = "<sup>&Dagger;</sup>"
+            mistake = f" {mark}{REPLACED_BY_MISTAKE[name]}"
         tp, act, pr = h["two_party_share"], h["actual"], h["projected_pr"]
         rows.append(
             f'      <tr><th scope="row">{h["year"]}{mark}</th>'
             f'<td>{_two_party(tp)}</td>'
-            f'<td>{seats(act["d_seats"], act["r_seats"])}</td>'
-            f'<td>{seats(pr["d_seats"], pr["r_seats"])}</td></tr>'
+            f'<td>{split(act["d_seats"], act["r_seats"])}</td>'
+            f'<td>{split(pr["d_seats"], pr["r_seats"])}</td></tr>'
         )
     if not rows:
         return ""
     footnote = ""
-    if uncontested:
-        footnote = (
-            f" <sup>&dagger;</sup>Races with no major-party opponent ({', '.join(uncontested)}): "
-            f"their votes count as cast."
-        )
+    if marked:
+        footnote = (f" {dagger}Races without both a Democrat and a Republican ({', '.join(marked)}). "
+                    f"Any votes in them count as cast{exception}.")
+    footnote += mistake
     return f"""  <h2>{name} under proportional representation, election by election</h2>
   <table>
     <thead><tr><th scope="col">Election</th><th scope="col">Two-party vote</th><th scope="col">As elected</th><th scope="col">Under PR</th></tr></thead>
@@ -361,10 +423,11 @@ def build_history_html(
 {chr(10).join(rows)}
     </tbody>
   </table>
-  <p class="src">Seats under PR are allocated in proportion to the statewide House vote with the
-    Sainte-Lagu&euml; method. Past results: U.S. House Clerk (2024) and the MIT Election Data and
-    Science Lab (2016&ndash;2022).{footnote} See <a href="/retrospective">every state, 2016&ndash;2024</a>
-    and the <a href="/methodology">methodology</a>.</p>
+  <p class="src">Seats under PR are divided in proportion to the statewide Democratic and Republican House
+    vote with the Sainte-Lagu&euml; method, a standard formula for turning votes into whole seats. Votes for
+    other candidates are not included. Past results: U.S. House Clerk (2024) and the MIT Election Data and
+    Science Lab (2016&ndash;2022).{footnote} See the <a href="/retrospective">retrospective map</a> of every
+    state, 2016&ndash;2024, and the <a href="/methodology">methodology</a>.</p>
 """
 
 
@@ -372,6 +435,7 @@ def build_html_page(
     state: dict, og_version: str = "", frozen_date: str | None = None,
     result: dict | None = None, cycle: int | None = None,
     history: list[dict] | None = None, all_states: list[tuple[str, str]] | None = None,
+    all_called: bool = False,
 ) -> str:
     """Return the static /state/{code}.html page — a real, indexable content
     page (no redirect) that search + AI crawlers can read, with a link into the
@@ -385,7 +449,8 @@ def build_html_page(
 
     result, when set, is this state's entry in results_<cycle>.json: once it
     has votes counted, the page leads with the results; while pending it notes
-    that nothing is reported yet."""
+    that nothing is reported yet. all_called says every race in the country is
+    called, so no page describes the count as still under way."""
     name = state["name"]
     code = state["code"]
     code_lower = code.lower()
@@ -396,41 +461,35 @@ def build_html_page(
     pd, pr = projected["d_seats"], projected["r_seats"]
     d_gain = pd - ad
     if d_gain > 0:
-        n = d_gain
-        shift = f"a shift of {n} {'seat' if n == 1 else 'seats'} toward Democrats"
-        change_desc = f"+{d_gain} Democratic {'seat' if n == 1 else 'seats'}"
+        shift = f"a shift of {d_gain} {seats_word(d_gain)} toward Democrats"
     elif d_gain < 0:
-        n = abs(d_gain)
-        shift = f"a shift of {n} {'seat' if n == 1 else 'seats'} toward Republicans"
-        change_desc = f"+{n} Republican {'seat' if n == 1 else 'seats'}"
+        shift = f"a shift of {-d_gain} {seats_word(-d_gain)} toward Republicans"
     else:
         shift = "no net change in the partisan split"
-        change_desc = "no net seat change"
     description = (
-        f"{name}’s U.S. House delegation ({seats} {'seat' if seats == 1 else 'seats'}) was elected D {ad}/R {ar} in 2024; "
-        f"under proportional representation it would be D {pd}/R {pr} ({change_desc})."
+        f"{name}’s U.S. House delegation ({seats} {seats_word(seats)}) was elected D {ad} / R {ar} in 2024. "
+        f"Under proportional representation it would be D {pd} / R {pr}, {shift}."
     )
+    final = f"the final projection of {_long_date(frozen_date)}" if frozen_date else ""
     if result and result.get("under_pr"):
         # The map now shows results; the projection is kept for comparison.
-        showing = (f"showing the {cycle} results" if result["status"] == "certified"
-                   else f"showing {cycle} results as they are counted")
-        cadence = (f"{showing}, beside the final pre-election projection made {frozen_date}"
-                   if frozen_date else showing)
-    elif frozen_date:
-        cadence = f"frozen at the final pre-election projection, made {frozen_date}"
+        done = all_called or result["status"] == "certified"
+        cadence = "showing " + (f"the {cycle} results" if done else f"{cycle} results as they are counted")
+        if final:
+            cadence += f" and {final}"
+    elif final:
+        cadence = f"showing {final}"
     else:
         cadence = "updated daily from current polling"
-    def split(d: int, r: int) -> str:
-        return f'<span class="d">D&nbsp;{d}</span> &middot; <span class="r">R&nbsp;{r}</span>'
 
-    def stat(label: str, d: int, r: int) -> str:
+    def stat(label: str, d: int, r: int, extra: str = "") -> str:
         return (f'    <div class="stat"><div class="lab">{label}</div>\n'
-                f'      <div class="val">{split(d, r)}</div></div>')
+                f'      <div class="val">{split(d, r)}{extra}</div></div>')
 
     lede_html = (
         f"{name}&rsquo;s {seats}-seat U.S. House delegation was elected\n    {split(ad, ar)} in 2024.\n"
         f"    Allocated in proportion to its projected statewide House vote, it would be\n"
-        f"    {split(pd, pr)} &mdash; {shift}."
+        f"    {split(pd, pr)}, {shift}."
     )
     stats_html = stat("As elected (2024)", ad, ar) + "\n" + stat("Under proportional representation", pd, pr)
     if result and result.get("under_pr"):
@@ -438,26 +497,43 @@ def build_html_page(
         certified = result["status"] == "certified"
         uncalled = ae["uncalled_seats"]
         word = "certified" if certified else "provisional"
-        other = f" &middot; {ae['other_seats']}&nbsp;other" if ae["other_seats"] else ""
-        verb = "elected" if certified else "called"
+        other = _other_seats(ae)
+        verb = "called so far" if uncalled else "elected"
         not_called = f", with {_uncalled_phrase(uncalled)}" if uncalled else ""
-        lede_html = (
-            f"{name}&rsquo;s {cycle} U.S. House results ({word}): {split(ae['d_seats'], ae['r_seats'])}{other} "
-            f"{verb}{not_called}. Allocated in proportion to the "
-            f"{'certified vote' if certified else 'votes counted so far'}, the {seats}-seat delegation would be "
-            f"{split(upr['d_seats'], upr['r_seats'])}. The final pre-election projection was "
-            f"D&nbsp;{pd} &middot; R&nbsp;{pr}."
-        )
+        vote = ("certified two-party vote" if certified
+                else "two-party votes counted so far" if uncalled
+                else "provisional two-party vote")
+        published = f", published {_long_date(frozen_date)}," if frozen_date else ""
+        under = (f"Under proportional representation (PR), with {'the seat' if seats == 1 else 'seats'} "
+                 f"allocated in proportion to the {vote},")
+        if seats == 1 and not uncalled:
+            lede_html = (
+                f"In {cycle}, {name} elected {_one_seat_winner(ae)} to its one U.S. House seat ({word}). "
+                f"{under} it would go to {_one_seat_winner(upr)}. The final projection{published} "
+                f"gave it to {_one_seat_winner(projected)}."
+            )
+        else:
+            lede_html = (
+                f"In {cycle}, {name} elected {split(ae['d_seats'], ae['r_seats'])}{other} to the U.S. House ({word}). "
+                if not uncalled else
+                f"{name}&rsquo;s {cycle} U.S. House races ({word}): {split(ae['d_seats'], ae['r_seats'])}{other} "
+                f"called so far{not_called}. "
+            ) + (
+                f"{under} the {seats}-seat delegation would be {split(upr['d_seats'], upr['r_seats'])}. "
+                f"The final projection of that proportional split{published} was {split(pd, pr)}."
+            )
         stats_html = (
-            stat(f"As elected ({cycle})" if uncalled == 0 else f"Called so far ({cycle})", ae["d_seats"], ae["r_seats"])
+            stat(f"As elected ({cycle})" if uncalled == 0 else f"Called so far ({cycle})",
+                 ae["d_seats"], ae["r_seats"], other)
             + "\n"
-            + stat(f"Under PR ({cycle} vote)" if certified else "Under PR (votes counted)", upr["d_seats"], upr["r_seats"])
+            + stat(f"Under PR ({cycle} vote)" if uncalled == 0 else f"Under PR ({cycle} votes counted)",
+                   upr["d_seats"], upr["r_seats"])
         )
         description = (
-            f"{name}’s {cycle} U.S. House results ({word}): D {ae['d_seats']}/R {ae['r_seats']} "
-            f"{verb}{not_called.replace('&nbsp;', ' ')}. Under proportional representation of the "
-            f"{'certified vote' if certified else 'votes counted'}: D {upr['d_seats']}/R {upr['r_seats']}."
-        )
+            f"{name}’s {cycle} U.S. House results ({word}): D {ae['d_seats']} / R {ae['r_seats']}"
+            f"{html.unescape(other)} {verb}{not_called}. Under proportional representation of the "
+            f"{'vote' if not uncalled else 'votes counted'}: D {upr['d_seats']} / R {upr['r_seats']}."
+        ).replace("\u00a0", " ")
     elif result:
         lede_html += f" No {cycle} votes have been reported for {name} yet."
 
@@ -515,62 +591,41 @@ def build_html_page(
 <meta name="twitter:image" content="{og_image}">
 
 <meta name="theme-color" content="#1F2E4D">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+{ICON_LINKS}
 <script type="application/ld+json">{breadcrumb}</script>
 
 <style>
-  :root {{ --navy:#1F2E4D; --cream:#F4EDE0; --d:#2166ac; --r:#b2182b; --ink:#3f3f46; --mut:#71717a; }}
-  body {{ font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-          background: var(--cream); color: var(--ink); margin: 0; line-height: 1.6; }}
-  main {{ max-width: 640px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }}
-  .kicker {{ font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--mut); margin: 0 0 .75rem; }}
-  .kicker a {{ color: var(--mut); text-decoration: none; }}
-  h1 {{ font-family: Georgia, "Times New Roman", serif; color: var(--navy);
-        font-weight: 600; font-size: 2rem; line-height: 1.15; margin: 0 0 1rem; }}
+{BASE_CSS}
+{TABLE_CSS}
   .lede {{ font-size: 1.1rem; color: var(--navy); margin: 0 0 1.5rem; }}
-  .d {{ color: var(--d); font-weight: 700; }} .r {{ color: var(--r); font-weight: 700; }}
   .stats {{ display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 1.5rem; }}
   .stat {{ flex: 1 1 200px; background: #fff; border: 1px solid #e7e5e4; border-radius: .5rem; padding: .85rem 1rem; }}
-  .stat .lab {{ font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--mut); }}
+  .stat .lab {{ font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; color: var(--mut); }}
   .stat .val {{ font-size: 1.5rem; font-weight: 700; margin-top: .15rem; }}
-  .cta {{ display: inline-block; background: var(--navy); color: #fff; text-decoration: none;
-          padding: .6rem 1.1rem; border-radius: 999px; font-weight: 600; }}
-  .note {{ font-size: .9rem; color: var(--mut); margin-top: 2rem; }}
-  a {{ color: var(--navy); }}
-  h2 {{ font-family: Georgia, "Times New Roman", serif; color: var(--navy); font-weight: 600;
-        font-size: 1.25rem; line-height: 1.25; margin: 2.25rem 0 .75rem; }}
   .votes {{ font-size: .95rem; margin: 0 0 1.5rem; }}
-  .mut {{ color: var(--mut); font-weight: 400; }}
-  table {{ width: 100%; border-collapse: collapse; font-size: .9rem; background: #fff;
-           border: 1px solid #e7e5e4; border-radius: .5rem; overflow: hidden; }}
-  th, td {{ text-align: left; padding: .5rem .65rem; border-bottom: 1px solid #efedeb; vertical-align: top; }}
-  thead th {{ font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--mut); font-weight: 600; }}
-  tbody tr:last-child th, tbody tr:last-child td {{ border-bottom: 0; }}
-  tbody th {{ font-weight: 600; white-space: nowrap; }}
   .src {{ font-size: .82rem; color: var(--mut); margin: .6rem 0 0; }}
+  .note {{ font-size: .9rem; color: var(--mut); margin-top: 2rem; }}
   .states p {{ font-size: .85rem; line-height: 1.9; color: var(--mut); margin: 0; }}
   .states strong {{ color: var(--ink); }}
-  .foot {{ font-size: .8rem; color: var(--mut); margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid #e2dccf; }}
-  @media (max-width: 480px) {{ th, td {{ padding: .45rem .4rem; }} table {{ font-size: .82rem; }} }}
+  @media (max-width: 480px) {{ tbody th .mut {{ display: block; }} }}
 </style>
 </head>
 <body>
-<main>
-  <p class="kicker"><a href="/">The Proportional House</a></p>
+{header()}
+<main id="main">
   <h1>{name} under proportional representation</h1>
   <p class="lede">{lede_html}</p>
   <div class="stats">
 {stats_html}
   </div>
-{votes_html}  <p><a class="cta" href="{spa_url}">Explore {name} on the interactive map &rarr;</a></p>
+{votes_html}  <p><a class="cta" href="{spa_url}">Explore {name} on the map&nbsp;&rarr;</a></p>
 {history_html}  <p class="note">{name} is one of 50 states in an interactive map of the U.S. House under
     proportional representation, {cadence}. See the
     <a href="/rankings">most distorted delegations</a>, the
-    <a href="/methodology">methodology and data sources</a>, or the
+    <a href="/methodology">methodology and data sources</a> or the
     <a href="/">national map</a>.</p>
-{states_html}  <p class="foot">A website by <a href="https://axelhufford.com">Axel Hufford</a> &middot;
-    <a href="https://github.com/axelhufford/the-proportional-house">open source on GitHub</a></p>
-</main>
+{states_html}</main>
+{footer()}
 </body>
 </html>
 """
@@ -624,17 +679,17 @@ def main() -> None:
     result_by_code = {r["code"]: r for r in results["states"]} if results else {}
     any_reporting = any(r.get("under_pr") for r in result_by_code.values())
 
-    # Past cycles per state for each page's election-by-election table. A
-    # missing/garbled file just drops the table — the page still writes.
+    # Past cycles per state for each page's election-by-election table, from the
+    # builder rather than retrospectives.json: update.py writes that file after
+    # this step, so on disk it is still the previous run's. A failure just drops
+    # the table — the page still writes.
     history_by_code: dict[str, list[dict]] = {}
     try:
-        retro = json.loads(RETRO_PATH.read_text())
-        for year, cyc in (retro.get("cycles") or {}).items():
-            for s in cyc.get("states") or []:
-                if s.get("actual") and s.get("projected_pr") and s.get("two_party_share"):
-                    history_by_code.setdefault(s["code"], []).append({**s, "year": year})
-    except (FileNotFoundError, ValueError) as e:
-        print(f"  (note) retrospectives unavailable ({e}); state pages skip the history table.")
+        for year, cyc in build_retrospectives.build_cycles().items():
+            for s in cyc["states"]:
+                history_by_code.setdefault(s["code"], []).append({**s, "year": year})
+    except (OSError, ValueError, KeyError) as e:
+        print(f"  (note) past cycles unavailable ({e}); state pages skip the history table.")
     all_states = sorted(((s["code"], s["name"]) for s in payload["states"]), key=lambda cn: cn[1])
 
     # Home share card (live national headline) → public/og-card.png.
@@ -645,6 +700,7 @@ def main() -> None:
             else build_home_card_svg(national, payload.get("meta", {}))
         )
         HOME_OG_PATH.write_bytes(resvg_py.svg_to_bytes(svg_string=home_svg, **render_kw))
+        SITE_OG_PATH.write_bytes(resvg_py.svg_to_bytes(svg_string=build_site_card_svg(), **render_kw))
         print(f"Wrote home OG card to {HOME_OG_PATH.relative_to(REPO_ROOT)}")
 
     n_html = 0
@@ -656,6 +712,7 @@ def main() -> None:
             build_html_page(
                 state, og_version, frozen_date, result, cycle,
                 history=history_by_code.get(state["code"]), all_states=all_states,
+                all_called=bool(results and results["meta"].get("all_called")),
             )
         )
         n_html += 1
