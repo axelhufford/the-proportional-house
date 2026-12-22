@@ -54,17 +54,19 @@ body {
 }
 
 /* SVG shapes don't render CSS outline reliably; use a thick navy stroke for
- * focused map states and chart bars instead. `path` covers the choropleth maps;
- * `g` covers grouped bars (RetrospectiveTrend), which sets Tailwind's
- * focus:outline-none — that beat the zero-specificity :where() rule above, so
- * those year bars previously had no visible focus state at all (WCAG 2.4.7). */
-svg :is(path, g, rect, circle, polygon)[role="button"]:focus-visible {
+ * focused map states instead. */
+svg :is(path, rect, circle, polygon)[role="button"]:focus-visible {
   stroke: var(--brand-navy);
   stroke-width: 3;
   outline: none;
 }
-/* Grouped shapes stroke their children, not the <g> itself. */
-svg g[role="button"]:focus-visible > * {
+/* Grouped chart bars (RetrospectiveTrend) outline their first shape, the
+ * full-column hit target. A stroke on the <g> would be inherited by its text
+ * and thicken the letters. */
+svg g[role="button"]:focus-visible {
+  outline: none;
+}
+svg g[role="button"]:focus-visible > rect:first-child {
   stroke: var(--brand-navy);
   stroke-width: 2;
 }
@@ -113,5 +115,50 @@ svg g[role="button"]:focus-visible > * {
 @media (scripting: enabled) {
   #prerender {
     display: none;
+  }
+}
+
+@media print {
+  /* Map keys, seat bars and selected buttons are drawn with backgrounds. */
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  html,
+  body,
+  #root {
+    height: auto;
+    overflow: visible !important;
+  }
+  body,
+  header.bg-brand-cream {
+    background: #fff;
+  }
+  form[role="search"] {
+    display: none;
+  }
+  /* An open state panel is fixed, so it would cover every page. Print it once,
+   * after the page. */
+  [data-state-detail-portal] > [aria-hidden="true"] {
+    display: none;
+  }
+  [data-state-detail-portal] aside {
+    position: static !important;
+    width: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    transform: none !important;
+    translate: none !important;
+    box-shadow: none !important;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  svg,
+  tr,
+  li {
+    break-inside: avoid;
   }
 }

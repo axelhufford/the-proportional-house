@@ -66,15 +66,14 @@ export function useDismissable({ ref, onDismiss, modal = false }: Options): void
         (n) => n.offsetParent !== null || n === document.activeElement,
       );
       if (items.length === 0) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
+      // Focus can also sit on something Tab skips (the sheet's heading, or the
+      // sheet itself), so ask whether any stop is left in this direction.
+      const active = document.activeElement;
+      const wanted = e.shiftKey ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
+      const inside = !!active && el.contains(active);
+      if (inside && items.some((n) => active.compareDocumentPosition(n) & wanted)) return;
+      e.preventDefault();
+      items[e.shiftKey ? items.length - 1 : 0].focus();
     };
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
