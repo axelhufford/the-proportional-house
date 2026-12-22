@@ -184,12 +184,25 @@ jobs:
       - name: Verify every advertised route has a file
         run: node scripts/verify-dist-routes.mjs dist
 
+      # Broken internal links and anchors, or a page over its size limit, stop
+      # the deploy. Straight quotes only warn: text can come from the results
+      # CSV, and a typo there must not hold up results.
+      - name: Check links, page size and text
+        run: node scripts/verify-dist-content.mjs dist
+
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=the-proportional-house --branch=main
+
+      # After the deploy, so it never delays one. Uses the runner's own Chrome.
+      # Code pushes only: a data refresh can't change the layout.
+      - name: Check the phone layout (reports, never blocks)
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: npm run check:phone
 
       # Weekly snapshot of the fallback data back into the repo.
       #
