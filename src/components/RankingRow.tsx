@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { PARTY_D, PARTY_R } from '../lib/parties';
+import { seatCount } from '../lib/format';
 import { SeatStrip } from './SeatStrip';
 import { StateSilhouette } from './StateSilhouette';
 import type { StateSilhouette as StateSilhouetteData } from '../lib/stateSilhouettes';
@@ -7,19 +8,20 @@ import type { StateProjection } from '../lib/types';
 
 /**
  * A single row inside one of the /rankings leaderboards. Renders the state
- * name + code, the actual D/R seat strip, an arrow, the projected D/R strip,
- * and a delta pill. Whole row is a Link to /state/{code} so users (and
- * Google) can drill into the per-state detail.
+ * name + code, the seat strip for the House elected in 2024, an arrow, the
+ * final projection's strip, and a delta pill. Whole row is a Link to
+ * /state/{code} so users (and Google) can drill into the per-state detail.
  *
- * Visual structure mirrors the SeatStrip component in StateDetail.tsx
- * but compacted into one row, with both before/after strips side by side.
+ * On phones the strips stack, the state outline is hidden and the pill sits on
+ * the name line, so the text keeps most of the width.
  */
 interface Props {
+  /** Tied states share a rank. */
   rank: number;
   state: StateProjection;
   /**
-   * Optional caption rendered below the row title. Used by the "Most
-   * distorted today" board to surface the vote-share-vs-seat-share gap.
+   * Optional caption rendered below the row title. Says why the
+   * state is on this board.
    */
   caption?: string;
   /**
@@ -46,12 +48,20 @@ export function RankingRow({ rank, state, caption, silhouette }: Props) {
   // state gains D under PR, red when it gains R, neutral gray for no change.
   const silhouetteFill = dGain === 0 ? '#a8a29e' : dGain > 0 ? PARTY_D.color : PARTY_R.color;
 
+  const pill = (visibility: string) => (
+    <span
+      className={`${visibility} text-sm font-medium tabular-nums whitespace-nowrap px-2.5 py-1 rounded-full flex-shrink-0 ${pillClass}`}
+    >
+      {pillLabel}
+    </span>
+  );
+
   return (
     <Link
       to={`/state/${state.code.toLowerCase()}`}
       className="block rounded-lg border border-stone-200 bg-white px-4 py-3 hover:border-brand-navy/40 hover:shadow-md transition-[border,box-shadow]"
     >
-      <div className="flex items-center gap-4">
+      <div className="flex items-start sm:items-center gap-3 sm:gap-4">
         {/* Rank badge — top 3 filled navy to emphasize the leaders. */}
         <div
           className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums ${
@@ -64,7 +74,8 @@ export function RankingRow({ rank, state, caption, silhouette }: Props) {
           <div className="flex items-baseline gap-2 flex-wrap">
             <span className="font-medium text-stone-900">{state.name}</span>
             <span className="text-xs uppercase tracking-wider text-stone-500">{state.code}</span>
-            <span className="text-xs text-stone-500">· {state.seats} {state.seats === 1 ? 'seat' : 'seats'}</span>
+            <span className="text-xs text-stone-500 whitespace-nowrap">· {seatCount(state.seats)}</span>
+            {pill('sm:hidden ml-auto')}
           </div>
           {caption && <div className="text-xs text-stone-500 mt-0.5">{caption}</div>}
           {/* Mobile: strips stack vertically with a ↓ between them so the
@@ -72,7 +83,7 @@ export function RankingRow({ rank, state, caption, silhouette }: Props) {
            * side-by-side comparison with an → between them. */}
           <div className="mt-2 grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-1.5 sm:gap-3 max-w-md">
             <SeatStrip
-              heading="As elected"
+              heading="As elected, 2024"
               size="compact"
               parties={[
                 { id: 'D', label: 'D', color: PARTY_D.color, seats: state.actual.d_seats },
@@ -84,7 +95,7 @@ export function RankingRow({ rank, state, caption, silhouette }: Props) {
               <span className="hidden sm:inline">→</span>
             </span>
             <SeatStrip
-              heading="Under PR"
+              heading="Under PR, projected"
               size="compact"
               parties={[
                 { id: 'D', label: 'D', color: PARTY_D.color, seats: state.projected.d_seats },
@@ -96,12 +107,10 @@ export function RankingRow({ rank, state, caption, silhouette }: Props) {
         {/* State shape chip, tinted by the PR shift. Fixed-size box is always
          * reserved (even before the topology loads) so the row doesn't reflow
          * when the silhouette appears. */}
-        <div className="flex h-10 w-12 flex-shrink-0 items-center justify-center" aria-hidden="true">
+        <div className="hidden sm:flex h-10 w-12 flex-shrink-0 items-center justify-center" aria-hidden="true">
           {silhouette && <StateSilhouette silhouette={silhouette} fill={silhouetteFill} className="h-full w-full" />}
         </div>
-        <div className={`text-sm font-medium tabular-nums px-2.5 py-1 rounded-full flex-shrink-0 ${pillClass}`}>
-          {pillLabel}
-        </div>
+        {pill('hidden sm:block')}
       </div>
     </Link>
   );
