@@ -60,7 +60,7 @@ window.matchMedia = (media) => ({
 });
 window.scrollTo = () => {};
 window.Element.prototype.scrollIntoView = () => {};
-window.IntersectionObserver = NoopObserver;
+delete window.IntersectionObserver; // what waits to be scrolled to (LoadWhenNear) then loads at once
 window.ResizeObserver = NoopObserver;
 window.fetch = fetchFromDist;
 
@@ -74,7 +74,6 @@ const GLOBALS = {
   sessionStorage: window.sessionStorage,
   fetch: fetchFromDist,
   matchMedia: window.matchMedia,
-  IntersectionObserver: NoopObserver,
   ResizeObserver: NoopObserver,
   MutationObserver: window.MutationObserver,
   requestAnimationFrame: window.requestAnimationFrame.bind(window),
