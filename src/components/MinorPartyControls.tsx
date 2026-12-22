@@ -227,7 +227,7 @@ export function MinorPartyControls({ slot, state, onChange, onRemove }: Props) {
           aria-label="Draw bias slider (0 = all from R, 1 = all from D)"
           className="w-full accent-stone-900"
         />
-        <div className="flex justify-between text-[10px] text-stone-400 mt-0.5">
+        <div className="flex justify-between text-[10px] text-stone-500 mt-0.5">
           <span>← All from R</span>
           <span>Symmetric</span>
           <span>All from D →</span>

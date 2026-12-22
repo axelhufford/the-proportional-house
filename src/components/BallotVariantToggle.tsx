@@ -55,7 +55,7 @@ export function BallotVariantToggle({ variants, value, onChange }: Props) {
               ].join(' ')}
             >
               {v.short_label}
-              <span className={`ml-1.5 tabular-nums ${isActive ? 'text-white/75' : 'text-stone-400'}`}>
+              <span className={`ml-1.5 tabular-nums ${isActive ? 'text-white/75' : 'text-stone-500'}`}>
                 {fmtMargin(v.margin)}
               </span>
             </button>

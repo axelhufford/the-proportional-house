@@ -198,7 +198,7 @@ export function NationalSummary({
     <span className="inline-flex items-baseline gap-2 flex-wrap">
       {extendedParties.map((p, i) => (
         <span key={p.party.id} className="inline-flex items-baseline gap-2">
-          {i > 0 && <span className="text-stone-400 text-base">·</span>}
+          {i > 0 && <span className="text-stone-500 text-base">·</span>}
           <span style={{ color: p.party.color }}>
             {displayName(p.party)} {p.seats}
             <Pct value={formatSeatPct(p.seats, projectedTotal)} />
@@ -208,11 +208,11 @@ export function NationalSummary({
     </span>
   ) : (
     <>
-      <span className="text-blue-700">
+      <span className="text-dem">
         D {projectedD}<Pct value={formatSeatPct(projectedD, projectedTotal)} />
       </span>
-      <span className="text-stone-400"> · </span>
-      <span className="text-red-700">
+      <span className="text-stone-500"> · </span>
+      <span className="text-rep">
         R {projectedR}<Pct value={formatSeatPct(projectedR, projectedTotal)} />
       </span>
     </>
@@ -220,12 +220,12 @@ export function NationalSummary({
 
   const actualValue = (
     <>
-      <span className="text-blue-700">
+      <span className="text-dem">
         D {national.actual.d_seats}
         <Pct value={formatSeatPct(national.actual.d_seats, actualTotal)} />
       </span>
-      <span className="text-stone-400"> · </span>
-      <span className="text-red-700">
+      <span className="text-stone-500"> · </span>
+      <span className="text-rep">
         R {national.actual.r_seats}
         <Pct value={formatSeatPct(national.actual.r_seats, actualTotal)} />
       </span>
@@ -257,7 +257,7 @@ export function NationalSummary({
         const delta = p.seats - base;
         return (
           <span key={p.party.id} className="inline-flex items-baseline gap-1">
-            {i > 0 && <span className="text-stone-400 text-sm">·</span>}
+            {i > 0 && <span className="text-stone-500 text-sm">·</span>}
             <span className="text-stone-500 text-xs uppercase tracking-wider">{displayName(p.party)}</span>
             <span className="font-semibold" style={{ color: delta === 0 ? '#888780' : p.party.color }}>
               {delta > 0 ? '+' : ''}{delta}
@@ -269,7 +269,7 @@ export function NationalSummary({
   ) : dGain === 0 ? (
     <span className="text-stone-500">±0</span>
   ) : (
-    <span className={dGain > 0 ? 'text-blue-700' : 'text-red-700'}>
+    <span className={dGain > 0 ? 'text-dem' : 'text-rep'}>
       {dGain > 0 ? '+' : ''}{dGain} D / {dGain > 0 ? '−' : '+'}{Math.abs(dGain)} R
     </span>
   );
@@ -336,7 +336,7 @@ export function NationalSummary({
                 {' · '}<Term id="baseline-2024">2024 baseline</Term>:{' '}
                 <span className="font-medium text-stone-700">{baselineLabel}</span>
                 {' · '}<Term id="swing">Swing</Term> applied:{' '}
-                <span className={meta.swing >= 0 ? 'font-medium text-blue-700' : 'font-medium text-red-700'}>
+                <span className={meta.swing >= 0 ? 'font-medium text-dem' : 'font-medium text-rep'}>
                   {meta.swing >= 0 ? '+' : ''}{meta.swing.toFixed(1)} pts toward {meta.swing >= 0 ? 'D' : 'R'}
                 </span>
                 {' · '}Method:{' '}
@@ -353,7 +353,7 @@ export function NationalSummary({
                 {' · '}<Term id="baseline-2024">2024 baseline</Term>:{' '}
                 <span className="font-medium text-stone-700">{baselineLabel}</span>
                 {' · '}<Term id="swing">Swing</Term> applied:{' '}
-                <span className={meta.swing >= 0 ? 'font-medium text-blue-700' : 'font-medium text-red-700'}>
+                <span className={meta.swing >= 0 ? 'font-medium text-dem' : 'font-medium text-rep'}>
                   {meta.swing >= 0 ? '+' : ''}{meta.swing.toFixed(1)} pts toward {meta.swing >= 0 ? 'D' : 'R'}
                 </span>
                 {' · '}Method:{' '}
@@ -386,7 +386,7 @@ export function NationalSummary({
             {copied ? 'Copied!' : 'Copy link'}
           </button>
           {inExtendedSandbox ? (
-            <span className="text-xs text-stone-400 italic self-center pr-2">
+            <span className="text-xs text-stone-500 italic self-center pr-2">
               Share &amp; export use the canonical two-party Pure PR projection.
             </span>
           ) : null}
@@ -488,6 +488,6 @@ function ScoreCell({
 function Pct({ value }: { value: string }) {
   if (!value) return null;
   return (
-    <span className="ml-1.5 text-sm font-normal text-stone-400 tabular-nums">{value}</span>
+    <span className="ml-1.5 text-sm font-normal text-stone-500 tabular-nums">{value}</span>
   );
 }

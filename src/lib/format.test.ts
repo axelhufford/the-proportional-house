@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fmtMargin, formatSeatPct } from './format';
+import { fmtMargin, fmtSigned, fmtSwing, formatSeatPct, seatCount } from './format';
 
 describe('formatSeatPct', () => {
   it('returns empty string when total is zero', () => {
@@ -84,5 +84,31 @@ describe('fmtMargin', () => {
         expect(fmtMargin(m, digits)).toBe('Tie');
       }
     }
+  });
+});
+
+describe('fmtSigned', () => {
+  it('uses a true minus sign, never a hyphen', () => {
+    expect(fmtSigned(3)).toBe('+3');
+    expect(fmtSigned(-10)).toBe('−10');
+    expect(fmtSigned(0)).toBe('0');
+    expect(fmtSigned(-0.004, 2)).toBe('0.00');
+    expect(fmtSigned(-0.28, 2)).toBe('−0.28');
+  });
+});
+
+describe('fmtSwing', () => {
+  it('states the direction once, with no sign', () => {
+    expect(fmtSwing(11.44)).toBe('11.4 pts toward D');
+    expect(fmtSwing(-2.6)).toBe('2.6 pts toward R');
+    expect(fmtSwing(-0.04)).toBe('no swing');
+  });
+});
+
+describe('seatCount', () => {
+  it('uses the singular for one', () => {
+    expect(seatCount(1)).toBe('1 seat');
+    expect(seatCount(2)).toBe('2 seats');
+    expect(seatCount(0)).toBe('0 seats');
   });
 });

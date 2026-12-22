@@ -67,7 +67,7 @@ export function MapLegend({ mode, sandboxPayload, resultsNote, caption }: Props)
                 aria-hidden
               />
               <span className="text-stone-700">{p.party.label}</span>
-              <span className="text-stone-400 tabular-nums">
+              <span className="text-stone-500 tabular-nums">
                 {p.seats} seats {formatSeatPct(p.seats, totalSeats)}
               </span>
             </span>
@@ -95,7 +95,7 @@ export function MapLegend({ mode, sandboxPayload, resultsNote, caption }: Props)
       />
       <div className="mt-1.5 flex justify-between text-xs text-stone-600 tabular-nums">
         <span>{labels.left}</span>
-        <span className="text-stone-400">{labels.center}</span>
+        <span className="text-stone-500">{labels.center}</span>
         <span>{labels.right}</span>
       </div>
       <p className="mt-1.5 text-xs text-stone-500">{caption ?? labels.caption}</p>

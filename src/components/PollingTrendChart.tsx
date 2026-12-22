@@ -189,7 +189,7 @@ function PollTooltipCard({ point }: { point: ChartPoint }) {
       <div className="text-stone-600">
         {fmtDate(point.ts)} · n={point.sample_size.toLocaleString()} {point.population}
       </div>
-      <div className={point.margin >= 0 ? 'text-blue-700 font-medium' : 'text-red-700 font-medium'}>
+      <div className={point.margin >= 0 ? 'text-dem font-medium' : 'text-rep font-medium'}>
         {fmtMargin(point.margin)}
       </div>
     </div>

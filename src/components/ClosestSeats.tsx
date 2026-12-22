@@ -18,8 +18,8 @@ interface Props {
  */
 export function ClosestSeats({ flips, currentMargin, onSelectState }: Props) {
   const columns: { direction: 'D' | 'R'; heading: string; color: string }[] = [
-    { direction: 'D', heading: 'Toward Democrats', color: 'text-blue-700' },
-    { direction: 'R', heading: 'Toward Republicans', color: 'text-red-700' },
+    { direction: 'D', heading: 'Toward Democrats', color: 'text-dem' },
+    { direction: 'R', heading: 'Toward Republicans', color: 'text-rep' },
   ];
 
   return (
@@ -38,7 +38,7 @@ export function ClosestSeats({ flips, currentMargin, onSelectState }: Props) {
                 <div key={direction}>
                   <div className={`text-xs font-medium ${color}`}>{heading}</div>
                   {rows.length === 0 ? (
-                    <p className="mt-1 text-xs text-stone-400 italic">No seat within ±15 pts.</p>
+                    <p className="mt-1 text-xs text-stone-500 italic">No seat within ±15 pts.</p>
                   ) : (
                     <ul className="mt-1 space-y-0.5">
                       {rows.map((f) => {

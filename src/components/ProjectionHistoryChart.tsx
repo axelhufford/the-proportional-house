@@ -90,16 +90,16 @@ function HistTooltip({ active, payload }: { active?: boolean; payload?: TooltipE
           return (
             <div key={e.dataKey}>
               <span className="font-medium" style={{ color: e.color }}>{label}</span>{' '}
-              <span className="text-blue-700">D {e.value}</span>
-              <span className="text-stone-400"> · </span>
-              <span className="text-red-700">R {TOTAL_SEATS - e.value}</span>
+              <span className="text-dem">D {e.value}</span>
+              <span className="text-stone-500"> · </span>
+              <span className="text-rep">R {TOTAL_SEATS - e.value}</span>
             </div>
           );
         })}
       </div>
       <div className="text-stone-500 mt-0.5">Generic ballot: {fmtMargin(row.margin)}</div>
       {row.reconstructed && (
-        <div className="mt-0.5 text-stone-400 italic">Reconstructed from poll archive</div>
+        <div className="mt-0.5 text-stone-500 italic">Reconstructed from poll archive</div>
       )}
       {row.final && (
         <div className="mt-0.5 font-medium text-stone-700">Final pre-election projection</div>

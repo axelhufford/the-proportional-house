@@ -303,9 +303,9 @@ function DelegationDotMapInner({ topology, title, proportional, actual, onSelect
                       {set.rowLabel}
                     </dt>
                     <dd className={`tabular-nums ${active ? 'font-medium' : 'text-stone-500'}`}>
-                      <span className={active ? 'text-blue-700' : ''}>D {del.d}</span>
+                      <span className={active ? 'text-dem' : ''}>D {del.d}</span>
                       {' · '}
-                      <span className={active ? 'text-red-700' : ''}>R {del.r}</span>
+                      <span className={active ? 'text-rep' : ''}>R {del.r}</span>
                       {del.other > 0 && ` · ${del.other} other`}
                       {del.vacant > 0 && ` · ${del.vacant} ${set.vacantLabel ?? 'vacant'}`}
                     </dd>
@@ -360,8 +360,8 @@ function DelegationDotMapInner({ topology, title, proportional, actual, onSelect
 }
 
 const COUNT_CLASS: Record<SeatKind, string> = {
-  D: 'text-blue-700',
-  R: 'text-red-700',
+  D: 'text-dem',
+  R: 'text-rep',
   other: 'text-stone-700',
   vacant: 'text-stone-700',
 };

@@ -172,16 +172,16 @@ export function Circuits() {
                           <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: colors[c.id] }} />
                           <span className="text-stone-800">{c.label}</span>
                         </span>
-                        <span className="block text-[11px] text-stone-400 ml-[18px]">{c.states.join(' · ')}</span>
+                        <span className="block text-[11px] text-stone-500 ml-[18px]">{c.states.join(' · ')}</span>
                       </td>
                       <td className="py-1.5 px-2 text-right tabular-nums text-stone-700">{fmt(c.population)}</td>
                       <td className="py-1.5 px-2 text-right tabular-nums text-stone-700">
                         {judges}
-                        {showSeniors && <span className="block text-[11px] text-stone-400">{c.active_judges} + {c.senior_judges}</span>}
+                        {showSeniors && <span className="block text-[11px] text-stone-500">{c.active_judges} + {c.senior_judges}</span>}
                       </td>
                       <td className="py-1.5 pl-2 text-right tabular-nums text-stone-700">
                         {ppj ? fmt(ppj) : '—'}
-                        {isDC && <span className="block text-[11px] text-stone-400">federal-gov docket</span>}
+                        {isDC && <span className="block text-[11px] text-stone-500">federal-gov docket</span>}
                       </td>
                     </tr>
                   );
@@ -192,7 +192,7 @@ export function Circuits() {
         </div>
       </Reveal>
 
-      <footer className="mt-6 text-xs text-stone-400 leading-relaxed max-w-3xl">
+      <footer className="mt-6 text-xs text-stone-500 leading-relaxed max-w-3xl">
         <p>
           Circuit composition: {data.meta.composition_source}. Authorized active judgeships: {data.meta.judgeships_source}.
           Senior judges: {data.meta.senior_judges_source} (current as of {data.meta.senior_judges_as_of}).

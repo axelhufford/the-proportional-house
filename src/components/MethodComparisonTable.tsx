@@ -134,7 +134,7 @@ export function MethodComparisonTable({
                       >
                         {seats}
                         {seats > 0 && (
-                          <span className="ml-1 text-[11px] font-normal text-stone-400">
+                          <span className="ml-1 text-[11px] font-normal text-stone-500">
                             {formatSeatPct(seats, actualTotal)}
                           </span>
                         )}
@@ -199,7 +199,7 @@ export function MethodComparisonTable({
                       >
                         {p.seats}
                         {p.seats > 0 && (
-                          <span className="ml-1 text-[11px] font-normal text-stone-400">
+                          <span className="ml-1 text-[11px] font-normal text-stone-500">
                             {formatSeatPct(p.seats, total)}
                           </span>
                         )}

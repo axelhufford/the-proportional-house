@@ -49,17 +49,17 @@ export function ProjectionScorecard({ results }: Props) {
         <div className="rounded-lg bg-stone-50 border border-stone-200 px-3 py-2">
           <dt className="text-[11px] uppercase tracking-wider text-stone-500">Final projection, under PR</dt>
           <dd className="mt-0.5 tabular-nums">
-            <span className="text-blue-700 font-semibold">D {vs.final_projected_pr.d_seats}</span>
+            <span className="text-dem font-semibold">D {vs.final_projected_pr.d_seats}</span>
             {' · '}
-            <span className="text-red-700 font-semibold">R {vs.final_projected_pr.r_seats}</span>
+            <span className="text-rep font-semibold">R {vs.final_projected_pr.r_seats}</span>
           </dd>
         </div>
         <div className="rounded-lg bg-stone-50 border border-stone-200 px-3 py-2">
           <dt className="text-[11px] uppercase tracking-wider text-stone-500">{vs.provisional ? 'Votes counted' : 'Certified vote'}, under PR</dt>
           <dd className="mt-0.5 tabular-nums">
-            <span className="text-blue-700 font-semibold">D {vs.pr_on_counted_votes.d_seats}</span>
+            <span className="text-dem font-semibold">D {vs.pr_on_counted_votes.d_seats}</span>
             {' · '}
-            <span className="text-red-700 font-semibold">R {vs.pr_on_counted_votes.r_seats}</span>
+            <span className="text-rep font-semibold">R {vs.pr_on_counted_votes.r_seats}</span>
             {vs.pr_on_counted_votes.pending_seats > 0 && (
               <span className="text-stone-500"> · {vs.pr_on_counted_votes.pending_seats} pending</span>
             )}

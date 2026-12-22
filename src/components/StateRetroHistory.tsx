@@ -39,7 +39,7 @@ export function StateRetroHistory({ points }: { points: StateRetroPoint[] }) {
                   aria-hidden="true"
                 />
               </div>
-              <span className="text-[11px] text-stone-400 tabular-nums leading-none">{p.year}</span>
+              <span className="text-[11px] text-stone-500 tabular-nums leading-none">{p.year}</span>
             </div>
           );
         })}

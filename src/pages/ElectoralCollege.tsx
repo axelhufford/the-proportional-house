@@ -244,7 +244,7 @@ export function ElectoralCollege() {
             );
           })}
         </div>
-        <p className="mt-1.5 text-xs text-stone-400">
+        <p className="mt-1.5 text-xs text-stone-500">
           <span className="inline-block w-2 h-2 rounded-full bg-amber-500 align-middle" /> marks cycles
           with no 270 majority under proportional allocation.
         </p>
@@ -258,7 +258,7 @@ export function ElectoralCollege() {
               <h2 className="font-serif text-2xl text-brand-navy">{year}</h2>
               <p className="text-sm text-stone-500 mt-0.5">
                 Actual result:{' '}
-                <span className={actualWinnerD ? 'text-blue-700' : 'text-red-700'}>
+                <span className={actualWinnerD ? 'text-dem' : 'text-rep'}>
                   {actualWinnerD ? 'Democratic' : 'Republican'} win
                 </span>{' '}
                 — {aD} D / {aR} R (winner-take-all)
@@ -268,7 +268,7 @@ export function ElectoralCollege() {
               <ViewToggle value={hemiView} onChange={setHemiView} label="Hemicycle: proportional or actual" />
               {hemiView === 'proportional' && (
                 <div className="flex items-center gap-1 text-xs" role="group" aria-label="Allocation method">
-                  <span className="text-stone-400 mr-0.5">Method</span>
+                  <span className="text-stone-500 mr-0.5">Method</span>
                   {METHODS.map((m) => (
                     <button
                       key={m.id}
@@ -292,7 +292,7 @@ export function ElectoralCollege() {
           {hemiView === 'actual' ? (
             <div className="mt-4 rounded-lg bg-stone-50 border border-stone-200 px-4 py-3">
               <p className="text-stone-800">
-                <span className={(actualWinnerD ? 'text-blue-700' : 'text-red-700') + ' font-semibold'}>
+                <span className={(actualWinnerD ? 'text-dem' : 'text-rep') + ' font-semibold'}>
                   {actualWinnerD ? dName : rName}
                 </span>{' '}
                 won the Electoral College with {actualWinnerD ? aD : aR} electoral votes ({actualWinnerD ? rName : dName}{' '}
@@ -357,7 +357,7 @@ export function ElectoralCollege() {
                 <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: c.color }} aria-hidden="true" />
                 <span className="text-stone-700">{c.name}</span>
                 <span className="font-semibold tabular-nums text-stone-900">{c.electors}</span>
-                {c.party === 'O' && <span className="text-xs text-stone-400">({partyName(c.party)})</span>}
+                {c.party === 'O' && <span className="text-xs text-stone-500">({partyName(c.party)})</span>}
               </span>
             ))}
           </div>
@@ -390,7 +390,7 @@ export function ElectoralCollege() {
         </div>
       </Reveal>
 
-      <footer className="mt-6 text-xs text-stone-400 leading-relaxed max-w-3xl">
+      <footer className="mt-6 text-xs text-stone-500 leading-relaxed max-w-3xl">
         <p>
           Sources: {payload.meta.sources['1976-1996']}; {payload.meta.sources['2000-2024']}; electoral
           votes from the {payload.meta.sources['electoral_votes']}. Winner-take-all over this data
@@ -500,7 +500,7 @@ function ECMap({ topology, states, view }: { topology: Topology; states: Compute
           {view === 'actual' ? (
             <div className="mt-1 text-stone-700">
               Won by{' '}
-              <span className={hovered.actual_winner_party === 'D' ? 'text-blue-700 font-medium' : 'text-red-700 font-medium'}>
+              <span className={hovered.actual_winner_party === 'D' ? 'text-dem font-medium' : 'text-rep font-medium'}>
                 {hovered.actual_winner_party === 'D' ? 'Democrat' : hovered.actual_winner_party === 'R' ? 'Republican' : '—'}
               </span>
             </div>
@@ -547,7 +547,7 @@ function ECTable({ states }: { states: ComputedState[] }) {
                   .join(' · ')}
               </td>
               <td className="py-1.5 pl-2">
-                <span className={s.actual_winner_party === 'D' ? 'text-blue-700' : s.actual_winner_party === 'R' ? 'text-red-700' : 'text-stone-600'}>
+                <span className={s.actual_winner_party === 'D' ? 'text-dem' : s.actual_winner_party === 'R' ? 'text-rep' : 'text-stone-600'}>
                   {s.actual_winner_party === 'D' ? 'D' : s.actual_winner_party === 'R' ? 'R' : '—'} sweep
                 </span>
               </td>

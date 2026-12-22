@@ -205,7 +205,7 @@ export function About() {
                 <span>{faq.q}</span>
                 <span
                   aria-hidden="true"
-                  className="text-stone-400 transition-transform group-open:rotate-45 text-xl leading-none"
+                  className="text-stone-500 transition-transform group-open:rotate-45 text-xl leading-none"
                 >
                   +
                 </span>

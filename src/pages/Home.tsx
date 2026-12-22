@@ -1430,7 +1430,7 @@ function HomeView({ onMetaChange }: HomeProps) {
               <div className="sm:text-right">
                 <div
                   className={`text-2xl font-semibold tabular-nums ${
-                    pollMargin >= 0 ? 'text-blue-700' : 'text-red-700'
+                    pollMargin >= 0 ? 'text-dem' : 'text-rep'
                   }`}
                 >
                   {pollLabel}

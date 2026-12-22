@@ -432,13 +432,13 @@ export function StateDetailContent({
         {liveDiffers && liveState && (
           <div className="text-xs text-stone-600 -mt-1">
             <span className="font-medium text-stone-700">Today:</span>{' '}
-            <span className="text-blue-700">D {liveState.d_seats}</span>
-            <span className="text-stone-400"> · </span>
-            <span className="text-red-700">R {liveState.r_seats}</span>
+            <span className="text-dem">D {liveState.d_seats}</span>
+            <span className="text-stone-500"> · </span>
+            <span className="text-rep">R {liveState.r_seats}</span>
             {liveState.other_seats > 0 && <> · {liveState.other_seats} other</>}
             {liveState.vacant > 0 && (
               <>
-                <span className="text-stone-400"> · </span>
+                <span className="text-stone-500"> · </span>
                 <span className="text-stone-700">
                   {liveState.vacant} vacant
                 </span>
@@ -483,7 +483,7 @@ export function StateDetailContent({
           dGain !== 0 && !(result && result.as_elected.uncalled_seats > 0) && (
             <div className="text-sm">
               Under {methodLabel} this state{' '}
-              <span className={dGain > 0 ? 'text-blue-700 font-medium' : 'text-red-700 font-medium'}>
+              <span className={dGain > 0 ? 'text-dem font-medium' : 'text-rep font-medium'}>
                 {dGain > 0 ? `gains ${dGain} D seat${Math.abs(dGain) === 1 ? '' : 's'}`
                            : `gains ${Math.abs(dGain)} R seat${Math.abs(dGain) === 1 ? '' : 's'}`}
               </span>{' '}
@@ -545,10 +545,10 @@ export function StateDetailContent({
               const swingLabel = `${stateSwing >= 0 ? '+' : ''}${stateSwing.toFixed(1)} pts toward ${stateSwing >= 0 ? 'D' : 'R'}`;
               return (
                 <>
-                  Swing applied to this state: <span className={stateSwing >= 0 ? 'font-medium text-blue-700' : 'font-medium text-red-700'}>{swingLabel}</span>
+                  Swing applied to this state: <span className={stateSwing >= 0 ? 'font-medium text-dem' : 'font-medium text-rep'}>{swingLabel}</span>
                   {showMultiplier && (
                     <>
-                      {' '}<span className="text-stone-400">
+                      {' '}<span className="text-stone-500">
                         (national swing {meta.swing >= 0 ? '+' : ''}{meta.swing.toFixed(1)} × elasticity {elasticity.toFixed(2)}×)
                       </span>
                     </>
@@ -573,19 +573,19 @@ export function StateDetailContent({
                 <thead className="text-stone-500 text-left">
                   <tr>
                     <th className="py-1 pr-3">÷</th>
-                    <th className="py-1 pr-3 text-blue-700">D</th>
-                    <th className="py-1 pr-3 text-red-700">R</th>
+                    <th className="py-1 pr-3 text-dem">D</th>
+                    <th className="py-1 pr-3 text-rep">R</th>
                   </tr>
                 </thead>
                 <tbody>
                   {quotients.map((row) => (
                     <tr key={row.divisor} className="border-t border-stone-100">
                       <td className="py-1 pr-3 text-stone-500">{row.divisor}</td>
-                      <td className={`py-1 pr-3 ${row.d_wins ? 'font-semibold text-blue-700' : 'text-stone-400'}`}>
+                      <td className={`py-1 pr-3 ${row.d_wins ? 'font-semibold text-dem' : 'text-stone-500'}`}>
                         {row.d_quotient.toFixed(0)}
                         {row.d_wins && ' ✓'}
                       </td>
-                      <td className={`py-1 pr-3 ${row.r_wins ? 'font-semibold text-red-700' : 'text-stone-400'}`}>
+                      <td className={`py-1 pr-3 ${row.r_wins ? 'font-semibold text-rep' : 'text-stone-500'}`}>
                         {row.r_quotient.toFixed(0)}
                         {row.r_wins && ' ✓'}
                       </td>
@@ -616,7 +616,7 @@ export function StateDetailContent({
                 const label = delta === 0 ? '±0' : delta > 0 ? `+${delta} D` : `+${Math.abs(delta)} R`;
                 const labelClass = delta === 0
                   ? 'text-stone-500'
-                  : delta > 0 ? 'text-blue-700' : 'text-red-700';
+                  : delta > 0 ? 'text-dem' : 'text-rep';
                 return (
                   <Link
                     key={s.fips}
@@ -685,9 +685,9 @@ function ShareBlock({ heading, d, r }: { heading: string; d: number; r: number }
     <div>
       <div className="text-xs text-stone-500">{heading}</div>
       <div className="mt-1 tabular-nums">
-        <span className="text-blue-700 font-medium">{(d * 100).toFixed(1)}%</span>
-        <span className="text-stone-400"> · </span>
-        <span className="text-red-700 font-medium">{(r * 100).toFixed(1)}%</span>
+        <span className="text-dem font-medium">{(d * 100).toFixed(1)}%</span>
+        <span className="text-stone-500"> · </span>
+        <span className="text-rep font-medium">{(r * 100).toFixed(1)}%</span>
       </div>
     </div>
   );

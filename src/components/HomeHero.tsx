@@ -95,7 +95,7 @@ export function HomeHero({
   // All three views frame PR's effect as a shift *toward* a party, so the
   // highlighted phrase is colored by that party: blue when PR helps Democrats
   // (dGain > 0), red when it helps Republicans (dGain < 0).
-  const towardColor = dGain > 0 ? 'text-blue-700' : dGain < 0 ? 'text-red-700' : 'text-stone-700';
+  const towardColor = dGain > 0 ? 'text-dem' : dGain < 0 ? 'text-rep' : 'text-stone-700';
   const seats = (n: number) => (n === 1 ? 'seat' : 'seats');
   // Zero is neither direction. Without this branch a dead-even swing read
   // "+0 seats toward Republicans" in red — the rest of the app (RankingRow,
@@ -103,7 +103,7 @@ export function HomeHero({
   const towardWord = (v: number) =>
     v > 0 ? 'toward Democrats' : v < 0 ? 'toward Republicans' : 'in either direction';
   const swingColor = (v: number) =>
-    v > 0 ? 'text-blue-700' : v < 0 ? 'text-red-700' : 'text-stone-700';
+    v > 0 ? 'text-dem' : v < 0 ? 'text-rep' : 'text-stone-700';
   const towardParty = dGain > 0 ? 'Democrats' : 'Republicans';
   const animatedGain = useCountUp(absGain);
 
@@ -428,11 +428,11 @@ function WeeklyDeltaChip({ delta }: { delta: WeeklyDelta }) {
   if (delta.seatDelta > 0) {
     visible = `▲ D+${n} ${seats} since last week ${marginPart}`;
     srText = `Democrats gained ${n} ${seats} in the proportional projection since last week; the generic-ballot margin moved from ${fromLabel} to ${toLabel}.`;
-    color = 'text-blue-700';
+    color = 'text-dem';
   } else if (delta.seatDelta < 0) {
     visible = `▲ R+${n} ${seats} since last week ${marginPart}`;
     srText = `Republicans gained ${n} ${seats} in the proportional projection since last week; the generic-ballot margin moved from ${fromLabel} to ${toLabel}.`;
-    color = 'text-red-700';
+    color = 'text-rep';
   } else {
     visible = `No seat change since last week ${marginPart}`;
     srText = `No change in projected seats since last week; the generic-ballot margin is ${toLabel}.`;

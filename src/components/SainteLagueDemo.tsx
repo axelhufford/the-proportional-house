@@ -55,16 +55,16 @@ export function SainteLagueDemo() {
           label="Allocation"
           value={
             <span>
-              <span className="text-blue-700 font-semibold">
+              <span className="text-dem font-semibold">
                 D {allocation.d_seats}
-                <span className="ml-1 text-xs font-normal text-stone-400 tabular-nums">
+                <span className="ml-1 text-xs font-normal text-stone-500 tabular-nums">
                   {formatSeatPct(allocation.d_seats, seats)}
                 </span>
               </span>
-              <span className="text-stone-400"> · </span>
-              <span className="text-red-700 font-semibold">
+              <span className="text-stone-500"> · </span>
+              <span className="text-rep font-semibold">
                 R {allocation.r_seats}
-                <span className="ml-1 text-xs font-normal text-stone-400 tabular-nums">
+                <span className="ml-1 text-xs font-normal text-stone-500 tabular-nums">
                   {formatSeatPct(allocation.r_seats, seats)}
                 </span>
               </span>
@@ -87,19 +87,19 @@ export function SainteLagueDemo() {
             <thead className="text-stone-500 text-left">
               <tr>
                 <th className="py-1 pr-3">÷</th>
-                <th className="py-1 pr-3 text-blue-700">D quotient</th>
-                <th className="py-1 pr-3 text-red-700">R quotient</th>
+                <th className="py-1 pr-3 text-dem">D quotient</th>
+                <th className="py-1 pr-3 text-rep">R quotient</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((row) => (
                 <tr key={row.divisor} className="border-t border-stone-100">
                   <td className="py-1 pr-3 text-stone-500">{row.divisor}</td>
-                  <td className={`py-1 pr-3 ${row.d_wins ? 'font-semibold text-blue-700' : 'text-stone-400'}`}>
+                  <td className={`py-1 pr-3 ${row.d_wins ? 'font-semibold text-dem' : 'text-stone-500'}`}>
                     {row.d_quotient.toFixed(2)}
                     {row.d_wins && ' ✓'}
                   </td>
-                  <td className={`py-1 pr-3 ${row.r_wins ? 'font-semibold text-red-700' : 'text-stone-400'}`}>
+                  <td className={`py-1 pr-3 ${row.r_wins ? 'font-semibold text-rep' : 'text-stone-500'}`}>
                     {row.r_quotient.toFixed(2)}
                     {row.r_wins && ' ✓'}
                   </td>

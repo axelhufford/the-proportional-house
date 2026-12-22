@@ -20,10 +20,10 @@ interface Row {
 }
 
 function shiftText(shift: number): { text: string; color: string } {
-  if (shift === 0) return { text: '—', color: 'text-stone-400' };
+  if (shift === 0) return { text: '—', color: 'text-stone-500' };
   return shift > 0
-    ? { text: `+${shift} D`, color: 'text-blue-700' }
-    : { text: `+${Math.abs(shift)} R`, color: 'text-red-700' };
+    ? { text: `+${shift} D`, color: 'text-dem' }
+    : { text: `+${Math.abs(shift)} R`, color: 'text-rep' };
 }
 
 export function StateTable({ states }: { states: StateProjection[] }) {
@@ -98,7 +98,7 @@ export function StateTable({ states }: { states: StateProjection[] }) {
         className="inline-flex items-center gap-1 font-medium text-stone-600 hover:text-brand-navy transition-colors"
       >
         {label}
-        <span aria-hidden="true" className="text-stone-400 text-[10px]">
+        <span aria-hidden="true" className="text-stone-500 text-[10px]">
           {sort.key === col ? (sort.dir === 'asc' ? '▲' : '▼') : '↕'}
         </span>
       </button>
@@ -151,7 +151,7 @@ export function StateTable({ states }: { states: StateProjection[] }) {
                       >
                         {s.name}
                       </Link>
-                      <span className="ml-1.5 text-xs uppercase tracking-wider text-stone-400">{s.code}</span>
+                      <span className="ml-1.5 text-xs uppercase tracking-wider text-stone-500">{s.code}</span>
                     </th>
                     <td className="px-3 py-2 text-right text-stone-700">{s.seats}</td>
                     <td className="px-3 py-2 whitespace-nowrap">

@@ -31,7 +31,7 @@ export function ResultsHero({ results }: Props) {
   const dGain = pr.d_seats - el.d_seats;
   const absGain = Math.abs(dGain);
   const seats = (n: number) => (n === 1 ? 'seat' : 'seats');
-  const towardColor = dGain > 0 ? 'text-blue-700' : dGain < 0 ? 'text-red-700' : 'text-stone-700';
+  const towardColor = dGain > 0 ? 'text-dem' : dGain < 0 ? 'text-rep' : 'text-stone-700';
   const reporting = results.states.filter((s) => s.under_pr !== null).length;
 
   // The seat chart shows either the House under PR of the votes counted or the
@@ -130,8 +130,8 @@ export function ResultsHero({ results }: Props) {
             <>
               <p className="text-base sm:text-lg text-stone-800 leading-relaxed">
                 Votes are being counted. Races called so far:{' '}
-                <strong className="text-blue-700">Democrats {el.d_seats}</strong>,{' '}
-                <strong className="text-red-700">Republicans {el.r_seats}</strong>
+                <strong className="text-dem">Democrats {el.d_seats}</strong>,{' '}
+                <strong className="text-rep">Republicans {el.r_seats}</strong>
                 {el.other_seats ? `, other ${el.other_seats}` : ''}, with{' '}
                 <strong>{el.uncalled_seats} of 435</strong> not yet called
                 {reporting < 50 ? (
@@ -140,8 +140,8 @@ export function ResultsHero({ results }: Props) {
                   </>
                 ) : null}
                 . Allocated proportionally, the vote counted so far gives{' '}
-                <strong className="text-blue-700">D {pr.d_seats}</strong> ·{' '}
-                <strong className="text-red-700">R {pr.r_seats}</strong>
+                <strong className="text-dem">D {pr.d_seats}</strong> ·{' '}
+                <strong className="text-rep">R {pr.r_seats}</strong>
                 {pr.pending_seats ? `, with ${pr.pending_seats} seats in states not yet reporting` : ''}.
               </p>
               <p className="mt-3 text-sm text-stone-600 leading-relaxed">

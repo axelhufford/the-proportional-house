@@ -93,7 +93,7 @@ export function StateSearch() {
         placeholder="Jump to state…"
         autoComplete="off"
         spellCheck="false"
-        className="w-full sm:w-44 min-w-0 px-3 py-1.5 text-sm rounded-full border border-stone-300 bg-white text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-brand-navy focus:ring-1 focus:ring-brand-navy"
+        className="w-full sm:w-44 min-w-0 px-3 py-1.5 text-sm rounded-full border border-stone-300 bg-white text-stone-800 placeholder:text-stone-500 focus:outline-none focus:border-brand-navy focus:ring-1 focus:ring-brand-navy"
       />
       <datalist id="state-search-list">
         {states?.map((s) => (

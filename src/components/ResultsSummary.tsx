@@ -42,9 +42,9 @@ export function ResultsSummary({ results, composition }: Props) {
             label={meta.all_certified ? `Under PR (${meta.cycle} vote)` : `Under PR (${meta.cycle} votes counted)`}
             value={
               <>
-                <span className="text-blue-700">D {pr.d_seats}</span>
-                <span className="text-stone-400"> · </span>
-                <span className="text-red-700">R {pr.r_seats}</span>
+                <span className="text-dem">D {pr.d_seats}</span>
+                <span className="text-stone-500"> · </span>
+                <span className="text-rep">R {pr.r_seats}</span>
               </>
             }
             bar={
@@ -88,7 +88,7 @@ export function ResultsSummary({ results, composition }: Props) {
                 dGain === 0 ? (
                   <span className="text-stone-500">±0</span>
                 ) : (
-                  <span className={dGain > 0 ? 'text-blue-700' : 'text-red-700'}>
+                  <span className={dGain > 0 ? 'text-dem' : 'text-rep'}>
                     {dGain > 0 ? '+' : ''}{dGain} D / {dGain > 0 ? '−' : '+'}{Math.abs(dGain)} R
                   </span>
                 )

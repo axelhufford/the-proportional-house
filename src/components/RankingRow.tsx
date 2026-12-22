@@ -63,7 +63,7 @@ export function RankingRow({ rank, state, caption, silhouette }: Props) {
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline gap-2 flex-wrap">
             <span className="font-medium text-stone-900">{state.name}</span>
-            <span className="text-xs uppercase tracking-wider text-stone-400">{state.code}</span>
+            <span className="text-xs uppercase tracking-wider text-stone-500">{state.code}</span>
             <span className="text-xs text-stone-500">· {state.seats} {state.seats === 1 ? 'seat' : 'seats'}</span>
           </div>
           {caption && <div className="text-xs text-stone-500 mt-0.5">{caption}</div>}

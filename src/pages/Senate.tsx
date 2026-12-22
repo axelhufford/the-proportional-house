@@ -110,7 +110,7 @@ export function Senate() {
                 className="w-full accent-brand-navy"
                 aria-label="Number of smallest states included"
               />
-              <div className="flex justify-between text-[11px] text-stone-400 mt-1">
+              <div className="flex justify-between text-[11px] text-stone-500 mt-1">
                 <span>1 state</span>
                 <span>50 states</span>
               </div>
@@ -233,7 +233,7 @@ export function Senate() {
         </section>
       </Reveal>
 
-      <footer className="mt-6 text-xs text-stone-400 leading-relaxed max-w-3xl">
+      <footer className="mt-6 text-xs text-stone-500 leading-relaxed max-w-3xl">
         <p>
           Source: {data.meta.source}. Populations are the {data.meta.census_year} Census resident counts. The
           District of Columbia and Puerto Rico have no senators and are excluded. This shows the structural cost

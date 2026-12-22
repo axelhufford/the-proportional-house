@@ -51,17 +51,17 @@ export function SeatStrip({ heading, parties, size = 'default' }: Props) {
       : 'mt-1 h-2 rounded-full bg-stone-100 overflow-hidden flex';
   const headingClass =
     size === 'compact'
-      ? 'text-[10px] uppercase tracking-wider text-stone-400'
+      ? 'text-[10px] uppercase tracking-wider text-stone-500'
       : 'text-xs text-stone-500';
-  const dotClass = size === 'compact' ? 'text-stone-300 text-xs' : 'text-stone-400 text-sm';
+  const dotClass = size === 'compact' ? 'text-stone-300 text-xs' : 'text-stone-500 text-sm';
   const gap = size === 'compact' ? 'gap-1.5' : 'gap-2';
   // Muted parenthetical % alongside the seat integer. Small + lower-contrast
   // so the integer still reads as the headline number; the share is a
   // secondary cue you can glance at without doing the division in your head.
   const pctClass =
     size === 'compact'
-      ? 'ml-1 text-[10px] font-normal text-stone-400 tabular-nums'
-      : 'ml-1 text-xs font-normal text-stone-400 tabular-nums';
+      ? 'ml-1 text-[10px] font-normal text-stone-500 tabular-nums'
+      : 'ml-1 text-xs font-normal text-stone-500 tabular-nums';
 
   // Numbers row: skip parties with 0 seats so the line doesn't get noisy
   // when a threshold zeroes a minor (sandbox extended).
@@ -72,7 +72,7 @@ export function SeatStrip({ heading, parties, size = 'default' }: Props) {
       {heading && <div className={headingClass}>{heading}</div>}
       <div className={`mt-1 flex items-baseline ${gap} flex-wrap`}>
         {visibleNumbers.length === 0 ? (
-          <span className="text-stone-400 text-sm">—</span>
+          <span className="text-stone-500 text-sm">—</span>
         ) : (
           visibleNumbers.map((p, i) => {
             const pct = formatSeatPct(p.seats, total);

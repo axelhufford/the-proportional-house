@@ -187,13 +187,13 @@ export function Sandbox({
       >
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <div className="text-2xl font-semibold tabular-nums">
-            <span className={genericBallot >= 0 ? 'text-blue-700' : 'text-red-700'}>
+            <span className={genericBallot >= 0 ? 'text-dem' : 'text-rep'}>
               {fmtMargin(genericBallot)}
             </span>
           </div>
           <div className="text-xs text-stone-600">
             Resulting national swing vs. 2024 baseline ({fmtMargin(baseline2024)}):{' '}
-            <span className={swing >= 0 ? 'text-blue-700 font-medium' : 'text-red-700 font-medium'}>
+            <span className={swing >= 0 ? 'text-dem font-medium' : 'text-rep font-medium'}>
               {swing >= 0 ? '+' : ''}{swing.toFixed(1)} pts toward {swing >= 0 ? 'D' : 'R'}
             </span>
           </div>
@@ -477,7 +477,7 @@ function Group({
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="text-sm font-semibold text-stone-900">
           {title}
-          {sub && <span className="ml-2 text-xs font-normal text-stone-400">{sub}</span>}
+          {sub && <span className="ml-2 text-xs font-normal text-stone-500">{sub}</span>}
         </h3>
         {value}
       </div>

@@ -548,10 +548,10 @@ function Tooltip({
             .filter((p) => p.seats > 0)
             .map((p, i) => (
               <span key={p.party.id} className="inline-flex items-baseline gap-2">
-                {i > 0 && <span className="text-stone-400">·</span>}
+                {i > 0 && <span className="text-stone-500">·</span>}
                 <span className="font-medium" style={{ color: p.party.color }}>
                   {displayName(p.party)} {p.seats}
-                  <span className="ml-1 text-[11px] font-normal text-stone-400 tabular-nums">
+                  <span className="ml-1 text-[11px] font-normal text-stone-500 tabular-nums">
                     {formatSeatPct(p.seats, projectedTotal)}
                   </span>
                 </span>
@@ -560,16 +560,16 @@ function Tooltip({
         </div>
       ) : (
         <div className="mt-1 flex items-baseline gap-2">
-          <span className="text-blue-700 font-medium">
+          <span className="text-dem font-medium">
             D {projectedD}
-            <span className="ml-1 text-[11px] font-normal text-stone-400 tabular-nums">
+            <span className="ml-1 text-[11px] font-normal text-stone-500 tabular-nums">
               {formatSeatPct(projectedD, projectedTotal)}
             </span>
           </span>
-          <span className="text-stone-400">·</span>
-          <span className="text-red-700 font-medium">
+          <span className="text-stone-500">·</span>
+          <span className="text-rep font-medium">
             R {projectedR}
-            <span className="ml-1 text-[11px] font-normal text-stone-400 tabular-nums">
+            <span className="ml-1 text-[11px] font-normal text-stone-500 tabular-nums">
               {formatSeatPct(projectedR, projectedTotal)}
             </span>
           </span>
@@ -603,18 +603,18 @@ function Tooltip({
       <div className="text-xs text-stone-500 mt-1.5">
         As elected: D {state.actual.d_seats}
         {actualTotal > 0 && (
-          <span className="text-stone-400 tabular-nums"> {formatSeatPct(state.actual.d_seats, actualTotal)}</span>
+          <span className="text-stone-500 tabular-nums"> {formatSeatPct(state.actual.d_seats, actualTotal)}</span>
         )}
         {' / '}R {state.actual.r_seats}
         {actualTotal > 0 && (
-          <span className="text-stone-400 tabular-nums"> {formatSeatPct(state.actual.r_seats, actualTotal)}</span>
+          <span className="text-stone-500 tabular-nums"> {formatSeatPct(state.actual.r_seats, actualTotal)}</span>
         )}
         {uncalled > 0 && <span className="text-stone-500"> · {uncalled} uncalled</span>}
         {/* Drop the "(+X D)" delta in extended mode — it's a two-party
           * concept and reads as misleading when minors are in the mix — and
           * while races are uncalled (a gap between partial numbers). */}
         {!hasMinorSeats && dGain !== 0 && uncalled === 0 && (
-          <span className={dGain > 0 ? ' text-blue-700' : ' text-red-700'}>
+          <span className={dGain > 0 ? ' text-dem' : ' text-rep'}>
             {' '}({dGain > 0 ? '+' : ''}{dGain} D)
           </span>
         )}

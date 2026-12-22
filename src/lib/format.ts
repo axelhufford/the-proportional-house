@@ -42,3 +42,29 @@ export function fmtMargin(m: number | null | undefined, digits = 1): string {
   if (Math.abs(m) < 0.5 * 10 ** -digits) return 'Tie';
   return m >= 0 ? `D+${m.toFixed(digits)}` : `R+${Math.abs(m).toFixed(digits)}`;
 }
+
+/**
+ * Signed number with a true minus sign: '+3' / '−3' / '0'. The single
+ * formatter for gains and losses, so a hyphen never stands in for a minus.
+ */
+export function fmtSigned(n: number, digits = 0): string {
+  const abs = Math.abs(n).toFixed(digits);
+  if (Number(abs) === 0) return abs;
+  return `${n > 0 ? '+' : '−'}${abs}`;
+}
+
+/**
+ * National or state swing in words: '11.4 pts toward D' / 'no swing'. The
+ * direction carries the sign, so none is printed ("−2.6 pts toward R" would be
+ * a double negative).
+ */
+export function fmtSwing(pts: number): string {
+  const abs = Math.abs(pts).toFixed(1);
+  if (Number(abs) === 0) return 'no swing';
+  return `${abs} pts toward ${pts > 0 ? 'D' : 'R'}`;
+}
+
+/** '1 seat' / '3 seats'. */
+export function seatCount(n: number): string {
+  return `${n} ${Math.abs(n) === 1 ? 'seat' : 'seats'}`;
+}

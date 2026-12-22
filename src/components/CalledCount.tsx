@@ -15,12 +15,12 @@ export function CalledCount({
   /** e.g. a smaller size when the party counts are set large. */
   uncalledClassName?: string;
 }) {
-  const sep = <span className="text-stone-400"> · </span>;
+  const sep = <span className="text-stone-500"> · </span>;
   return (
     <span className="tabular-nums">
-      <span className="text-blue-700">D {seats.d_seats}</span>
+      <span className="text-dem">D {seats.d_seats}</span>
       {sep}
-      <span className="text-red-700">R {seats.r_seats}</span>
+      <span className="text-rep">R {seats.r_seats}</span>
       {seats.other_seats > 0 && (
         <>
           {sep}
