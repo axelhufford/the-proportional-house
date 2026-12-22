@@ -157,7 +157,7 @@ export function About() {
         </p>
         <p>
           The <Link to="/rankings" className="underline hover:text-brand-navy">Rankings</Link> page lists the
-          states where the 2024 delegation was furthest from the statewide vote.
+          states where the delegation elected in 2026 was furthest from the statewide vote.
         </p>
         <p>
           A separate page applies the same idea to the presidency: the{' '}

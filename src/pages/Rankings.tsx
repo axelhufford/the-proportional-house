@@ -7,51 +7,38 @@ import { StateTable } from '../components/StateTable';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { ROUTE_META } from '../lib/routeMeta';
 import { buildStateSilhouettes } from '../lib/stateSilhouettes';
-import { withHouseVote2024 } from '../lib/houseVote2024';
 import { fetchJson } from '../lib/fetchJson';
-import { easternDate } from '../lib/election';
+import { seatCount } from '../lib/format';
 import { PageLoadError, PageLoading } from '../lib/pageStatus';
-import type { ProjectionPayload, StateProjection } from '../lib/types';
+import { mostDistorted, RANKINGS_CYCLE, rankedStates, rankGains, sweeps, type Ranked } from '../lib/rankings';
+import type { ResultsPayload } from '../lib/types';
 
 /**
- * /rankings: four boards and the full table, none of which use the 2026
- * results, so every title or caption says which election it does use:
- *   1. Most distorted delegations elected in 2024 (votes-vs-seats gap)
- *   2. Biggest D gains, final projection against the 2024 House
- *   3. Biggest R gains, same comparison
- *   4. Most one-sided delegations elected in 2024 (single-party sweeps)
+ * /rankings: four boards and the full table, all comparing the House elected in
+ * RANKINGS_CYCLE with proportional representation of the same vote:
+ *   1. Most distorted delegations (votes-vs-seats gap)
+ *   2. Most seats gained by Democrats under PR
+ *   3. Most seats gained by Republicans under PR
+ *   4. Delegations one party won outright
  *
- * All four are derived client-side from /data/projection.json. Each
- * leaderboard emits a JSON-LD ItemList schema so Google can render the rankings as rich SERP results.
+ * All are derived client-side from /data/results_<cycle>.json (lib/rankings).
+ * Each board emits a JSON-LD ItemList schema so Google can render the rankings
+ * as rich SERP results.
  *
  * Routing rationale: this page is read-heavy and indexable, so the URL
  * design (/rankings, anchor IDs per board) supports deep linking from
  * tweets, articles, etc.
  */
-const TOP_N = 10;
-
 interface Leaderboard {
   id: string;
   title: string;
   blurb: string;
-  rows: { state: StateProjection; rank: number; caption?: string }[];
+  rows: (Ranked & { caption: string })[];
 }
 
-/**
- * States that gain seats, most first. States level with the tenth are kept, and
- * equal gains share a rank: cutting at ten would drop some of a tie by name.
- */
-export function rankGains(states: StateProjection[], party: 'D' | 'R') {
-  const seats = party === 'D' ? 'd_seats' : 'r_seats';
-  const gains = states
-    .map((state) => ({ state, gain: state.projected[seats] - state.actual[seats] }))
-    .filter((x) => x.gain > 0)
-    .sort((a, b) => b.gain - a.gain || a.state.name.localeCompare(b.state.name));
-  const cutoff = gains[TOP_N - 1]?.gain ?? 0;
-  return gains
-    .filter((x) => x.gain >= cutoff)
-    .map((x) => ({ ...x, rank: gains.findIndex((g) => g.gain === x.gain) + 1 }));
-}
+/** One decimal: several of the leaders are within a point of each other. */
+const tenths = (share: number) => (share * 100).toFixed(1);
+const names = new Intl.ListFormat('en-US');
 
 export function Rankings() {
   useDocumentTitle(
@@ -60,13 +47,13 @@ export function Rankings() {
     ROUTE_META['/rankings'].canonicalPath,
   );
 
-  const [payload, setPayload] = useState<ProjectionPayload | null>(null);
+  const [results, setResults] = useState<ResultsPayload | null>(null);
   const [topology, setTopology] = useState<Topology | null>(null);
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    fetchJson<ProjectionPayload>('/data/projection.json')
-      .then(setPayload)
+    fetchJson<ResultsPayload>(`/data/results_${RANKINGS_CYCLE}.json`)
+      .then(setResults)
       .catch((e) => {
         console.error(e);
         setError(true);
@@ -87,91 +74,49 @@ export function Rankings() {
     [topology],
   );
 
+  const states = useMemo(() => (results ? rankedStates(results) : null), [results]);
   const leaderboards = useMemo<Leaderboard[] | null>(() => {
-    if (!payload) return null;
-
-    // One seat can't be split, so single-seat states are left out of boards 1
-    // and 4. The blurbs say so: the table below does list them.
-    const multiSeat = payload.states.filter((s) => s.seats > 1);
-
-    // Board 1: D share of the seats elected in 2024 against the D share of the
-    // 2024 vote. Largest absolute gap first.
-    const mostDistorted = multiSeat
-      .map((s) => {
-        const actualDPct = s.actual.d_seats / s.seats;
-        const gap = actualDPct - s.baseline_2024.d_share;
-        return { state: s, gap };
-      })
-      .sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap))
-      .slice(0, TOP_N)
-      .map(({ state, gap }, i) => {
-        const pctPts = Math.round(Math.abs(gap) * 100);
-        const towardParty = gap > 0 ? 'Democrats' : 'Republicans';
-        return {
-          state,
-          rank: i + 1,
-          caption: `${pctPts}-point gap between vote share and seat share in 2024, in favor of ${towardParty}`,
-        };
-      });
-
-    // Boards 2 & 3: seats gained in the final projection over the 2024 House.
+    if (!states) return null;
+    const year = RANKINGS_CYCLE;
     const gainRows = (party: 'D' | 'R') =>
-      rankGains(payload.states, party).map(({ state, rank, gain }) => ({
-        state,
-        rank,
-        caption: `${gain} more ${party === 'D' ? 'Democratic' : 'Republican'} ${gain === 1 ? 'seat' : 'seats'} than in 2024`,
+      rankGains(states, party).map((r) => ({
+        ...r,
+        caption: `${party === 'D' ? 'Democrats' : 'Republicans'} would gain ${seatCount(r.gain)}`,
       }));
-
-    // Board 4: states where one party won every seat in 2024, ordered by the
-    // other party's vote share.
-    const sweeps = multiSeat
-      .map((s) => {
-        const allD = s.actual.d_seats === s.seats;
-        const allR = s.actual.r_seats === s.seats;
-        if (!allD && !allR) return null;
-        const losingShare = allD ? s.baseline_2024.r_share : s.baseline_2024.d_share;
-        const losingParty = allD ? 'Republicans' : 'Democrats';
-        return { state: s, losingShare, losingParty };
-      })
-      .filter((x): x is { state: StateProjection; losingShare: number; losingParty: string } => x !== null)
-      .sort((a, b) => b.losingShare - a.losingShare);
-    const oneSided = sweeps.slice(0, TOP_N).map(({ state, losingShare, losingParty }, i) => ({
-      state,
-      rank: i + 1,
-      caption: `All-${state.actual.d_seats === state.seats ? 'D' : 'R'} delegation. ${losingParty} got ${Math.round(losingShare * 100)}% of the 2024 House vote and no seats`,
-    }));
 
     return [
       {
         id: 'most-distorted-today',
-        title: 'Most distorted delegations elected in 2024',
-        blurb: 'States where the share of seats won in 2024 was furthest from the share of the statewide House vote. States with a single seat are left out, because one seat can’t be split.',
-        rows: mostDistorted,
+        title: `Most distorted delegations elected in ${year}`,
+        blurb: `States where a party’s share of the seats won in ${year} was furthest from its share of the statewide House vote. States with a single seat are left out, because one seat can’t be split.`,
+        rows: mostDistorted(states).map((r) => ({
+          ...r,
+          caption: `${tenths(Math.abs(r.gap))}-point gap between vote share and seat share, in favor of ${r.gap > 0 ? 'Democrats' : 'Republicans'}`,
+        })),
       },
       {
         id: 'biggest-d-gains',
-        title: 'Biggest projected Democratic gains under PR',
-        blurb: 'States where Democrats would gain the most seats over the delegation elected in 2024 if seats followed the statewide vote in the final projection. Tied states share a rank.',
+        title: 'Biggest Democratic gains under PR',
+        blurb: `States where Democrats would hold the most additional seats if each delegation matched the ${year} vote. Tied states share a rank.`,
         rows: gainRows('D'),
       },
       {
         id: 'biggest-r-gains',
-        title: 'Biggest projected Republican gains under PR',
-        blurb: 'States where Republicans would gain the most seats over the delegation elected in 2024 if seats followed the statewide vote in the final projection. Tied states share a rank.',
+        title: 'Biggest Republican gains under PR',
+        blurb: `States where Republicans would hold the most additional seats if each delegation matched the ${year} vote. Tied states share a rank.`,
         rows: gainRows('R'),
       },
       {
         id: 'most-one-sided',
-        title: 'Most one-sided delegations elected in 2024',
-        blurb: `States with two or more seats where one party won every seat in 2024.${
-          sweeps.length > TOP_N
-            ? ` There were ${sweeps.length}; these are the ${TOP_N} where the other party’s share of the vote was largest.`
-            : ''
-        }`,
-        rows: oneSided,
+        title: `Most one-sided delegations elected in ${year}`,
+        blurb: `Every state with two or more seats where one party won them all in ${year}, starting with the largest vote share that won no seats.`,
+        rows: sweeps(states).map((r) => ({
+          ...r,
+          caption: `All-${r.winner} delegation. ${r.winner === 'D' ? 'Republicans' : 'Democrats'} got ${tenths(r.losingShare)}% of the two-party vote and no seats`,
+        })),
       },
     ];
-  }, [payload]);
+  }, [states]);
 
   // JSON-LD ItemList per leaderboard. Google uses these for rich result
   // rendering. Each item points at its /state/{code} page so the schema
@@ -192,7 +137,8 @@ export function Rankings() {
   }, [leaderboards]);
 
   if (error) return <PageLoadError />;
-  if (!payload || !leaderboards) return <PageLoading />;
+  if (!states || !leaderboards) return <PageLoading />;
+  const provisional = states.filter((s) => s.provisional).map((s) => s.name);
 
   return (
     <article className="max-w-3xl mx-auto px-6 py-8">
@@ -200,10 +146,16 @@ export function Rankings() {
         House rankings under proportional representation
       </h1>
       <p className="mt-3 text-stone-700 leading-relaxed">
-        These rankings use the 2024 election and the final projection, published {easternDate(payload.meta.generated_at, 'long')}, not
-        the 2026 results. They show the delegations furthest from the statewide vote in 2024, the largest projected gains
-        for each party under proportional representation (PR), and the most one-sided delegations. Select a state to see
-        its 2026 results.
+        These rankings compare the U.S. House delegations voters elected in {RANKINGS_CYCLE} with the seats each party
+        would hold under proportional representation (PR), where a state’s seats follow its statewide House vote. Select
+        a state for its full results.
+      </p>
+      <p className="mt-3 text-sm text-stone-600 leading-relaxed">
+        {provisional.length > 0 &&
+          (provisional.length <= 5
+            ? `The vote in ${names.format(provisional)} is provisional until ${provisional.length === 1 ? 'the state certifies' : 'those states certify'}, so some places can still change. `
+            : `The vote in ${provisional.length} states is provisional until they certify, so some places can still change. `)}
+        Votes count as cast, so races without both a Democrat and a Republican raise the share of the party that ran.
       </p>
       <nav aria-label="Rankings sections" className="mt-5 flex flex-wrap gap-2 text-sm">
         {leaderboards.map((b) => (
@@ -239,7 +191,7 @@ export function Rankings() {
                     <RankingRow
                       rank={row.rank}
                       state={row.state}
-                      caption={row.caption}
+                      caption={row.state.provisional ? `${row.caption} (provisional)` : row.caption}
                       silhouette={silhouettes?.get(row.state.fips)}
                     />
                   </li>
@@ -254,10 +206,10 @@ export function Rankings() {
         <Reveal>
           <h2 className="font-serif text-2xl text-brand-navy tracking-tight">All 50 delegations</h2>
           <p className="text-sm text-stone-600 mt-1.5 leading-relaxed">
-            Every state. Select a column heading to sort, or a state to see its 2026 results.
+            Every state. Select a column heading to sort, or a state for its full results.
           </p>
           <div className="mt-4">
-            <StateTable states={withHouseVote2024(payload).states} />
+            <StateTable states={states} />
           </div>
         </Reveal>
       </section>

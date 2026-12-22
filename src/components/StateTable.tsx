@@ -2,22 +2,22 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PARTY_D, PARTY_R } from '../lib/parties';
 import { ScrollArea } from './ScrollArea';
-import type { StateProjection } from '../lib/types';
+import { distortionGap, RANKINGS_CYCLE, shiftUnderPr, type RankedState } from '../lib/rankings';
 
 /**
- * Sortable, filterable table of every state's delegation: the House elected in
- * 2024 against the final projection, the data behind the /rankings boards. Pure client-side: derives shift
- * and the vote-vs-seat distortion gap from projection.json fields, sorts on any
- * column, and filters by name/code. Each row links to the per-state page.
+ * Sortable, filterable table of every state's delegation: the House elected
+ * against the same vote under PR, the data behind the /rankings boards. Sorts
+ * on any numeric column and filters by name/code. Each row links to the
+ * per-state page.
  */
 
 type SortKey = 'name' | 'seats' | 'shift' | 'gap';
 type SortDir = 'asc' | 'desc';
 
 interface Row {
-  s: StateProjection;
-  shift: number; // projected D − actual D (signed; + = toward D)
-  gap: number; // actual D seat-share − 2024 D vote-share (signed; + = seats favor D)
+  s: RankedState;
+  shift: number; // D seats under PR − D seats elected (signed; + = toward D)
+  gap: number; // D seat share − D vote share (signed; + = seats favor D)
 }
 
 function shiftText(shift: number): { text: string; color: string } {
@@ -27,20 +27,12 @@ function shiftText(shift: number): { text: string; color: string } {
     : { text: `+${Math.abs(shift)} R`, color: 'text-rep' };
 }
 
-export function StateTable({ states }: { states: StateProjection[] }) {
+export function StateTable({ states }: { states: RankedState[] }) {
   const [sort, setSort] = useState<{ key: SortKey; dir: SortDir }>({ key: 'name', dir: 'asc' });
   const [query, setQuery] = useState('');
 
   const rows = useMemo<Row[]>(
-    () =>
-      states.map((s) => ({
-        s,
-        shift: s.projected.d_seats - s.actual.d_seats,
-        // Guard the division: a `seats: 0` state would make `gap` NaN, which
-        // renders as "NaN pts" and, worse, makes the sort comparator
-        // return NaN, leaving the whole 50-row table in an arbitrary order.
-        gap: s.seats > 0 ? s.actual.d_seats / s.seats - s.baseline_2024.d_share : 0,
-      })),
+    () => states.map((s) => ({ s, shift: shiftUnderPr(s), gap: distortionGap(s) })),
     [states],
   );
 
@@ -127,8 +119,8 @@ export function StateTable({ states }: { states: StateProjection[] }) {
             <tr>
               <SortHeader label="State" col="name" className="sticky left-0 z-10 bg-white print:static" />
               <SortHeader label="Seats" col="seats" className="text-right" />
-              <th scope="col" className="px-3 py-2 align-bottom font-medium text-stone-600">As elected, 2024</th>
-              <th scope="col" className="px-3 py-2 align-bottom font-medium text-stone-600">Under PR, final projection</th>
+              <th scope="col" className="px-3 py-2 align-bottom font-medium text-stone-600">As elected, {RANKINGS_CYCLE}</th>
+              <th scope="col" className="px-3 py-2 align-bottom font-medium text-stone-600">Under PR, {RANKINGS_CYCLE} vote</th>
               <SortHeader label="Shift" col="shift" />
               <SortHeader label="Distortion gap" col="gap" />
             </tr>
@@ -158,14 +150,14 @@ export function StateTable({ states }: { states: StateProjection[] }) {
                     </th>
                     <td className="px-3 py-2 text-right text-stone-700">{s.seats}</td>
                     <td className="px-3 py-2 whitespace-nowrap">
-                      <span style={{ color: PARTY_D.color }}>D {s.actual.d_seats}</span>
+                      <span style={{ color: PARTY_D.color }}>D {s.elected.d_seats}</span>
                       <span className="text-stone-500"> / </span>
-                      <span style={{ color: PARTY_R.color }}>R {s.actual.r_seats}</span>
+                      <span style={{ color: PARTY_R.color }}>R {s.elected.r_seats}</span>
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
-                      <span style={{ color: PARTY_D.color }}>D {s.projected.d_seats}</span>
+                      <span style={{ color: PARTY_D.color }}>D {s.underPr.d_seats}</span>
                       <span className="text-stone-500"> / </span>
-                      <span style={{ color: PARTY_R.color }}>R {s.projected.r_seats}</span>
+                      <span style={{ color: PARTY_R.color }}>R {s.underPr.r_seats}</span>
                     </td>
                     <td className={`px-3 py-2 whitespace-nowrap font-medium ${sh.color}`}>{sh.text}</td>
                     <td className="px-3 py-2 whitespace-nowrap text-stone-700">
@@ -179,10 +171,9 @@ export function StateTable({ states }: { states: StateProjection[] }) {
         </table>
       </ScrollArea>
       <p className="mt-2 text-xs text-stone-500">
-        Shift is the number of seats Democrats (+D) or Republicans (+R) gain in the final projection over the
-        delegation elected in 2024. Distortion gap is the difference between a party’s share of the seats won in 2024
-        and its share of the 2024 statewide vote; it points toward the party with the larger share of seats than of
-        votes.
+        Shift is the number of seats Democrats (+D) or Republicans (+R) would gain under PR over the delegation elected in{' '}
+        {RANKINGS_CYCLE}. Distortion gap is the difference between a party’s share of the seats and its share of the
+        two-party statewide vote; it points toward the party with the larger share of seats than of votes.
       </p>
     </div>
   );

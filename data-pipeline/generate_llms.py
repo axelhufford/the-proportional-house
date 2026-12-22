@@ -169,7 +169,7 @@ TEMPLATE = """# The Proportional House
 
 ## Key pages
 - [Home / interactive map](https://proportionalhouse.org/): the national totals and a clickable 50-state map. {views}
-- [Rankings](https://proportionalhouse.org/rankings): state delegations ranked by how far they are from a proportional result, using the 2024 election and the {cycle} projection.
+- [Rankings](https://proportionalhouse.org/rankings): state delegations elected in 2026, ranked by how far they are from a proportional result.
 - [Retrospectives, 2016–2024](https://proportionalhouse.org/retrospectives): a written summary of each election as decided and as it would be under PR. The [retrospective map](https://proportionalhouse.org/retrospective) shows the same elections state by state.
 - [Methodology](https://proportionalhouse.org/methodology): data sources, Sainte-Laguë allocation, state elasticity, the polling-error range, the Sandbox's allocation methods (pure PR, multi-member districts, mixed-member proportional), House-size expansion, races without both major parties, and limitations.
 - [About / FAQ](https://proportionalhouse.org/about): what the project is, why the House (not the Senate), whether it's partisan, and a detailed FAQ.

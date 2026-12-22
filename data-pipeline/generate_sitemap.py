@@ -64,7 +64,7 @@ SITE_URL = "https://proportionalhouse.org"
 # and AI crawlers discover the companion experiments, which aren't in the nav.
 FIXED_ROUTES: list[tuple[str, str, str]] = [
     ("/", "1.0", "daily"),                # homepage — refreshes each pipeline run
-    ("/rankings", "0.9", "daily"),        # leaderboards re-sort each run
+    ("/rankings", "0.9", "monthly"),      # the latest election's results
     ("/retrospective", "0.8", "monthly"),  # interactive: PR over 2016–2024 actuals
     ("/retrospectives", "0.8", "monthly"),  # static long-form write-up
     ("/methodology", "0.7", "monthly"),   # stable
@@ -82,18 +82,18 @@ FIXED_ROUTES: list[tuple[str, str, str]] = [
 NOINDEX_ROUTES = {"/sandbox"}
 
 # Pages that show the projection, and so change daily until it is frozen.
-DAILY_ROUTES = {"/", "/rankings"}
+DAILY_ROUTES = {"/"}
 
 # Pages that show this election's results: their lastmod is at least the date of
 # the latest results (one state's, for a state page).
-RESULTS_ROUTES = {"/", "/retrospectives"}
+RESULTS_ROUTES = {"/", "/rankings", "/retrospectives"}
 
 # The sources whose last commit is that page's real
 # lastmod. A page is its component plus the dataset it renders; when either
 # changes, the page changed.
 ROUTE_SOURCES: dict[str, tuple[str, ...]] = {
     "/": ("src/pages/Home.tsx", "src/components/ResultsHero.tsx"),
-    "/rankings": ("src/pages/Rankings.tsx", "src/components/StateTable.tsx"),
+    "/rankings": ("src/pages/Rankings.tsx", "src/lib/rankings.ts", "src/components/StateTable.tsx"),
     # Not retrospectives.json: the weekly snapshot commits it with a new
     # timestamp whether or not anything in it changed.
     "/retrospective": ("src/pages/Home.tsx", "data-pipeline/build_retrospectives.py"),

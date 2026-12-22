@@ -82,6 +82,6 @@ def test_after_the_freeze_pages_are_dated_by_their_own_results(data):
 def test_before_the_freeze_projection_pages_change_daily(data):
     data("projection")
     xml = generate_sitemap.build_sitemap(["AR"])
-    for path in ("/", "/rankings", "/state/ar"):
+    for path in ("/", "/state/ar"):
         assert "2026-12-20" in entry(xml, path) and "daily" in entry(xml, path)
     assert "monthly" in entry(xml, "/retrospective")

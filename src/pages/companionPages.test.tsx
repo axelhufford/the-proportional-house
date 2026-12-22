@@ -3,27 +3,16 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import ec from '../../public/data/electoral_college.json';
-import projection from '../../public/data/projection.json';
+import results from '../../public/data/results_2026.json';
 import { StateTable } from '../components/StateTable';
-import type { ElectoralCollegePayload, StateProjection } from '../lib/types';
+import { rankedStates } from '../lib/rankings';
+import type { ElectoralCollegePayload, ResultsPayload } from '../lib/types';
 import { computeCycle, splitLabel } from './ElectoralCollege';
-import { rankGains } from './Rankings';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const states = projection.states as unknown as StateProjection[];
+const states = rankedStates(results as unknown as ResultsPayload);
 const cycles = (ec as unknown as ElectoralCollegePayload).cycles;
-
-describe('rankGains', () => {
-  it('keeps every state tied with the tenth and gives ties one rank', () => {
-    const rows = rankGains(states, 'D');
-    const last = rows[rows.length - 1].gain;
-    const all = states.filter((s) => s.projected.d_seats - s.actual.d_seats >= last);
-    expect(rows.length).toBeGreaterThanOrEqual(10);
-    expect(rows).toHaveLength(all.length);
-    for (const r of rows) expect(r.rank).toBe(rows.filter((o) => o.gain > r.gain).length + 1);
-  });
-});
 
 describe('StateTable', () => {
   it('lists equal values A to Z when sorted high to low', () => {

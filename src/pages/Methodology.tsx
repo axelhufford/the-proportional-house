@@ -391,11 +391,11 @@ export function Methodology(_props: MethodologyProps) {
         </p>
         <p>
           Differences within states are often larger. In 16 of the 27 states with more than five seats, the
-          delegation elected in 2024 was at least two seats away from a proportional one. See{' '}
+          delegation elected in 2024 was at least two seats away from a proportional one. The{' '}
           <Link className="underline hover:text-brand-navy" to="/rankings#most-distorted-today">
-            the state rankings
-          </Link>
-          .
+            state rankings
+          </Link>{' '}
+          show the delegations elected in 2026.
         </p>
       </Section>
 

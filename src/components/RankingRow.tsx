@@ -4,12 +4,12 @@ import { seatCount } from '../lib/format';
 import { SeatStrip } from './SeatStrip';
 import { StateSilhouette } from './StateSilhouette';
 import type { StateSilhouette as StateSilhouetteData } from '../lib/stateSilhouettes';
-import type { StateProjection } from '../lib/types';
+import { RANKINGS_CYCLE, shiftUnderPr, type RankedState } from '../lib/rankings';
 
 /**
  * A single row inside one of the /rankings leaderboards. Renders the state
- * name + code, the seat strip for the House elected in 2024, an arrow, the
- * final projection's strip, and a delta pill. Whole row is a Link to
+ * name + code, the seat strip for the delegation elected, an arrow, the strip
+ * for the same vote under PR, and a delta pill. Whole row is a Link to
  * /state/{code} so users (and Google) can drill into the per-state detail.
  *
  * On phones the strips stack, the state outline is hidden and the pill sits on
@@ -18,7 +18,7 @@ import type { StateProjection } from '../lib/types';
 interface Props {
   /** Tied states share a rank. */
   rank: number;
-  state: StateProjection;
+  state: RankedState;
   /**
    * Optional caption rendered below the row title. Says why the
    * state is on this board.
@@ -33,7 +33,7 @@ interface Props {
 }
 
 export function RankingRow({ rank, state, caption, silhouette }: Props) {
-  const dGain = state.projected.d_seats - state.actual.d_seats;
+  const dGain = shiftUnderPr(state);
   const pillLabel = dGain === 0
     ? 'no change'
     : dGain > 0
@@ -84,11 +84,11 @@ export function RankingRow({ rank, state, caption, silhouette }: Props) {
            * side-by-side comparison with an → between them. */}
           <div className="mt-2 grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-1.5 sm:gap-3 max-w-md">
             <SeatStrip
-              heading="As elected, 2024"
+              heading={`As elected, ${RANKINGS_CYCLE}`}
               size="compact"
               parties={[
-                { id: 'D', label: 'D', color: PARTY_D.color, seats: state.actual.d_seats },
-                { id: 'R', label: 'R', color: PARTY_R.color, seats: state.actual.r_seats },
+                { id: 'D', label: 'D', color: PARTY_D.color, seats: state.elected.d_seats },
+                { id: 'R', label: 'R', color: PARTY_R.color, seats: state.elected.r_seats },
               ]}
             />
             <span className="text-stone-300 text-lg justify-self-start sm:justify-self-center" aria-hidden="true">
@@ -96,11 +96,11 @@ export function RankingRow({ rank, state, caption, silhouette }: Props) {
               <span className="hidden sm:inline">→</span>
             </span>
             <SeatStrip
-              heading="Under PR, projected"
+              heading={`Under PR, ${RANKINGS_CYCLE} vote`}
               size="compact"
               parties={[
-                { id: 'D', label: 'D', color: PARTY_D.color, seats: state.projected.d_seats },
-                { id: 'R', label: 'R', color: PARTY_R.color, seats: state.projected.r_seats },
+                { id: 'D', label: 'D', color: PARTY_D.color, seats: state.underPr.d_seats },
+                { id: 'R', label: 'R', color: PARTY_R.color, seats: state.underPr.r_seats },
               ]}
             />
           </div>

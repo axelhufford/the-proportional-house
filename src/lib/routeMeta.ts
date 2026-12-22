@@ -76,8 +76,8 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     canonicalPath: '/rankings',
     navLabel: 'Most distorted state delegations',
     noscript:
-      '<p>State delegations ranked by how far they are from a proportional result, using the 2024 ' +
-      'election and the final pre-election projection for 2026. Each state also has its own page.</p>',
+      '<p>State delegations elected in 2026, ranked by how far they are from a proportional result. ' +
+      'Each state also has its own page.</p>',
   },
   '/methodology': {
     title: 'Methodology: the Sainte-Laguë method, explained',
