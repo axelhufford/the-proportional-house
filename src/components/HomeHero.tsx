@@ -278,14 +278,17 @@ export function HomeHero({
           <>
             That combines {part(swing)} from the polling swing since 2024 and{' '}
             {part(structuralDGain)} from{' '}
-            <button
-              type="button"
-              onClick={() => onSelectView?.('retrospective')}
-              className="underline underline-offset-2 hover:text-brand-navy"
-            >
-              proportional representation itself
-            </button>
-            .
+            {/* One piece, or a narrow line leaves the period on its own. */}
+            <span className="whitespace-nowrap">
+              <button
+                type="button"
+                onClick={() => onSelectView?.('retrospective')}
+                className="underline underline-offset-2 hover:text-brand-navy"
+              >
+                proportional representation itself
+              </button>
+              .
+            </span>
           </>
         );
       }
