@@ -1,17 +1,17 @@
 /**
- * Curated sandbox scenarios — one click sets several knobs at once so a
+ * Curated sandbox scenarios — one click sets several controls at once so a
  * newcomer can see a real reform without first understanding every control.
  *
  * Single registry consumed by two strips that must stay in sync:
- *   - the in-sandbox "New here? Try —" strip (Sandbox.tsx), and
- *   - the home-view "Try a what-if —" strip (FeaturedScenarios.tsx), which
+ *   - the examples strip inside the Sandbox (Sandbox.tsx), and
+ *   - the home-view "Try a what-if:" strip (FeaturedScenarios.tsx), which
  *     jumps into the sandbox with the scenario pre-applied.
  *
  * Configs are declarative data (preset ids, canonical methods, semantic
  * house sizes); consumers turn them into state via their own callbacks —
  * minors through defaultMinorState, house size through scenarioHouseSize.
  * The generic-ballot margin is intentionally never part of a scenario:
- * whatever mood the user (or live polling) has set stays put.
+ * whatever margin the user (or the final projection) has set stays put.
  */
 import { WYOMING_RULE_HOUSE_SIZE } from './apportionment';
 import type { AllocationMethodKind } from './methods';
@@ -48,40 +48,42 @@ const REGISTRY: Record<Scenario['id'], Scenario> = {
     chipLabel: 'Progressive breakaway',
     homeLabel: 'What if a Progressive party took 6%?',
     title:
-      'A Bernie/AOC-style Progressive Left party at 6% of the national vote, with a 5% threshold.',
+      'A party to the left of the Democrats wins 6% of the national vote. Parties need 5% in a state to win seats.',
     config: { minors: ['PROG'], method: 'PR', houseSize: 'default' },
   },
   'two-parties': {
     id: 'two-parties',
     chipLabel: 'Two new parties',
-    homeLabel: 'What if both flanks broke away?',
-    title: 'Add a Progressive Left and an America First party, with a 5% threshold.',
+    homeLabel: 'What if both parties split?',
+    title:
+      'Adds a Progressive Left party and an America First party. Parties need 5% in a state to win seats.',
     config: { minors: ['PROG', 'AF'], method: 'PR', houseSize: 'default' },
   },
   'mmp-germany': {
     id: 'mmp-germany',
-    chipLabel: 'Mixed-member (Germany)',
-    homeLabel: 'What if the U.S. used Germany’s system?',
-    title: 'Half single-member districts, half proportional list — the German/NZ system.',
+    chipLabel: 'Mixed-member (MMP)',
+    homeLabel: 'What if half the seats came from party lists?',
+    title:
+      'Half the seats from single-member districts, half from party lists, similar to Germany and New Zealand.',
     config: { minors: [], method: 'MMP-50', houseSize: 'default' },
   },
   'mmd-5': {
     id: 'mmd-5',
     chipLabel: 'Multi-member districts',
-    homeLabel: 'What if districts elected 5 members each?',
-    title: 'Group seats into 5-seat districts with PR inside each.',
+    homeLabel: 'What if each district elected five members?',
+    title: 'Five-seat districts, with seats shared proportionally in each.',
     config: { minors: [], method: 'MMD-5', houseSize: 'default' },
   },
   'wyoming-house': {
     id: 'wyoming-house',
     chipLabel: 'Bigger House',
     homeLabel: `What if the House had ${WYOMING_RULE_HOUSE_SIZE} seats?`,
-    title: `Expand the House to ${WYOMING_RULE_HOUSE_SIZE} seats (the Wyoming Rule).`,
+    title: `A House of ${WYOMING_RULE_HOUSE_SIZE} seats, the size under the Wyoming Rule.`,
     config: { minors: [], method: 'PR', houseSize: 'wyoming' },
   },
 };
 
-/** The in-sandbox strip — unchanged lineup from before the shared registry. */
+/** The in-sandbox strip. */
 export const SANDBOX_SCENARIOS: Scenario[] = [
   REGISTRY['two-parties'],
   REGISTRY['mmp-germany'],

@@ -1,6 +1,6 @@
 /**
  * Single source of truth for the plain-language glossary surfaced by the
- * <Term> component. Each entry is a one-sentence definition shown inline at
+ * <Term> component. Each entry is a short definition shown inline at
  * the point of use, with an `anchor` that deep-links into the matching
  * Methodology section (ScrollManager handles the hash scroll).
  *
@@ -12,7 +12,7 @@ import { METHOD_DESCRIPTIONS } from './methods';
 export interface GlossaryEntry {
   /** Canonical display name — used when <Term> is given no children. */
   term: string;
-  /** One-sentence plain-language definition shown in the tooltip. */
+  /** Plain-language definition of one to three sentences, shown in the tooltip. */
   short: string;
   /** Methodology section id for the "Learn more →" deep link. */
   anchor?: string;
@@ -42,7 +42,7 @@ export const GLOSSARY: Record<GlossarySlug, GlossaryEntry> = {
   'sainte-lague': {
     term: 'Sainte-Laguë',
     short:
-      'A divisor method for turning vote shares into whole seats (divisors 1, 3, 5, …). It’s the most neutral between large and small parties, so it’s our default.',
+      'A formula for turning votes into whole seats. Each party’s votes are divided by 1, 3, 5 and so on, and the largest results win the seats. It favors neither large nor small parties.',
     anchor: 'sainte-lague',
   },
   dhondt: {
@@ -58,55 +58,55 @@ export const GLOSSARY: Record<GlossarySlug, GlossaryEntry> = {
   mmd: {
     term: 'MMD',
     short:
-      'Multi-member districts: each state is split into small districts (e.g. 3 or 5 seats) and seats are shared proportionally within each — less proportional than statewide PR.',
+      'Multi-member districts: each state is split into districts of several seats, such as 3 or 5, and seats are shared proportionally within each. Less proportional than statewide PR.',
     anchor: 'methods',
   },
   mmp: {
     term: 'MMP',
     short:
-      'Mixed-member proportional: half the seats from single-member districts, half from party lists that top each party up toward its proportional share. The German / New Zealand model.',
+      'Mixed-member proportional: some seats come from single-member districts and the rest from party lists that bring each party toward its share of the vote. Germany and New Zealand use versions of it.',
     anchor: 'methods',
   },
   'generic-ballot': {
     term: 'generic ballot',
     short:
-      'The national polling question “which party’s House candidate would you vote for?” We use the polling average as the national mood.',
+      'A national poll question: which party’s House candidate would you vote for?',
     anchor: 'the-math',
   },
   swing: {
     term: 'swing',
     short:
-      'How far the national mood has moved since the 2024 House vote, in percentage points — applied to each state to project its vote.',
+      'The change in the national margin since the 2024 House vote, in percentage points. It is applied to each state, adjusted for how much that state tends to move.',
     anchor: 'the-math',
   },
   'baseline-2024': {
     term: '2024 baseline',
     short:
-      'The actual nationwide U.S. House popular vote in 2024 — the starting point the swing is applied to.',
+      'The national House vote in 2024, which the swing is measured from. In each state the swing is added to that state’s 2024 House vote; in four districts the presidential vote is used instead.',
     anchor: 'the-math',
   },
   elasticity: {
     term: 'elasticity',
     short:
-      'How sharply a state reacts to national shifts: swingy states move more than the nation, inelastic ones move less.',
+      'How much a state moves when the nation moves. Above 1, it moves more than the nation; below 1, less.',
     anchor: 'the-math',
   },
   threshold: {
     term: 'threshold',
     short:
-      'A minimum vote share a party must clear to win any seats (e.g. 5%). Below it, its votes are set aside before seats are allocated.',
-    anchor: 'methods',
+      'The smallest share of a state’s vote that can win a party seats there, such as 5%. Votes for parties below it are set aside before the seats are divided.',
+    anchor: 'sandbox-view',
   },
   'house-size': {
     term: 'House size',
     short:
-      'How many seats the House has in total. Fixed at 435 since 1929; presets here include the Wyoming Rule (~573) and the cube-root rule (~692).',
+      'How many seats the House has in total. Fixed at 435 by a 1929 law. The Sandbox also offers the Wyoming Rule (573) and the cube root rule (692).',
     anchor: 'house-size',
   },
   'polling-error': {
     term: 'Polling error',
     short:
-      'How far final generic-ballot polling averages have missed the actual House vote in recent cycles. We re-run the projection with the margin moved by that much each way — a sensitivity range, not a probability.',
+      'How far final generic-ballot averages typically missed the House vote from 2016 to 2024. The projection is also run with the margin moved by that much each way. This is a range, not a probability.',
     anchor: 'polling-uncertainty',
   },
 };

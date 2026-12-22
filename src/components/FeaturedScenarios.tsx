@@ -13,15 +13,15 @@ interface Props {
 }
 
 /**
- * The home-view "Try a what-if —" strip: curated sandbox scenarios surfaced
- * on the Current view, where visitors who'd never click the Sandbox tab can
- * still trip over what it does. Same registry (and pill styling) as the
- * in-sandbox "New here? Try —" strip, but question-form labels.
+ * The home-view "Try a what-if:" strip: curated sandbox scenarios surfaced on
+ * the home page, where visitors who'd never click the Sandbox tab can still
+ * trip over what it does. Same registry (and pill styling) as the examples
+ * strip inside the Sandbox, but question-form labels.
  */
 export function FeaturedScenarios({ onApply, onOpenSandbox }: Props) {
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-      <span className="text-stone-500 font-medium self-center">Try a what-if —</span>
+      <span className="text-stone-500 font-medium self-center">Try a what-if:</span>
       {HOME_SCENARIOS.map((s) => (
         <button
           key={s.id}
@@ -38,7 +38,7 @@ export function FeaturedScenarios({ onApply, onOpenSandbox }: Props) {
         onClick={onOpenSandbox}
         className="text-stone-500 hover:text-stone-800 underline underline-offset-2 transition-colors"
       >
-        Open the sandbox →
+        Open the Sandbox →
       </button>
     </div>
   );

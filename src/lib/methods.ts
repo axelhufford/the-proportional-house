@@ -1,18 +1,19 @@
 /**
  * Allocation method dispatchers for the Sandbox.
  *
- * The Sandbox lets users compare four reform models against today's
- * single-member-district baseline:
+ * The Sandbox lets users compare these models with the House elected in 2024
+ * from single-member districts (SMD):
  *
- *   - PR       — pure statewide Sainte-Laguë (the original projection).
+ *   - PR       — statewide PR with Sainte-Laguë, used by the rest of the site.
+ *   - PR-DH, PR-HAM — statewide PR with the D'Hondt or Hamilton formula.
  *   - MMD-3    — split each state's seats into 3-seat districts; allocate
  *                per-district assuming uniform partisan share across the
- *                state. Less proportional than PR; closer to today's SMD.
- *   - MMD-5    — same, with 5-seat districts. Somewhat more proportional
+ *                state. Less proportional than statewide PR.
+ *   - MMD-5    — same, with 5-seat districts. Usually closer to statewide PR
  *                than MMD-3.
- *   - MMP-50   — half SMD (using today's actual delegation scaled to the
- *                SMD count), half list (allocated to top each party up to
- *                its proportional target). German / NZ-style.
+ *   - MMP-50   — half SMD (using the 2024 delegation scaled to the SMD
+ *                count), half list (allocated to top each party up to its
+ *                proportional target). German / NZ-style.
  *
  * All methods consume a single `MethodAllocationInput` and return a seat
  * array indexed by party in input order. The math reuses `allocateN`
@@ -39,12 +40,12 @@ export const METHOD_LABELS: Record<AllocationMethodKind, string> = {
 };
 
 export const METHOD_DESCRIPTIONS: Record<AllocationMethodKind, string> = {
-  PR: 'Statewide PR using Sainte-Laguë: the most neutral divisor method; the default.',
-  'PR-DH': 'Statewide PR using D’Hondt: divisors are 1, 2, 3, …; slightly favors larger parties. Used in Spain, Portugal, Belgium.',
-  'PR-HAM': 'Statewide PR using Hamilton / Largest Remainder: quota-based; proportional but has known paradoxes (Alabama paradox, population paradox).',
-  'MMD-3': '3-seat districts: each state is chopped into 3-seat districts, PR within each. Less proportional than statewide PR.',
-  'MMD-5': '5-seat districts: each state is chopped into 5-seat districts, PR within each. Closer to statewide PR than MMD-3.',
-  'MMP-50': '50% single-member districts plus 50% proportional list. List seats top each party up to its proportional target. German-style.',
+  PR: 'Statewide PR with the Sainte-Laguë formula, which favors neither large nor small parties. Used across the site.',
+  'PR-DH': 'Statewide PR with the D’Hondt formula, which slightly favors larger parties. Used in Spain, Portugal and Belgium.',
+  'PR-HAM': 'Statewide PR with the Hamilton (largest remainder) formula. With two parties it gives the same seats as Sainte-Laguë.',
+  'MMD-3': 'Multi-member districts: each state is split into three-seat districts, with PR inside each. Less proportional than statewide PR.',
+  'MMD-5': 'Multi-member districts: each state is split into five-seat districts, with PR inside each. Usually closer to statewide PR than MMD-3.',
+  'MMP-50': 'Mixed-member proportional: half the seats from single-member districts, half from party lists that bring each party toward its share of the vote.',
 };
 
 export const ALL_METHODS: AllocationMethodKind[] = [
@@ -67,7 +68,7 @@ export interface MethodAllocationInput {
   vote_shares: number[];
   /** Party ids parallel to vote_shares. Used by MMP to locate D / R. */
   party_ids: string[];
-  /** Today's actual House delegation for this state — MMP uses these for SMD seats. */
+  /** The state's 2024 House delegation — MMP uses these for SMD seats. */
   actual_d_seats: number;
   actual_r_seats: number;
 }
@@ -92,11 +93,10 @@ export function allocatePR(
 }
 
 /**
- * MMD: chop the state's seats into districts of `size`, allocate PR
+ * MMD: split the state's seats into districts of `size`, allocate PR
  * within each, sum results across districts. Assumes uniform partisan
  * distribution — every district has the same vote shares as the state
- * total. This is the "abstract" v1 model; a future v2 could use real CD
- * partisan data for geographic heterogeneity.
+ * total.
  *
  *   - 1-seat states (AK, DE, ND, SD, VT, WY): bypass MMD entirely, give
  *     the seat to the plurality party. Equivalent to PR for N=1.
@@ -143,10 +143,10 @@ export function allocateMMD(input: MethodAllocationInput, size: number): number[
  *
  * Algorithm:
  *   1. SMD count = round(total_seats × smdFraction). List count = total - SMD.
- *   2. SMD seats for D and R come from today's actual delegation scaled
+ *   2. SMD seats for D and R come from the 2024 delegation scaled
  *      down to the SMD count: smd_d = round(actual_d / actual_total ×
  *      smd_count) (likewise R). Minors get zero SMD seats — they don't
- *      exist in today's actual House. Any rounding leftover from the
+ *      hold no seats in that House. Any rounding leftover from the
  *      SMD count goes to whichever major has the larger fractional
  *      remainder (stable tie-break to D).
  *   3. Compute target proportional seats per party: target_i = round(
@@ -158,9 +158,8 @@ export function allocateMMD(input: MethodAllocationInput, size: number): number[
  *      the remaining demand is met proportionally. If list demand is
  *      below capacity (rare with the round-down behavior), the
  *      remaining list seats are allocated to the largest unmet target.
- *   5. Final per-party seats = smd_i + list_i. Total ≈ total_seats
- *      (may slightly exceed in overhang cases, which is realistic — MMP
- *      "Ausgleichsmandate" — but we cap at total_seats for cleanliness).
+ *   5. Final per-party seats = smd_i + list_i. The total is always exactly
+ *      total_seats: no overhang or leveling seats are added.
  */
 export function allocateMMP(input: MethodAllocationInput, smdFraction: number): number[] {
   const { total_seats, vote_shares, party_ids, actual_d_seats, actual_r_seats } = input;
@@ -168,7 +167,7 @@ export function allocateMMP(input: MethodAllocationInput, smdFraction: number): 
   if (total_seats <= 0) return vote_shares.map(() => 0);
 
   const actualTotal = actual_d_seats + actual_r_seats;
-  // The SMD tier is seeded from today's actual delegation. With no actual
+  // The SMD tier is seeded from the 2024 delegation. With no actual
   // delegation (0-0) there is no basis for a single-member split, so the whole
   // chamber comes from the list tier. Leaving smdCount > 0 here would strand
   // those seats: the SMD block below is skipped, and the list tier only ever
@@ -176,7 +175,7 @@ export function allocateMMP(input: MethodAllocationInput, smdFraction: number): 
   const smdCount = actualTotal > 0 ? Math.round(total_seats * smdFraction) : 0;
   const listCount = total_seats - smdCount;
 
-  // Step 1: SMD allocation. D and R only, scaled from today's actual.
+  // Step 1: SMD allocation. D and R only, scaled from the 2024 delegation.
   const smd = vote_shares.map(() => 0);
   if (smdCount > 0) {
     const dIdx = party_ids.indexOf('D');
