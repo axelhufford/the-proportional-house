@@ -79,11 +79,14 @@ export function SeatStrip({ heading, parties, size = 'default' }: Props) {
             const pct = formatSeatPct(p.seats, total);
             return (
               <span key={p.id} className="inline-flex items-baseline gap-1.5">
-                {i > 0 && <span className={dotClass}>{visibleNumbers.length === 2 ? '/' : '·'}</span>}
                 <span className={numberClass} style={{ color: readableTextColor(p.color) }}>
                   {(p.label ?? p.id)} {p.seats}
                   {pct && <span className={pctClass}>{pct}</span>}
                 </span>
+                {/* After the number, so a wrapped line never starts with it. */}
+                {i < visibleNumbers.length - 1 && (
+                  <span className={dotClass}>{visibleNumbers.length === 2 ? '/' : '·'}</span>
+                )}
               </span>
             );
           })

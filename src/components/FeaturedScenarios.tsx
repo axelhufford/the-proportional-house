@@ -21,7 +21,7 @@ interface Props {
 export function FeaturedScenarios({ onApply, onOpenSandbox }: Props) {
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-      <span className="text-stone-500 font-medium self-center">Try a what-if:</span>
+      <span data-interactive-hint="" className="text-stone-500 font-medium self-center">Try a what-if:</span>
       {HOME_SCENARIOS.map((s) => (
         <button
           key={s.id}

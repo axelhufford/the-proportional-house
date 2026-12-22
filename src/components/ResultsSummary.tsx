@@ -84,8 +84,10 @@ export function ResultsSummary({ results, composition }: Props) {
                 dGain === 0 ? (
                   <span className="text-stone-500">±0</span>
                 ) : (
-                  <span className={dGain > 0 ? 'text-dem' : 'text-rep'}>
-                    {fmtSigned(dGain)} D / {fmtSigned(-dGain)} R
+                  <span className={`whitespace-nowrap ${dGain > 0 ? 'text-dem' : 'text-rep'}`}>
+                    {dGain > 0
+                      ? `${fmtSigned(dGain)} D / ${fmtSigned(-dGain)} R`
+                      : `${fmtSigned(-dGain)} R / ${fmtSigned(dGain)} D`}
                   </span>
                 )
               ) : (
@@ -116,8 +118,10 @@ export function ResultsSummary({ results, composition }: Props) {
               {checkedLabel(meta) && <> · {checkedLabel(meta)}</>}
             </>
           )}
-          {' · '}Method:{' '}
-          <span className="font-medium text-stone-700"><Term id="sainte-lague">Sainte-Laguë</Term></span>
+          <span data-interactive-hint="">
+            {' · '}Method:{' '}
+            <span className="font-medium text-stone-700"><Term id="sainte-lague">Sainte-Laguë</Term></span>
+          </span>
         </div>
       </div>
     </section>
