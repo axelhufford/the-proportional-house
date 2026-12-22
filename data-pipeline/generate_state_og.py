@@ -616,7 +616,7 @@ def build_html_page(
 </head>
 <body>
 {header()}
-<main id="main">
+<main id="main" tabindex="-1">
   <h1>{name} under proportional representation</h1>
   <p class="lede">{lede_html}</p>
   <div class="stats">

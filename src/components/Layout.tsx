@@ -112,14 +112,14 @@ export function Layout({ meta }: LayoutProps) {
               </p>
             )}
           </div>
-          <nav className="flex flex-wrap gap-x-3 gap-y-1 justify-center sm:justify-start border-t border-stone-200/60 pt-2" aria-label="Footer">
-            <Link to="/" className="hover:text-brand-navy transition-colors">Map</Link>
+          <nav className="flex flex-wrap gap-x-3 items-center justify-center sm:justify-start border-t border-stone-200/60 pt-2" aria-label="Footer">
+            <Link to="/" className="py-1 hover:text-brand-navy transition-colors">Map</Link>
             <span aria-hidden="true" className="text-stone-300">·</span>
-            <Link to="/rankings" className="hover:text-brand-navy transition-colors">Rankings</Link>
+            <Link to="/rankings" className="py-1 hover:text-brand-navy transition-colors">Rankings</Link>
             <span aria-hidden="true" className="text-stone-300">·</span>
-            <Link to="/methodology" className="hover:text-brand-navy transition-colors">Methodology</Link>
+            <Link to="/methodology" className="py-1 hover:text-brand-navy transition-colors">Methodology</Link>
             <span aria-hidden="true" className="text-stone-300">·</span>
-            <Link to="/about" className="hover:text-brand-navy transition-colors">About</Link>
+            <Link to="/about" className="py-1 hover:text-brand-navy transition-colors">About</Link>
           </nav>
           <div className="flex flex-wrap items-center justify-center sm:justify-between gap-x-3 gap-y-1 text-stone-500">
             <span className="text-center sm:text-left">

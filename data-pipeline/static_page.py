@@ -51,6 +51,7 @@ BASE_CSS = """  @font-face { font-family: "Source Serif 4 Variable"; src: url("/
   .site-head nav a { text-decoration: none; padding: .25rem 0; }
   .site-head nav a:hover { text-decoration: underline; }
   main { max-width: 680px; margin: 0 auto; padding: 2rem 1.25rem 2.5rem; }
+  main:focus { outline: none; }
   h1, h2 { font-family: var(--serif); color: var(--navy); font-weight: 500; line-height: 1.2;
            font-variant-numeric: lining-nums; text-wrap: balance; }
   h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 1rem; }

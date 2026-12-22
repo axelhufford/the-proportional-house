@@ -150,7 +150,7 @@ def build_html(retro: dict, results: dict | None = None) -> str:
 </head>
 <body>
 {header()}
-<main id="main">
+<main id="main" tabindex="-1">
   <h1>How proportional representation would have changed the U.S.&nbsp;House, 2016&ndash;2024</h1>
 
   <p>For each U.S. House election from 2016 to 2024, this page takes the <strong>actual statewide
