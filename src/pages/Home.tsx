@@ -1312,7 +1312,7 @@ function HomeView({ onMetaChange }: HomeProps) {
         {viewMode === 'retrospective' && (
           <div className="mt-5 space-y-4">
             <SegmentedControl
-              label="Cycle"
+              label="Election"
               value={String(retroYear)}
               options={(retros?.meta.cycles ?? [RETRO_DEFAULT_YEAR]).map((y) => ({
                 value: String(y),
@@ -1363,10 +1363,18 @@ function HomeView({ onMetaChange }: HomeProps) {
             <div className="text-sm text-stone-700 bg-stone-50 border border-stone-200 rounded-lg p-4">
               <strong>{retroYear} Retrospective.</strong>{' '}
               What if the {retroYear} House votes had been turned into seats by proportional
-              representation? This uses the actual votes, not polls.{' '}
-              {retroYear === 2024
-                ? 'Vote totals come from the U.S. House Clerk.'
-                : 'Vote totals come from the MIT Election Data and Science Lab.'}{' '}
+              representation? This uses votes, not polls.{' '}
+              {retroYear === 2024 ? (
+                <>
+                  Vote totals come from the U.S. House Clerk, except in{' '}
+                  <Link to="/methodology#limitations" className="underline underline-offset-2 hover:text-brand-navy">
+                    four districts
+                  </Link>{' '}
+                  where the 2024 presidential vote stands in for the House vote.
+                </>
+              ) : (
+                'Vote totals come from the MIT Election Data and Science Lab.'
+              )}{' '}
               <a href="/retrospectives" className="underline underline-offset-2 hover:text-brand-navy whitespace-nowrap">
                 Read the written summary, 2016–2024 →
               </a>
@@ -1454,7 +1462,7 @@ function HomeView({ onMetaChange }: HomeProps) {
                     ? ' and compared with the delegation voters elected.'
                     : ' and compared with the races called there; a state stays gray until all its races are called.')
               : viewMode === 'retrospective'
-                ? `Each state’s seats are allocated by its actual ${retroYear} House vote.`
+                ? `Each state’s seats are allocated by its ${retroYear} House vote.`
                 : sandboxPayload
                   ? `Each state’s seats come from its vote in your scenario, under ${sandboxPayload.method_label}.`
                   : 'Each state’s seats are allocated by its projected statewide vote.'}{' '}
@@ -1564,7 +1572,7 @@ function HomeView({ onMetaChange }: HomeProps) {
             <p className="mt-3 text-xs text-stone-500">
               The dashed line marks 218 seats, a House majority.{' '}
               {firstLive ? `Points before ${firstLive}` : 'Earlier points'} are <em>reconstructed</em>{' '}
-              from Nate Silver’s generic-ballot poll archive.{' '}
+              from Silver Bulletin’s generic-ballot poll archive.{' '}
               <span data-interactive-hint="">Hover over or tap any point for detail. </span>
               <Link className="underline hover:text-brand-navy" to="/methodology#reconstructed-history">
                 How they were reconstructed

@@ -278,4 +278,12 @@ describe('Home wording', () => {
     expect(table()).toContain('Under PR (2016 vote)');
     expect(el.querySelector('h1')!.closest('section')!.textContent).not.toMatch(/project/i);
   });
+
+  it.each([
+    ['/retrospective', true],
+    ['/retrospective?year=2016', false],
+  ])('%s: says that four 2024 districts use the presidential vote: %s', async (url, shown) => {
+    await open(url);
+    expect(el.textContent!.includes('except in four districts where the 2024 presidential vote stands in')).toBe(shown);
+  });
 });

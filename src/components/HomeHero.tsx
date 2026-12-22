@@ -160,7 +160,7 @@ export function HomeHero({
             {shiftPhrase}.
           </>
         )}{' '}
-        This uses the actual votes, not polls.
+        This uses votes, not polls.
       </>
     );
   } else if (viewMode === 'sandbox') {
@@ -416,8 +416,8 @@ export function HomeHero({
       {/* Newcomer hook, kept but compact, spanning under the hero. */}
       <aside className="mt-5 rounded-xl border border-stone-200 bg-white/70 px-4 py-3 text-sm text-stone-600 leading-relaxed">
         <span className="font-semibold text-stone-900">What is proportional representation?</span>{' '}
-        It gives each party a share of a state’s House seats that matches its share of the statewide
-        vote. Today each district elects one member, usually the candidate with the most votes.
+        It gives each party a share of a state’s House seats that roughly matches its share of the
+        statewide vote. Today each district elects one member, usually the candidate with the most votes.
       </aside>
     </section>
   );

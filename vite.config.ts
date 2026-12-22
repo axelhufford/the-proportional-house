@@ -66,7 +66,7 @@ function buildRetrospectiveNoscript(): string {
     .filter(Boolean);
   if (!rows.length) return '';
   return (
-    '<p>Proportional allocation applied to the certified votes of past U.S. House elections:</p>' +
+    '<p>Proportional allocation applied to the votes of past U.S. House elections:</p>' +
     `<ul>${rows.join('')}</ul>`
   );
 }
