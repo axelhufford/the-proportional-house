@@ -143,7 +143,7 @@ describe('Home on a network that stalls files', () => {
     await open('/');
     expect(loading()).toBe(true);
     await settle(FETCH_TIMEOUT_MS);
-    expect(el.textContent).toContain('Couldn’t load the projection');
+    expect(el.textContent).toContain('Couldn’t load this page’s data');
     // The file path is for the console, not the reader.
     expect(el.textContent).not.toContain('/data/');
     expect(String(log.mock.calls[0][0])).toContain('Timed out loading /data/states-10m.json');
@@ -158,6 +158,8 @@ describe('Home on a network that stalls files', () => {
     expect(loading()).toBe(false);
     expect(el.textContent).toContain('2024 Retrospective.');
     expect(el.textContent).not.toContain('2016 Retrospective.');
+    // The reader asked for 2016, so say why this is 2024.
+    expect(el.textContent).toContain('the other elections didn’t load');
   });
 
   it('keeps a ?year= deep link when the data loads', async () => {

@@ -1084,7 +1084,7 @@ function HomeView({ onMetaChange }: HomeProps) {
     return (
       <div className="max-w-2xl mx-auto px-6 py-12">
         <div className="bg-white border border-red-200 rounded-lg shadow-sm p-5">
-          <h2 className="font-serif text-lg text-red-800">Couldn’t load the projection</h2>
+          <h2 className="font-serif text-lg text-red-800">Couldn’t load this page’s data</h2>
           <p className="text-sm text-stone-600 mt-1">
             Try refreshing. If this keeps happening, your network may be blocking or slowing this
             site, or an update may be in progress.
@@ -1321,6 +1321,14 @@ function HomeView({ onMetaChange }: HomeProps) {
               }))}
               onChange={(v) => setRetroYear(Number(v))}
             />
+            {!retros && (
+              <p
+                role="status"
+                className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-stone-800"
+              >
+                Only {RETRO_DEFAULT_YEAR} is shown, because the other elections didn’t load. Try refreshing.
+              </p>
+            )}
             {retros && (
               <RetrospectiveTrend
                 series={retros.series}
@@ -1383,7 +1391,7 @@ function HomeView({ onMetaChange }: HomeProps) {
           </div>
         )}
 
-        <div className="mt-4 bg-white rounded-xl border border-stone-200 shadow-sm p-4">
+        <div className="print:break-inside-avoid mt-4 bg-white rounded-xl border border-stone-200 shadow-sm p-4">
           {/* Read-first: a one-line how-to and the color key, placed above the
            * map so newcomers know what they're looking at before they look. */}
           <div className="mb-3 space-y-2">
@@ -1509,7 +1517,7 @@ function HomeView({ onMetaChange }: HomeProps) {
          * historical Retrospective or the hypothetical Sandbox. */}
         {viewMode === 'current' && (
           <Reveal>
-          <div className="mt-4 bg-white rounded-xl border border-stone-200 shadow-sm p-4 sm:p-6">
+          <div className="print:break-inside-avoid mt-4 bg-white rounded-xl border border-stone-200 shadow-sm p-4 sm:p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <div>
                 <h2 className="font-serif text-xl sm:text-2xl text-brand-navy">
@@ -1540,9 +1548,11 @@ function HomeView({ onMetaChange }: HomeProps) {
               </Suspense>
             </div>
             <p className="mt-3 text-xs text-stone-500">
-              Each dot is one poll; larger dots are larger samples. The line is the weighted average
-              the projection {copy.frozen ? 'used' : 'uses'}: the last 30 days of polls, with recent
-              polls counting more.{' '}
+              <span data-interactive-hint="">
+                Each dot is one poll; larger dots are larger samples. The line is the weighted average
+                the projection {copy.frozen ? 'used' : 'uses'}: the last 30 days of polls, with recent
+                polls counting more.{' '}
+              </span>
               Source: Silver Bulletin’s public generic-ballot database.
             </p>
           </div>
@@ -1554,7 +1564,8 @@ function HomeView({ onMetaChange }: HomeProps) {
          * appears once there are at least two days of points. Current view only. */}
         {viewMode === 'current' && history && history.points.length >= 2 && (
           <Reveal>
-          <div className="mt-4 bg-white rounded-xl border border-stone-200 shadow-sm p-4 sm:p-6">
+          {/* All chart: the page without JavaScript leaves this card out. */}
+          <div data-interactive-hint="" className="print:break-inside-avoid mt-4 bg-white rounded-xl border border-stone-200 shadow-sm p-4 sm:p-6">
             <div>
               <h2 className="font-serif text-xl sm:text-2xl text-brand-navy">
                 {copy.frozen ? 'How the projection moved' : 'How the projection has moved'}
