@@ -18,7 +18,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from io_utils import write_text_atomic
-from static_page import BASE_CSS, ICON_LINKS, TABLE_CSS, footer, header, seats_word, split
+from static_page import ANALYTICS, BASE_CSS, ICON_LINKS, TABLE_CSS, footer, header, seats_word, split
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RETRO_PATH = REPO_ROOT / "public" / "data" / "retrospectives.json"
@@ -148,6 +148,7 @@ def build_html(retro: dict, results: dict | None = None) -> str:
   @media (min-width: 375px) and (max-width: 480px) {{ th:nth-child(3), td:nth-child(3) {{ padding-left: .6rem; }} }}
   .note {{ font-size: .9rem; color: var(--mut); margin-top: 2rem; }}
 </style>
+{ANALYTICS}
 </head>
 <body>
 {header()}

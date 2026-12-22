@@ -70,11 +70,10 @@
     }
     </script>
 
-    <!-- Cloudflare Web Analytics (manual beacon). The site is in MANUAL mode in
-       the CF dashboard (automatic edge-injection is off), so this snippet is
-       required for analytics to collect. Token is a public site id, not a
-       secret. Don't also turn on automatic injection — running both would
-       double-count page views. -->
+    <!-- Cloudflare Web Analytics. The static pages carry the same tag (ANALYTICS
+       in data-pipeline/static_page.py). The token is a public site id, not a
+       secret. Keep Cloudflare's automatic tag off: it reports to a second
+       property, which would split the visits between two dashboards. -->
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
       data-cf-beacon='{"token": "e3153a5143774f29a6f735ff545a8502"}'></script>
 

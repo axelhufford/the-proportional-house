@@ -33,7 +33,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import build_retrospectives
-from static_page import BASE_CSS, ICON_LINKS, TABLE_CSS, footer, header, seats_word, split
+from static_page import ANALYTICS, BASE_CSS, ICON_LINKS, TABLE_CSS, footer, header, seats_word, split
 
 # NOTE: resvg_py (a binary wheel for SVG→PNG) is imported lazily inside main(),
 # not here. It's in requirements.txt so CI re-renders the cards on every deploy,
@@ -598,6 +598,7 @@ def build_html_page(
   @media (min-width: 375px) and (max-width: 480px) {{ th, td {{ padding: .45rem .28rem; }} thead th {{ white-space: nowrap; }} }}
   @media (min-width: 390px) and (max-width: 480px) {{ table {{ font-size: .8rem; }} td:nth-child(2) {{ white-space: nowrap; }} }}
 </style>
+{ANALYTICS}
 </head>
 <body>
 {header()}

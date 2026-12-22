@@ -2,8 +2,8 @@
 
 These pages are plain HTML, outside the React app, so the header, footer, icons,
 fonts and base styles the app gets from its components are written here once.
-public/404.html is maintained by hand and carries a copy of BASE_CSS, header()
-and footer(); tests/test_static_page.py fails if the copy falls behind.
+public/404.html is maintained by hand and carries a copy of BASE_CSS, header(),
+footer() and ANALYTICS; tests/test_static_page.py fails if the copy falls behind.
 
 The two fonts are the app's own, from public/fonts, so a reader who goes on to
 the app already has them.
@@ -19,6 +19,11 @@ NAV = [("/", "Map"), ("/rankings", "Rankings"), ("/methodology", "Methodology"),
 ICON_LINKS = """<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="alternate icon" type="image/png" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">"""
+
+# Cloudflare Web Analytics, the same property as the app's (index.html). The
+# token is a public site id, not a secret.
+ANALYTICS = """<script defer src="https://static.cloudflareinsights.com/beacon.min.js"
+  data-cf-beacon='{"token": "e3153a5143774f29a6f735ff545a8502"}'></script>"""
 
 BASE_CSS = """  @font-face { font-family: "Source Serif 4 Variable"; src: url("/fonts/source-serif-4.woff2") format("woff2");
                font-weight: 200 900; font-display: swap; }
