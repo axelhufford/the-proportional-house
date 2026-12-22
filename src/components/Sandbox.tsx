@@ -6,7 +6,9 @@ import {
   type AllocationMethodKind,
   type EffectiveMethod,
 } from '../lib/methods';
-import { fmtMargin } from '../lib/format';
+import { leanTextClass } from '../lib/colors';
+import { fmtMargin, fmtSwing } from '../lib/format';
+import { methodNote } from '../lib/sandboxNotes';
 import { DEFAULT_HOUSE_SIZE, SANDBOX_BOUNDS } from '../lib/sandboxSwing';
 import { SANDBOX_SCENARIOS, scenarioHouseSize, type Scenario } from '../lib/scenarios';
 import { Term } from './Term';
@@ -88,7 +90,6 @@ export function Sandbox({
   threshold,
   onMinorsChange,
   onThresholdChange,
-  method,
   onMethodChange,
   effective,
   onMmdMagnitudeChange,
@@ -145,14 +146,14 @@ export function Sandbox({
     <div className="border border-stone-200 bg-stone-50 rounded-lg p-4">
       {/* Orientation: what this is + that everything updates live. */}
       <p className="text-sm text-stone-600 leading-relaxed">
-        Build a what-if. Adjust the national mood, the parties, how seats are awarded, and the
-        size of the House — the map, the totals above, and the comparison table all update instantly.
+        Change the national vote, the parties, how seats are awarded and the size of the House. The
+        map and totals update as you go.
       </p>
 
       {/* Quick scenarios — the approachable entry point. Navy outline pills set
         * them apart from the stone preset/method buttons below. */}
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-stone-500 font-medium self-center">New here? Try —</span>
+        <span className="text-stone-500 font-medium self-center">Examples:</span>
         {SANDBOX_SCENARIOS.map((s) => (
           <button
             key={s.id}
@@ -173,10 +174,10 @@ export function Sandbox({
         </button>
       </div>
 
-      {/* 1 — The national mood (generic ballot). */}
+      {/* 1 — The national vote (generic ballot). */}
       <Group
         first
-        title="The national mood"
+        title="National vote"
         sub="hypothetical generic ballot"
         description={
           <>
@@ -187,15 +188,11 @@ export function Sandbox({
       >
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <div className="text-2xl font-semibold tabular-nums">
-            <span className={genericBallot >= 0 ? 'text-dem' : 'text-rep'}>
-              {fmtMargin(genericBallot)}
-            </span>
+            <span className={leanTextClass(genericBallot)}>{fmtMargin(genericBallot)}</span>
           </div>
           <div className="text-xs text-stone-600">
-            Resulting national swing vs. 2024 baseline ({fmtMargin(baseline2024)}):{' '}
-            <span className={swing >= 0 ? 'text-dem font-medium' : 'text-rep font-medium'}>
-              {swing >= 0 ? '+' : ''}{swing.toFixed(1)} pts toward {swing >= 0 ? 'D' : 'R'}
-            </span>
+            Swing from the 2024 House vote ({fmtMargin(baseline2024)}):{' '}
+            <span className={`font-medium ${leanTextClass(swing)}`}>{fmtSwing(swing)}</span>
           </div>
         </div>
 
@@ -244,7 +241,7 @@ export function Sandbox({
       {/* 2 — Add more parties (minors + threshold). */}
       <Group
         title="Add more parties"
-        description="Split the vote with up to three extra parties and watch the seats divide. The threshold below can shut out the smallest."
+        description="Split the vote with up to three extra parties and see how the seats divide. A threshold can shut out the smallest."
         value={
           minors.length < MAX_MINORS ? (
             <button
@@ -259,7 +256,7 @@ export function Sandbox({
       >
         {minors.length === 0 ? (
           <p className="text-xs text-stone-500">
-            No extra parties yet — add one to model a coalition split.
+            No extra parties yet.
           </p>
         ) : (
           <div className="space-y-3">
@@ -303,7 +300,7 @@ export function Sandbox({
       {/* 3 — How seats are awarded (allocation method). */}
       <Group
         title="How seats are awarded"
-        description="From pure proportional to mixed-member districts. Pick a system — the note below explains what it does."
+        description="Choose a system. The note below explains it."
       >
         <div className="flex flex-wrap gap-1.5">
           {ALL_METHODS.map((m) => {
@@ -339,7 +336,7 @@ export function Sandbox({
           <div className="mt-3">
             <div className="flex items-baseline justify-between gap-2">
               <label htmlFor="mmd-magnitude" className="text-xs text-stone-600">
-                District magnitude
+                District size
               </label>
               <span className="tabular-nums text-xs font-medium text-stone-900">
                 {effective.size}-seat districts
@@ -353,13 +350,13 @@ export function Sandbox({
               step={1}
               value={effective.size ?? 3}
               onChange={(e) => onMmdMagnitudeChange(Number(e.target.value))}
-              aria-label="District magnitude"
               aria-valuetext={`${effective.size} seats per district`}
               className="w-full accent-stone-900 mt-1"
             />
             <p className="text-xs text-stone-500 mt-1">
-              Bigger districts → more proportional. {MMD_MIN} approaches today’s single-member
-              map; {MMD_MAX} approaches statewide PR.
+              Larger districts usually track the statewide vote more closely; {MMD_MAX} is close to
+              statewide PR. Even-sized districts often split evenly: with {MMD_MIN} seats, a party
+              needs more than 75% of the two-party vote to win both.
             </p>
           </div>
         )}
@@ -386,12 +383,12 @@ export function Sandbox({
               className="w-full accent-stone-900 mt-1"
             />
             <p className="text-xs text-stone-500 mt-1">
-              Fewer single-member seats → more proportional (the list tier compensates further).
+              Fewer single-member seats make the result more proportional.
             </p>
           </div>
         )}
 
-        <p className="text-xs text-stone-600 mt-2">{METHOD_DESCRIPTIONS[method]}</p>
+        <p className="text-xs text-stone-600 mt-2">{methodNote(effective)}</p>
       </Group>
 
       {/* 4 — Size of the House. */}
@@ -402,9 +399,9 @@ export function Sandbox({
       >
         <div className="flex flex-wrap gap-1.5">
           {[
-            { label: '435 (today)', value: DEFAULT_HOUSE_SIZE, title: 'Current U.S. House size, frozen by the 1929 Permanent Apportionment Act.' },
-            { label: `${wyomingRuleHouseSize} (Wyoming Rule)`, value: wyomingRuleHouseSize, title: 'Cap district population at the smallest state’s. ~573 today.' },
-            { label: `${cubeRootHouseSize} (Cube root)`, value: cubeRootHouseSize, title: 'House size ≈ ∛(U.S. population). ~692 today (Taagepera and Shugart, 1989).' },
+            { label: '435 (today)', value: DEFAULT_HOUSE_SIZE, title: 'The current size, fixed by a 1929 law.' },
+            { label: `${wyomingRuleHouseSize} (Wyoming Rule)`, value: wyomingRuleHouseSize, title: 'Sets the average district at the population of the smallest state.' },
+            { label: `${cubeRootHouseSize} (Cube root)`, value: cubeRootHouseSize, title: 'The cube root of the U.S. population (Taagepera and Shugart, 1989).' },
           ].map((p) => {
             const active = p.value === houseSize;
             return (
@@ -438,9 +435,8 @@ export function Sandbox({
           className="w-full accent-stone-900 mt-2"
         />
         <p className="text-xs text-stone-500 mt-1">
-          Seats reapportion among states via Huntington-Hill, the same method the real U.S. House
-          uses. “As elected” in the comparison table stays at 435; reform rows reflect the chosen
-          size.
+          Seats are divided among states by the Huntington-Hill method, which the House uses now.
+          The “As elected” row in the comparison table stays at 435.
         </p>
       </Group>
     </div>
@@ -475,10 +471,10 @@ function Group({
       className={first ? 'mt-5' : 'mt-5 pt-5 border-t border-stone-200'}
     >
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-sm font-semibold text-stone-900">
+        <h2 className="text-sm font-semibold text-stone-900">
           {title}
           {sub && <span className="ml-2 text-xs font-normal text-stone-500">{sub}</span>}
-        </h3>
+        </h2>
         {value}
       </div>
       {description && <p className="text-xs text-stone-600 mt-1 mb-3 max-w-prose">{description}</p>}
