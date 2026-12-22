@@ -3,6 +3,7 @@ without running JS (the SPA route bodies are JS-only; only their <head> meta is
 prerendered). Currently: the Retrospectives article.
 
 Reads:  public/data/retrospectives.json
+        public/data/results_<cycle>.json (optional: the comparison with 2026)
 Writes: public/retrospectives.html  (Cloudflare serves it at /retrospectives)
 
 Pure Python (no resvg), so it regenerates on every deploy. Called from
@@ -17,31 +18,23 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from io_utils import write_text_atomic
+from static_page import BASE_CSS, ICON_LINKS, TABLE_CSS, footer, header, seats_word, split
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RETRO_PATH = REPO_ROOT / "public" / "data" / "retrospectives.json"
-META_PATH = REPO_ROOT / "public" / "data" / "meta.json"
+ELECTION_PATH = REPO_ROOT / "data-pipeline" / "election.json"
 OUT_PATH = REPO_ROOT / "public" / "retrospectives.html"
 SITE_URL = "https://proportionalhouse.org"
 
 
-def _og_version() -> str:
-    """Date stamp (YYYY-MM-DD) appended to the og:image URL so social platforms
-    re-fetch the regenerated home card instead of a stale cached copy. Empty if
-    meta.json is unreadable — then the URL is just unversioned."""
-    try:
-        return str(json.loads(META_PATH.read_text())["generated_at"])[:10]
-    except Exception:  # noqa: BLE001 — missing/garbled meta → no version, not a crash
-        return ""
-
-TITLE = "House elections 2016–2024: PR vs. the actual result"
+TITLE = "Retrospectives, 2016–2024: House elections under PR"
 DESCRIPTION = (
-    "How House seats would have split under proportional representation in 2016–2024. The 2016 map "
-    "cost Democrats about 20 seats; other cycles are within about two."
+    "How U.S. House seats would have split under proportional representation: 20 more for "
+    "Democrats in 2016, and a net shift of two or fewer in 2018–2024."
 )
 CANONICAL = f"{SITE_URL}/retrospectives"
-_v = _og_version()
-OG_IMAGE = f"{SITE_URL}/og-card.png" + (f"?v={_v}" if _v else "")
+# The card without figures: the home card shows the latest election's.
+OG_IMAGE = f"{SITE_URL}/og-site.png"
 
 
 def _shift(d_gain: int) -> tuple[str, str]:
@@ -49,10 +42,67 @@ def _shift(d_gain: int) -> tuple[str, str]:
         return f"+{d_gain} toward Democrats", "d"
     if d_gain < 0:
         return f"+{abs(d_gain)} toward Republicans", "r"
-    return "even", ""
+    return "No shift", ""
 
 
-def build_html(retro: dict) -> str:
+WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine"}
+
+
+def _names(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+
+
+def _largest(cycle: dict, sign: int) -> tuple[int, list[str]]:
+    """The largest one-state shift toward Democrats (sign 1) or Republicans
+    (sign -1) in a cycle, and the states that had it, in alphabetical order."""
+    gains = {s["name"]: sign * (s["projected_pr"]["d_seats"] - s["actual"]["d_seats"]) for s in cycle["states"]}
+    top = max(gains.values())
+    return top, sorted(n for n, g in gains.items() if g == top)
+
+
+def _largest_shifts(cycle: dict) -> str:
+    """'The largest shifts toward Democrats were three seats each in …; the
+    largest toward Republicans was five seats, in California.'"""
+    parts = []
+    for sign, party in ((1, "Democrats"), (-1, "Republicans")):
+        n, states = _largest(cycle, sign)
+        if n <= 0:
+            continue
+        count = f"{WORDS.get(n, n)} {seats_word(n)}"
+        parts.append(
+            f"the largest shift toward {party} was {count}, in {states[0]}" if len(states) == 1
+            else f"the largest shifts toward {party} were {count} each, in {_names(states)}"
+        )
+    text = "; ".join(parts)
+    return text[:1].upper() + text[1:] + "." if text else ""
+
+
+def _latest_results_html(results: dict | None) -> str:
+    """One paragraph on the election since the table ends, or '' until every
+    race is called and every state is counted."""
+    if not results:
+        return ""
+    meta, nat = results["meta"], results["national"]
+    ae, pr = nat["as_elected"], nat["under_pr"]
+    if not meta["all_called"] or pr["pending_seats"] or ae["other_seats"]:
+        return ""
+    cycle, gain = meta["cycle"], pr["d_seats"] - ae["d_seats"]
+    shift = (f"a shift of {abs(gain)} {seats_word(abs(gain))} toward {'Democrats' if gain > 0 else 'Republicans'}"
+             if gain else "no change")
+    status = "" if meta["all_certified"] else " These figures are provisional until every state certifies its results."
+    return (
+        f"  <h2>The {cycle} election</h2>\n"
+        f"  <p>In {cycle}, voters elected {split(ae['d_seats'], ae['r_seats'])}. Under proportional representation the\n"
+        f"    same votes give {split(pr['d_seats'], pr['r_seats'])}, {shift}.{status}\n"
+        f'    See the <a href="/">{cycle} results</a>.</p>\n\n'
+    )
+
+
+def _lower_first(text: str) -> str:
+    return text[:1].lower() + text[1:]
+
+
+def build_html(retro: dict, results: dict | None = None) -> str:
     series = sorted(retro.get("series", []), key=lambda r: r["year"])
 
     rows = ""
@@ -62,10 +112,14 @@ def build_html(retro: dict) -> str:
         label, cls = _shift(r["d_gain"])
         rows += (
             f'    <tr><th scope="row"><a href="/retrospective?year={r["year"]}">{r["year"]}</a></th>'
-            f'<td><span class="d">D {ad}</span> / <span class="r">R {ar}</span></td>'
-            f'<td><span class="d">D {pd}</span> / <span class="r">R {pr}</span></td>'
+            f'<td>{split(ad, ar)}</td><td>{split(pd, pr)}</td>'
             f'<td class="{cls}">{label}</td></tr>\n'
         )
+
+    c16 = retro["cycles"]["2016"]
+    seats16 = c16["national"]
+    d_vote = round(50 + seats16["popular_vote_d_margin"] / 2)
+    d_seats = round(100 * seats16["actual"]["d_seats"] / seats16["seats"])
 
     return f"""<!doctype html>
 <html lang="en">
@@ -78,7 +132,7 @@ def build_html(retro: dict) -> str:
 
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="The Proportional House">
-<meta property="og:title" content="U.S. House retrospectives: proportional representation vs. the actual result (2016–2024)">
+<meta property="og:title" content="Retrospectives, 2016–2024: U.S. House elections under proportional representation">
 <meta property="og:description" content="{DESCRIPTION}">
 <meta property="og:url" content="{CANONICAL}">
 <meta property="og:image" content="{OG_IMAGE}">
@@ -86,80 +140,63 @@ def build_html(retro: dict) -> str:
 <meta property="og:image:height" content="630">
 
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="U.S. House retrospectives: PR vs. the actual result (2016–2024)">
+<meta name="twitter:title" content="Retrospectives, 2016–2024: U.S. House elections under proportional representation">
 <meta name="twitter:description" content="{DESCRIPTION}">
 <meta name="twitter:image" content="{OG_IMAGE}">
 
 <meta name="theme-color" content="#1F2E4D">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+{ICON_LINKS}
 
 <style>
-  :root {{ --navy:#1F2E4D; --cream:#F4EDE0; --d:#2166ac; --r:#b2182b; --ink:#3f3f46; --mut:#71717a; }}
-  body {{ font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-          background: var(--cream); color: var(--ink); margin: 0; line-height: 1.65; }}
-  main {{ max-width: 680px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }}
-  .kicker {{ font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--mut); margin: 0 0 .75rem; }}
-  .kicker a {{ color: var(--mut); text-decoration: none; }}
-  h1 {{ font-family: Georgia, "Times New Roman", serif; color: var(--navy); font-weight: 600;
-        font-size: 2rem; line-height: 1.15; margin: 0 0 1rem; }}
-  h2 {{ font-family: Georgia, "Times New Roman", serif; color: var(--navy); font-weight: 600;
-        font-size: 1.3rem; margin: 2rem 0 .5rem; }}
+{BASE_CSS}
+{TABLE_CSS}
   p {{ margin: 0 0 1rem; }}
-  .d {{ color: var(--d); font-weight: 700; }} .r {{ color: var(--r); font-weight: 700; }}
-  table {{ width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; background: #fff;
-           border: 1px solid #e7e5e4; border-radius: .5rem; overflow: hidden; }}
-  th, td {{ text-align: left; padding: .6rem .8rem; border-bottom: 1px solid #f0efed; font-size: .95rem; }}
-  thead th {{ font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; color: var(--mut); font-weight: 600; }}
-  tbody th a {{ color: var(--navy); font-weight: 700; }}
-  tr:last-child td, tr:last-child th {{ border-bottom: 0; }}
-  .cta {{ display: inline-block; background: var(--navy); color: #fff; text-decoration: none;
-          padding: .6rem 1.1rem; border-radius: 999px; font-weight: 600; }}
+  table {{ margin: 1rem 0 1.5rem; }}
   .note {{ font-size: .9rem; color: var(--mut); margin-top: 2rem; }}
-  a {{ color: var(--navy); }}
 </style>
 </head>
 <body>
-<main>
-  <p class="kicker"><a href="/">The Proportional House</a></p>
+{header()}
+<main id="main">
   <h1>How proportional representation would have changed the U.S. House, 2016&ndash;2024</h1>
 
-  <p>For each recent U.S. House election, this takes the <strong>actual statewide vote</strong> and asks
-    what the seat split would have been if every state allocated its seats <strong>proportionally</strong>
-    (using the Sainte-Lagu&euml; method), with no polling or projection involved. Comparing that to the
-    seats each party actually won isolates the distortion built into the winner-take-all district map.</p>
+  <p>For each U.S. House election from 2016 to 2024, this page takes the <strong>actual statewide
+    vote</strong> and asks how the seats would have split if every state had divided its seats
+    <strong>in proportion to it</strong>, using the Sainte-Lagu&euml; method (a standard formula for turning
+    votes into whole seats). No polling or projection is involved. The last column shows how far
+    winner-take-all districts moved the result from a proportional one.</p>
 
   <table>
-    <thead><tr><th scope="col">Cycle</th><th scope="col">Actual result</th><th scope="col">Under PR</th><th scope="col">Shift under PR</th></tr></thead>
+    <thead><tr><th scope="col">Election</th><th scope="col">As elected</th><th scope="col">Under PR</th><th scope="col">Shift under PR</th></tr></thead>
     <tbody>
 {rows}    </tbody>
   </table>
 
-  <p>Across the last five cycles the gap between the proportional result and the actual one is usually
-    small &mdash; about two seats &mdash; with one striking exception: <strong>2016</strong>.</p>
+  <p>In 2018, 2020, 2022 and 2024 the proportional result is within two seats of the actual one. The
+    exception is <strong>2016</strong>.</p>
 
-  <h2>Why 2016 is the outlier</h2>
-  <p>In 2016, Democrats won about 49% of the House vote nationwide but only 45% of the seats.
-    Proportional representation would have closed almost all of that gap, adding roughly 20 Democratic
-    seats. And it wasn&rsquo;t one rogue state. A dozen states with Republican-drawn maps (Texas,
-    Pennsylvania, Ohio, North Carolina, Michigan, Georgia, and more) each turned a near-even statewide
-    vote into a lopsided delegation. Those were the most aggressive maps of the decade, drawn after the
-    2010 census and not yet thrown out by courts.</p>
-  <p>It also reflects something the map keeps showing: Democratic voters cluster in cities, so the party
-    piles up big margins in a few districts and &ldquo;wastes&rdquo; a lot of votes. By 2018 Pennsylvania&rsquo;s
-    map had been struck down and redrawn, and a strong Democratic year turned votes into seats more
-    efficiently. The maps behind 2022 and 2024 are close to nationally balanced: independent-commission
-    and court-ordered redraws (Michigan, North Carolina) landed alongside offsetting new gerrymanders
-    &mdash; Democratic in Illinois, Republican in Florida and Texas &mdash; so they roughly cancel out.
-    That&rsquo;s why proportional representation changes far fewer seats now &mdash; the small gaps you
-    see in the other cycles.</p>
+  <h2>Why 2016 is the exception</h2>
+  <p>In 2016, Democrats won about {d_vote}% of the two-party House vote but {d_seats}% of the seats: {seats16["actual"]["d_seats"]}
+    of {seats16["seats"]}. Under proportional representation they would have won {seats16["projected_pr"]["d_seats"]}.
+    {_largest_shifts(c16)}</p>
+  <p>District lines are part of the explanation, and so is where voters live. Democratic voters are
+    concentrated in cities, which gives the party very large margins in some districts and fewer votes
+    elsewhere. Some races also had no Democrat or no Republican, which changes the statewide vote the
+    seats are divided by.</p>
 
-  <p><a class="cta" href="/retrospective">Explore the retrospectives on the interactive map &rarr;</a></p>
+  <h2>After 2016</h2>
+  <p>From 2018 to 2024, shifts toward each party in different states nearly cancelled out nationally. They
+    were still large in some states. In 2024 {_lower_first(_largest_shifts(retro["cycles"]["2024"]))}</p>
 
-  <p class="note">Prior-cycle vote totals come from the MIT Election Lab (U.S. House 1976&ndash;2024);
-    2024 from the U.S. House Clerk. See the <a href="/methodology#retrospectives">methodology</a>, the
+{_latest_results_html(results)}  <p><a class="cta" href="/retrospective">Open the retrospective map&nbsp;&rarr;</a></p>
+
+  <p class="note">Vote totals for 2016&ndash;2022 come from the MIT Election Data and Science Lab (U.S. House
+    1976&ndash;2024); those for 2024 come from the U.S. House Clerk. In four 2024 districts (LA-4, VT-AL, WA-4
+    and WA-9) the presidential vote stands in for the House vote. See the <a href="/methodology#retrospectives">methodology</a>, the
     <a href="/rankings">most distorted delegations</a>, or the <a href="/">national map</a>. Data is
     CC&nbsp;BY&nbsp;4.0; cite as &ldquo;The Proportional House (proportionalhouse.org), accessed [date].&rdquo;</p>
 </main>
+{footer()}
 </body>
 </html>
 """
@@ -170,7 +207,10 @@ def main() -> None:
         print(f"  (skip) {RETRO_PATH.relative_to(REPO_ROOT)} not found — retrospectives page not written.")
         return
     retro = json.loads(RETRO_PATH.read_text())
-    write_text_atomic(OUT_PATH, build_html(retro))
+    cycle = json.loads(ELECTION_PATH.read_text())["cycle"]
+    results_path = RETRO_PATH.with_name(f"results_{cycle}.json")
+    results = json.loads(results_path.read_text()) if results_path.exists() else None
+    write_text_atomic(OUT_PATH, build_html(retro, results))
     print(f"Wrote {OUT_PATH.relative_to(REPO_ROOT)} ({len(retro.get('series', []))} cycles).")
 
 

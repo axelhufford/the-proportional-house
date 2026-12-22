@@ -31,7 +31,8 @@ BASELINE_DIR = REPO_ROOT / "data-pipeline" / "baseline"
 OUT_PATH = REPO_ROOT / "public" / "data" / "retrospectives.json"
 
 # The rolling window: the 5 most recent completed cycles. Adding 2026 later =
-# append it here (2016 falls off the front) and re-run.
+# append it here (2016 falls off the front), rewrite the text around 2016 in
+# generate_content_pages.py and src/pages/Home.tsx, and re-run.
 RETRO_CYCLES = [2016, 2018, 2020, 2022, 2024]
 
 SOURCES = {
