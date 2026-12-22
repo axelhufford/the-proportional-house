@@ -18,10 +18,12 @@ Keep the fixed-route list here in sync with ROUTE_META in src/lib/routeMeta.ts
 
 `<lastmod>` is per-route, not one date for the whole file.
 
-Routes whose content really is regenerated every run (the map, the rankings,
-the retrospective view, the per-state pages) get the pipeline's `generated_at`
-date from public/data/meta.json. The rest — /about, /methodology and the
-companion experiments — get the commit date of the sources that produce them.
+While the projection is updated daily, the pages that show it (the map, the
+rankings, the per-state pages) get the pipeline's `generated_at` date from
+public/data/meta.json. Once it is frozen for an election they change only when
+results do, so they get the date of their own latest results, or of the last
+change to the code that writes them if that is later. The other pages always
+get the commit date of the sources that produce them.
 
 Stamping today's date on all 60 URLs daily, which is what this used to do, is
 the textbook way to get lastmod ignored altogether: Google treats the signal as
@@ -39,8 +41,10 @@ from __future__ import annotations
 
 import json
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
+
 from io_utils import write_text_atomic
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -53,7 +57,8 @@ SITEMAP_PATH = REPO_ROOT / "public" / "sitemap.xml"
 # generate_state_og.SITE_URL — keep these in sync.
 SITE_URL = "https://proportionalhouse.org"
 
-# Fixed (non-state) routes as (path, priority, changefreq). Keep in sync with
+# Fixed (non-state) routes as (path, priority, changefreq before the freeze;
+# "daily" becomes "monthly" after it). Keep in sync with
 # ROUTE_META in src/lib/routeMeta.ts (the prerender source) plus the static
 # /retrospectives write-up. Listing every page here is what lets search engines
 # and AI crawlers discover the companion experiments, which aren't in the nav.
@@ -76,16 +81,24 @@ FIXED_ROUTES: list[tuple[str, str, str]] = [
 # would only ask crawlers to spend time on a page we tell them not to index.
 NOINDEX_ROUTES = {"/sandbox"}
 
-# Routes the pipeline genuinely rewrites on every run: their numbers come from
-# the day's projection, so `generated_at` is their honest lastmod.
-DAILY_ROUTES = {"/", "/rankings", "/retrospective"}
+# Pages that show the projection, and so change daily until it is frozen.
+DAILY_ROUTES = {"/", "/rankings"}
 
-# For everything else, the sources whose last commit is that page's real
+# Pages that show this election's results: their lastmod is at least the date of
+# the latest results (one state's, for a state page).
+RESULTS_ROUTES = {"/", "/retrospectives"}
+
+# The sources whose last commit is that page's real
 # lastmod. A page is its component plus the dataset it renders; when either
 # changes, the page changed.
 ROUTE_SOURCES: dict[str, tuple[str, ...]] = {
+    "/": ("src/pages/Home.tsx", "src/components/ResultsHero.tsx"),
+    "/rankings": ("src/pages/Rankings.tsx", "src/components/StateTable.tsx"),
+    # Not retrospectives.json: the weekly snapshot commits it with a new
+    # timestamp whether or not anything in it changed.
+    "/retrospective": ("src/pages/Home.tsx", "data-pipeline/build_retrospectives.py"),
     "/retrospectives": ("data-pipeline/generate_content_pages.py",
-                        "public/data/retrospectives.json"),
+                        "data-pipeline/build_retrospectives.py"),
     "/methodology": ("src/pages/Methodology.tsx",),
     "/about": ("src/pages/About.tsx",),
     "/electoral-college": ("src/pages/ElectoralCollege.tsx",
@@ -93,11 +106,11 @@ ROUTE_SOURCES: dict[str, tuple[str, ...]] = {
     "/senate": ("src/pages/Senate.tsx", "public/data/senate.json"),
     "/circuits": ("src/pages/Circuits.tsx", "public/data/circuits.json"),
 }
-
+STATE_PAGE_SOURCES = ("data-pipeline/generate_state_og.py", "data-pipeline/static_page.py")
 
 
 def _lastmod() -> str:
-    """Return the ISO-8601 lastmod string for every URL.
+    """The pipeline's own date: the latest any page can claim to have changed.
 
     Sitemap protocol allows date-only or full RFC-3339; we use date-only so
     Google's cache check is simpler and we don't trip "too-frequent updates"
@@ -112,7 +125,7 @@ def _lastmod() -> str:
             return datetime.fromisoformat(ts.replace("Z", "+00:00")).date().isoformat()
     except (FileNotFoundError, ValueError, KeyError):
         pass
-    return datetime.utcnow().date().isoformat()
+    return datetime.now(timezone.utc).date().isoformat()
 
 
 def _git_lastmod(paths: tuple[str, ...]) -> str | None:
@@ -144,15 +157,44 @@ def _git_lastmod(paths: tuple[str, ...]) -> str | None:
     return date
 
 
-def _route_lastmod(path: str, pipeline_date: str) -> str:
-    """The honest lastmod for one fixed route."""
-    if path in DAILY_ROUTES:
+def _results_dates() -> tuple[str | None, dict[str, str]]:
+    """(latest, by state code) Eastern dates of this election's results, or
+    (None, {}) while the projection is still updated daily."""
+    try:
+        election = json.loads(META_PATH.read_text()).get("election") or {}
+        if election.get("phase", "projection") == "projection":
+            return None, {}
+        path = META_PATH.with_name(f"results_{election['cycle']}.json")
+        states = json.loads(path.read_text())["states"] if path.exists() else []
+        by_state = {s["code"]: _eastern(s["as_of"]) for s in states if s.get("as_of")}
+        published = (election.get("final_projection") or {}).get("generated_at")
+        latest = max([*by_state.values(), *([_eastern(published)] if published else [])], default=None)
+        return latest, by_state
+    except (FileNotFoundError, ValueError, KeyError):
+        return None, {}
+
+
+def _eastern(iso: str) -> str:
+    ts = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+    return ts.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+
+
+def _changed(sources: tuple[str, ...], results_date: str | None, pipeline_date: str) -> str:
+    """The later of the sources' last commit and the results date, never later
+    than the data build the page ships with."""
+    dates = [d for d in (_git_lastmod(sources), results_date) if d]
+    return min(max(dates, default=pipeline_date), pipeline_date)
+
+
+def _route_lastmod(path: str, pipeline_date: str, results_date: str | None = None) -> str:
+    """The honest lastmod for one fixed route. `results_date` is None until the
+    projection is frozen."""
+    if path in DAILY_ROUTES and results_date is None:
         return pipeline_date
     sources = ROUTE_SOURCES.get(path)
     if not sources:
         return pipeline_date
-    # Never claim a page changed later than the data build it ships with.
-    return min(_git_lastmod(sources) or pipeline_date, pipeline_date)
+    return _changed(sources, results_date if path in RESULTS_ROUTES else None, pipeline_date)
 
 
 def _url_entry(loc: str, lastmod: str, priority: str, changefreq: str) -> str:
@@ -168,6 +210,7 @@ def _url_entry(loc: str, lastmod: str, priority: str, changefreq: str) -> str:
 
 def build_sitemap(state_codes: list[str]) -> str:
     lastmod = _lastmod()
+    results_date, state_dates = _results_dates()
     parts = [
         '<?xml version="1.0" encoding="UTF-8"?>\n',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n',
@@ -175,12 +218,15 @@ def build_sitemap(state_codes: list[str]) -> str:
     # Fixed (non-state) routes.
     for path, priority, changefreq in FIXED_ROUTES:
         loc = f"{SITE_URL}/" if path == "/" else f"{SITE_URL}{path}"
-        parts.append(_url_entry(loc, _route_lastmod(path, lastmod), priority, changefreq))
+        if results_date:
+            changefreq = "monthly"
+        parts.append(_url_entry(loc, _route_lastmod(path, lastmod, results_date), priority, changefreq))
     # Per-state pages — these mirror the static HTML pages in /state/.
     for code in state_codes:
-        parts.append(
-            _url_entry(f"{SITE_URL}/state/{code.lower()}", lastmod, "0.8", "daily")
-        )
+        changed, freq = lastmod, "daily"
+        if results_date:
+            changed, freq = _changed(STATE_PAGE_SOURCES, state_dates.get(code), lastmod), "monthly"
+        parts.append(_url_entry(f"{SITE_URL}/state/{code.lower()}", changed, "0.8", freq))
     parts.append("</urlset>\n")
     return "".join(parts)
 

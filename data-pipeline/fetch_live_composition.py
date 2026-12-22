@@ -164,7 +164,7 @@ def parse_member_data(xml_text: str) -> dict[str, Any]:
             "note": (
                 "Live chamber composition, including vacancies. Party attribution follows "
                 "each member's caucus. Distinct from the November 2024 election result, "
-                "which remains the projection baseline — see house_2024.json."
+                "which remains the projection baseline."
             ),
         },
         "national": national,
