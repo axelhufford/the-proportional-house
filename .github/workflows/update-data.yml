@@ -13,10 +13,13 @@ on:
       - "functions/**"
       - "data-pipeline/**"
       - "tests/**"
+      - "scripts/**"
       - "index.html"
       - "package.json"
       - "package-lock.json"
       - "vite.config.ts"
+      - "vitest.config.ts"
+      - "wrangler.toml"
       - "tsconfig*.json"
       - ".github/workflows/update-data.yml"
   schedule:
@@ -151,6 +154,11 @@ jobs:
               echo "::error title=Restored data is invalid::Neither the fresh nor the restored data passed validation."
               exit 1
             fi
+            # Rebuild the pages, images and llms.txt made from that data. The
+            # committed copies are months old.
+            for g in generate_state_og generate_sitemap generate_llms generate_content_pages; do
+              python "data-pipeline/$g.py" || echo "::warning title=Stale pages::$g failed on the restored data."
+            done
           fi
 
       - name: Upload data artifacts (for debugging on failure)

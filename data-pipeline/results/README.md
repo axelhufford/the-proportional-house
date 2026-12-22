@@ -169,4 +169,5 @@ Never write the CI skip token in a commit message (see the workflow's note).
 2. Only then the 2026 row in `polling_error.json` (validation opens `house_{year}.json`).
 3. Cross-check against the Clerk's statistics PDF (~March 2027).
 4. Before any 2028 projection: move the 2026 history into its own file, then roll the
-   baseline and publish cycle-neutral field names under `/api/v2/`.
+   baseline and publish cycle-neutral field names under `/api/v2/`. `tests/test_published_record.py` then
+   skips its checks of the served files; the frozen files stay checked.

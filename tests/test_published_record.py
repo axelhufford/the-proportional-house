@@ -12,6 +12,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "data-pipeline"))
 
@@ -39,17 +41,25 @@ def test_frozen_files_are_unchanged():
         assert hashlib.sha256((FROZEN / name).read_bytes()).hexdigest() == sha, name
 
 
+# The served files move on to the next election; the frozen files never do.
+until_next_cycle = pytest.mark.skipif(
+    _load(REPO_ROOT / "data-pipeline" / "election.json")["cycle"] != 2026, reason="a later cycle is live"
+)
+
+
 def test_frozen_projection_has_the_published_hash():
     assert freeze.canonical_sha256(_load(FROZEN / "projection.json")) == PUBLISHED_SHA256
     assert _load(FROZEN / "manifest.json")["sha256"] == PUBLISHED_SHA256
 
 
+@until_next_cycle
 def test_site_serves_the_frozen_projection():
     served = _load(DATA / "projection.json")
     assert freeze.canonical_sha256(served) == PUBLISHED_SHA256
     assert served["meta"]["election"]["final_projection"]["sha256"] == PUBLISHED_SHA256
 
 
+@until_next_cycle
 def test_2024_house_is_the_same_in_every_file():
     projection = _load(DATA / "projection.json")
     retro = _load(DATA / "retrospectives.json")["cycles"]["2024"]
@@ -68,6 +78,7 @@ def test_retrospective_series_matches_its_states():
                 assert sum(s[key][party] for s in states) == point[key][party], (point["year"], key)
 
 
+@until_next_cycle
 def test_history_ends_on_the_frozen_projection():
     final = _load(FROZEN / "projection.json")["national"]["projected"]
     last = _load(DATA / "history.json")["points"][-1]

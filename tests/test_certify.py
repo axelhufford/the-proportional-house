@@ -45,3 +45,15 @@ def test_published_file_matches_the_district_file():
     assert {c for c, r in house.items() if r["status"] == "certified"} == set(new)
     for code, row in new.items():
         assert {k: house[code][k] for k in row} == row
+
+
+def test_a_state_can_be_entered_on_the_morning_it_certifies():
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    from certify import _as_of
+
+    morning = datetime(2026, 12, 22, 9, 30, tzinfo=ZoneInfo("America/New_York"))
+    assert _as_of("2026-12-22", morning) == "2026-12-22T09:30:00-05:00"
+    assert _as_of("2026-12-21", morning) == "2026-12-21T12:00:00-05:00"
+    assert _as_of("2027-12-22", morning) == "2027-12-22T12:00:00-05:00"  # still rejected as a future date

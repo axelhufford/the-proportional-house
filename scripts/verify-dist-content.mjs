@@ -4,7 +4,8 @@
 //          a page that has grown past its size limit, or a data file whose
 //          text differs from public/data by more than spacing (the final
 //          projection must keep matching its published SHA-256 hash).
-//   Warns: a straight quote, or a stray "undefined" or "NaN", in visible text.
+//   Warns: a link that can't be read, a #section on a page that failed to
+//          prerender, a straight quote, or a stray "undefined" or "NaN", in visible text.
 //          (Text can come from the results CSV; a typo there shouldn't hold up
 //          a results deploy.)
 //
@@ -45,7 +46,13 @@ for (const [page, text] of html) {
   const base = new URL(urlOf(page), ORIGIN);
   // Links and assets.
   for (const [, raw] of text.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
-    const url = new URL(raw.replace(/&amp;/g, '&'), base);
+    let url;
+    try {
+      url = new URL(raw.replace(/&amp;/g, '&'), base);
+    } catch {
+      warnings.push(`${page}: unreadable link ${raw}`); // from the results CSV
+      continue;
+    }
     if (url.origin !== ORIGIN || NOT_FILES.some((re) => re.test(url.pathname))) continue;
     links += 1;
     const target = fileFor(url.pathname);
@@ -53,7 +60,12 @@ for (const [page, text] of html) {
     else if (url.hash && html.has(target)) {
       // The app adds <main id="main"> itself; every other section is in the file.
       const id = decodeURIComponent(url.hash.slice(1));
-      if (id !== 'main' && !idsIn(html.get(target)).has(id)) errors.push(`${page}: no such section ${raw}`);
+      const to = html.get(target);
+      if (id !== 'main' && !idsIn(to).has(id)) {
+        // prerender.mjs lets a page ship without its text; its sections can't be checked then.
+        if (/id="root"/.test(to) && !/id="prerender"/.test(to)) warnings.push(`${page}: ${raw} not checked, that page was not prerendered`);
+        else errors.push(`${page}: no such section ${raw}`);
+      }
     }
   }
   // Size.

@@ -36,6 +36,7 @@ a placeholder for numbers.
 from __future__ import annotations
 
 import csv
+import re
 import sys
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -187,7 +188,7 @@ def parse_rows(rows: list[dict], now: datetime | None = None) -> list[StateResul
             errors.append(f"{code}: uncontested_districts {uncontested} > {seats} seats")
         if pct is not None and not reporting_source:
             errors.append(f"{code}: reporting_pct given without reporting_source")
-        if source_url and not source_url.startswith(("https://", "http://")):
+        if source_url and not re.fullmatch(r"https?://[^\s/]+\S*", source_url):
             errors.append(f"{code}: source_url {source_url!r} is not a URL")
 
         has_votes = (d_votes or 0) + (r_votes or 0) > 0

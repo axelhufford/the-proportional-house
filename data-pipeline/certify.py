@@ -26,7 +26,9 @@ import argparse
 import csv
 import sys
 from collections import defaultdict
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from results_file import APPORTIONMENT, COLUMNS, parse_rows  # noqa: E402
@@ -42,7 +44,17 @@ def district_id(code: str, number: int) -> str:
     return f"{code}-AL" if APPORTIONMENT[code] == 1 else f"{code}-{number:02d}"
 
 
-def certified_rows(districts: list[dict], states: list[dict], calls: list[dict]) -> dict[str, dict]:
+def _as_of(official_on: str, now: datetime | None) -> str:
+    """Noon Eastern on the day the results became official, or the current time if
+    that noon is still to come. A later date stays in the future and is rejected."""
+    now = now or datetime.now(ZoneInfo("America/New_York"))
+    if official_on == now.date().isoformat() and now.hour < 12:
+        return now.isoformat(timespec="seconds")
+    return f"{official_on}T12:00:00-05:00"
+
+
+def certified_rows(districts: list[dict], states: list[dict], calls: list[dict],
+                   now: datetime | None = None) -> dict[str, dict]:
     """Certified values per state; raise ValueError listing every problem."""
     errors: list[str] = []
     winner = {c["district"]: c["party"] for c in calls}
@@ -79,7 +91,7 @@ def certified_rows(districts: list[dict], states: list[dict], calls: list[dict])
             "reporting_pct": "",
             "reporting_source": "",
             "source_url": state["source_url"],
-            "as_of": f"{state['official_on']}T12:00:00-05:00",
+            "as_of": _as_of(state["official_on"], now),
         }
     stray = set(votes) - {s["code"] for s in states}
     if stray:
@@ -114,7 +126,11 @@ def main() -> int:
             after = [row[k] for k in ("d_votes", "r_votes", "other_votes")]
             if before != after:
                 print(f"{row['code']}: D/R/other {'/'.join(before)} → {'/'.join(after)}")
-    parse_rows(rows)
+    try:
+        parse_rows(rows)
+    except ValueError as e:
+        print(f"ERROR:\n{e}", file=sys.stderr)
+        return 1
     if args.apply:
         with house.open("w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=COLUMNS)
