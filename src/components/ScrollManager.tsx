@@ -1,83 +1,175 @@
-import { useEffect, useRef } from 'react';
-import { useLocation, useNavigationType } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useLocation, useNavigationType, type Location } from 'react-router-dom';
 import { HOME_VIEW_PATHS } from '../lib/homeViews';
+
+/** How long to wait for a hash target or a tall enough page to appear. */
+const WAIT_MS = 10_000;
+/** How long to keep a hash target in place while fonts and late text load. */
+const HOLD_MS = 3_000;
+const TICK_MS = 50;
+const STORAGE_KEY = 'ph-scroll-positions';
+/** Input that means the reader has taken over the scroll position. */
+const READER_INPUT = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+
+/** Identifies the current history entry (React Router stores a key in its state). */
+function entryId(): string {
+  const key = (window.history.state as { key?: string } | null)?.key ?? 'default';
+  return `${key}|${window.location.pathname}${window.location.hash}`;
+}
+
+function loadPositions(): Map<string, number> {
+  try {
+    return new Map(JSON.parse(window.sessionStorage.getItem(STORAGE_KEY) ?? '[]'));
+  } catch {
+    return new Map(); // storage blocked or unreadable
+  }
+}
+
+/**
+ * Run `step` now and every TICK_MS until it returns true, the reader scrolls,
+ * clicks or types, or the returned function is called.
+ */
+function repeatUntilDone(step: (elapsedMs: number) => boolean, onEnd: () => void): () => void {
+  const start = performance.now();
+  let timer = 0;
+  let ended = false;
+  const end = () => {
+    if (ended) return;
+    ended = true;
+    clearTimeout(timer);
+    READER_INPUT.forEach((type) => window.removeEventListener(type, end));
+    onEnd();
+  };
+  const run = () => {
+    if (ended) return;
+    if (step(performance.now() - start)) end();
+    else timer = window.setTimeout(run, TICK_MS);
+  };
+  READER_INPUT.forEach((type) => window.addEventListener(type, end, { passive: true }));
+  run();
+  return end;
+}
+
+/** Scroll to an element once it exists, and again if the text above it moves it. */
+function alignStep(id: string): (elapsedMs: number) => boolean {
+  let foundAt: number | null = null;
+  let top = 0;
+  return (elapsed) => {
+    const el = document.getElementById(id);
+    if (!el) return elapsed > WAIT_MS;
+    if (foundAt === null) foundAt = elapsed;
+    else if (Math.abs(el.getBoundingClientRect().top - top) <= 1) return elapsed - foundAt > HOLD_MS;
+    el.scrollIntoView({ behavior: 'auto', block: 'start' });
+    top = el.getBoundingClientRect().top;
+    return false;
+  };
+}
+
+/** Return to a saved position once the page is tall enough to reach it. */
+function restoreStep(y: number): (elapsedMs: number) => boolean {
+  return (elapsed) => {
+    window.scrollTo({ top: y, behavior: 'auto' });
+    return Math.abs(window.scrollY - y) <= 1 || elapsed > WAIT_MS;
+  };
+}
 
 /**
  * Global scroll behavior for the SPA. Drop once near the router so every
  * route change is handled.
  *
- * Two jobs:
- *   1. **Scroll to top on route change.** React Router preserves scroll
- *      position by default, so navigating from a long /rankings to /about
- *      would land the user mid-page. Almost never what you want.
- *   2. **Scroll to a hash anchor when present.** E.g. /methodology links
- *      to /rankings#most-distorted-today; without this the user lands at
- *      the top of /rankings, not at the section. We honor the existing
- *      `scroll-mt-*` utility on the target element so anchor scrolling
- *      respects the fixed header offset.
+ *   1. A new page starts at the top. React Router keeps the old scroll
+ *      position, so leaving a long /rankings would land the reader mid-page.
+ *   2. A hash link goes to its section, honoring the target's `scroll-mt-*`.
+ *      Sections that render only after their data loads are waited for.
+ *   3. Back and Forward return to where the reader was. The browser's own
+ *      restoration runs before a page that loads its data has any height, so
+ *      this keeps the position of each history entry instead.
  *
- * Search-param-only changes (e.g. ?state=NH toggling) deliberately do NOT
- * scroll — toggling a panel shouldn't jolt the page.
- *
- * Back/Forward (a POP navigation) is also left alone, so the browser can
- * restore the previous scroll position. Without that check, returning from
- * /methodology to a half-scrolled /rankings dumped the user at the top — and
- * an in-page anchor click followed by Back did the same, since the router
- * sees hash: '' and re-runs this effect.
+ * Search-param changes (e.g. ?state=NH) and switches between the Home views
+ * don't scroll: they are control interactions, not navigations.
  */
-
-
 export function ScrollManager() {
-  const { pathname, hash } = useLocation();
+  const location = useLocation();
   const navigationType = useNavigationType();
-  const prevPathRef = useRef<string | null>(null);
+  const visit = useRef<{ from: Location | null; to: Location | null }>({ from: null, to: null });
+  const positions = useRef<Map<string, number> | null>(null);
+  const stop = useRef<(() => void) | null>(null);
 
-  useEffect(() => {
-    const prev = prevPathRef.current;
-    prevPathRef.current = pathname;
+  useLayoutEffect(() => {
+    // Compared by identity, so StrictMode's second run sees the same `from`.
+    if (visit.current.to !== location) visit.current = { from: visit.current.to, to: location };
+    const { from } = visit.current;
+    const { pathname, search, hash } = location;
+    const saved = (positions.current ??= loadPositions());
 
-    // Let the browser restore the saved position on Back/Forward.
-    if (navigationType === 'POP' && !hash) return;
+    const samePath = from?.pathname === pathname;
+    const samePlace = samePath && from?.hash === hash;
+    const begin = (step: (elapsedMs: number) => boolean) => {
+      stop.current?.();
+      let ended = false;
+      const end = repeatUntilDone(step, () => {
+        ended = true;
+        stop.current = null;
+      });
+      stop.current = ended ? null : end;
+    };
 
-    // Switching between the Home views is a control interaction, not a
-    // navigation: the view tabs sit mid-page, so scrolling to top would yank
-    // the controls the user just used off-screen. Leave the position alone.
-    if (!hash && prev !== null && HOME_VIEW_PATHS.has(pathname) && HOME_VIEW_PATHS.has(prev)) {
+    if (from === null) {
+      // First page of the visit: the browser handles everything but a late hash target.
+      if (hash) begin(alignStep(hash.slice(1)));
       return;
     }
-
-    let cancelled = false;
-    let timer = 0;
-    const start =
-      typeof performance !== 'undefined' ? performance.now() : Date.now();
-    const now = () =>
-      typeof performance !== 'undefined' ? performance.now() : Date.now();
-    // The hash target may not be in the DOM yet: React Router v7 renders the new
-    // route in a transition, so the route component can commit after the
-    // location (and ScrollManager) update. Poll briefly until it appears, then
-    // honor its scroll-mt-* offset. Time-based so it's robust to slow commits.
-    const run = () => {
-      if (cancelled) return;
-      if (hash) {
-        const el = document.getElementById(hash.slice(1));
-        if (el) {
-          el.scrollIntoView({ behavior: 'auto', block: 'start' });
-          return;
-        }
-        if (now() - start < 1500) {
-          timer = window.setTimeout(run, 50);
-          return;
-        }
-        // Target never showed up (e.g. stale anchor) — fall through.
+    // Clicking a plain #anchor also arrives as POP, on the same page with a new hash.
+    if (navigationType === 'POP' && !(samePath && hash)) {
+      const y = saved.get(entryId());
+      if (y !== undefined) {
+        begin(restoreStep(y));
+        return;
       }
-      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    if (hash && !(samePlace && (navigationType !== 'PUSH' || from.search !== search))) {
+      if (!samePath) window.scrollTo({ top: 0, behavior: 'auto' });
+      begin(alignStep(hash.slice(1)));
+      return;
+    }
+    if (samePath || (HOME_VIEW_PATHS.has(pathname) && HOME_VIEW_PATHS.has(from.pathname))) {
+      // Leave the position alone, but remember it for this new entry.
+      if (!stop.current) saved.set(entryId(), window.scrollY);
+      return;
+    }
+    stop.current?.();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [location, navigationType]);
+
+  useEffect(() => {
+    const record = () => {
+      if (!stop.current) positions.current?.set(entryId(), window.scrollY);
     };
-    run();
+    // Restoration is ours within the app and the browser's across page loads.
+    const setMode = (mode: ScrollRestoration) => {
+      if ('scrollRestoration' in window.history) window.history.scrollRestoration = mode;
+    };
+    const onPageShow = () => setMode('manual');
+    const onPageHide = () => {
+      setMode('auto');
+      try {
+        window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify([...(positions.current ?? [])]));
+      } catch {
+        // Storage blocked: Back still works within this page load.
+      }
+    };
+    setMode('manual');
+    window.addEventListener('scroll', record, { passive: true });
+    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener('pagehide', onPageHide);
     return () => {
-      cancelled = true;
-      clearTimeout(timer);
+      setMode('auto');
+      stop.current?.();
+      window.removeEventListener('scroll', record);
+      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('pagehide', onPageHide);
     };
-  }, [pathname, hash, navigationType]);
+  }, []);
 
   return null;
 }
