@@ -9,7 +9,7 @@
 // not discovered in Search Console weeks later.
 //
 // Run against the built output: node scripts/verify-dist-routes.mjs [distDir]
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const DIST = resolve(process.argv[2] ?? 'dist');
@@ -52,6 +52,23 @@ const catchAll = redirects
   .find((l) => l.trim().startsWith('/*') && !l.trim().startsWith('#'));
 if (catchAll) {
   console.error(`verify-dist-routes: _redirects has a catch-all, re-introducing the soft 404:\n  ${catchAll}`);
+  process.exit(1);
+}
+
+// Embed codes pasted before December 2026 use uppercase state codes. Production
+// paths are case-sensitive, so each needs its own redirect to the real file.
+const embedCodes = readdirSync(join(DIST, 'embed/state'))
+  .filter((f) => f.endsWith('.html'))
+  .map((f) => f.slice(0, -'.html'.length));
+const rules = new Set(redirects.split('\n').map((l) => l.trim().split(/\s+/).join(' ')));
+const unredirected = embedCodes.filter(
+  (c) => !rules.has(`/embed/state/${c.toUpperCase()} /embed/state/${c} 301`),
+);
+if (embedCodes.length !== 50 || unredirected.length) {
+  console.error(
+    `verify-dist-routes: expected 50 state embeds, each with an uppercase redirect in _redirects; ` +
+      `found ${embedCodes.length}, missing redirects: ${unredirected.join(', ') || 'none'}`,
+  );
   process.exit(1);
 }
 

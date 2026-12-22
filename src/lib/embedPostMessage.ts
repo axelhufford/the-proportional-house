@@ -5,13 +5,12 @@ import { useEffect, useRef } from 'react';
  *
  * The embed iframe measures its own content height and posts it to the
  * parent window. The parent listens for messages with `type` ==
- * 'proportional-house:resize' and updates its iframe's height attribute.
+ * 'proportional-house:resize' and updates its iframe's height.
  * Host pages can copy the snippet documented on the Methodology page.
  *
- * The `embed` field gives host pages a way to disambiguate when they have
- * multiple Proportional House embeds on the same page (e.g. "national" +
- * "state/CA"). The path of the embed is included so the parent can update
- * the right iframe.
+ * Snippets already pasted into other sites depend on this message: never
+ * rename the type or remove a field. `embed` is the embed's path (e.g.
+ * "/embed/state/ca"), for hosts that tell several embeds apart by it.
  */
 export const EMBED_RESIZE_MESSAGE_TYPE = 'proportional-house:resize' as const;
 
@@ -35,14 +34,17 @@ export function useEmbedHeightSync(containerRef: React.RefObject<HTMLElement | n
     // post to itself, which is harmless but spammy.
     if (typeof window === 'undefined' || window.parent === window) return;
 
-    const post = (height: number) => {
+    const post = () => {
+      // The border box: padding and borders are part of what the iframe has
+      // to fit (a ResizeObserver entry's contentRect leaves them out).
+      const height = Math.ceil(el.getBoundingClientRect().height);
       // Skip identical heights to avoid spamming the parent with no-ops.
-      if (Math.abs(height - lastHeightRef.current) < 1) return;
+      if (height === lastHeightRef.current) return;
       lastHeightRef.current = height;
       const msg: EmbedResizeMessage = {
         type: EMBED_RESIZE_MESSAGE_TYPE,
         embed: window.location.pathname,
-        height: Math.ceil(height),
+        height,
       };
       // Wildcard target: we don't know which origin embedded us. The message
       // payload contains no secrets — it's just a height number — so this
@@ -52,15 +54,10 @@ export function useEmbedHeightSync(containerRef: React.RefObject<HTMLElement | n
     };
 
     // Initial post.
-    post(el.getBoundingClientRect().height);
+    post();
 
-    const ro = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const h = entry.contentRect.height;
-        post(h);
-      }
-    });
-    ro.observe(el);
+    const ro = new ResizeObserver(post);
+    ro.observe(el, { box: 'border-box' });
 
     return () => ro.disconnect();
   }, [containerRef]);

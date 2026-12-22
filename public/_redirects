@@ -1,6 +1,61 @@
 # Convenience alias: the no-extension API path 301s to the canonical .json URL.
 /api/v1/projection   /api/v1/projection.json   301
 
+# State embeds are served at lowercase paths, and Cloudflare matches paths by
+# exact case. The Embed button used to copy uppercase ones, which answered 404
+# in the articles they were pasted into. One line per state (any query string is
+# kept); scripts/verify-dist-routes.mjs fails the build if one is missing.
+/embed/state/AK   /embed/state/ak   301
+/embed/state/AL   /embed/state/al   301
+/embed/state/AR   /embed/state/ar   301
+/embed/state/AZ   /embed/state/az   301
+/embed/state/CA   /embed/state/ca   301
+/embed/state/CO   /embed/state/co   301
+/embed/state/CT   /embed/state/ct   301
+/embed/state/DE   /embed/state/de   301
+/embed/state/FL   /embed/state/fl   301
+/embed/state/GA   /embed/state/ga   301
+/embed/state/HI   /embed/state/hi   301
+/embed/state/IA   /embed/state/ia   301
+/embed/state/ID   /embed/state/id   301
+/embed/state/IL   /embed/state/il   301
+/embed/state/IN   /embed/state/in   301
+/embed/state/KS   /embed/state/ks   301
+/embed/state/KY   /embed/state/ky   301
+/embed/state/LA   /embed/state/la   301
+/embed/state/MA   /embed/state/ma   301
+/embed/state/MD   /embed/state/md   301
+/embed/state/ME   /embed/state/me   301
+/embed/state/MI   /embed/state/mi   301
+/embed/state/MN   /embed/state/mn   301
+/embed/state/MO   /embed/state/mo   301
+/embed/state/MS   /embed/state/ms   301
+/embed/state/MT   /embed/state/mt   301
+/embed/state/NC   /embed/state/nc   301
+/embed/state/ND   /embed/state/nd   301
+/embed/state/NE   /embed/state/ne   301
+/embed/state/NH   /embed/state/nh   301
+/embed/state/NJ   /embed/state/nj   301
+/embed/state/NM   /embed/state/nm   301
+/embed/state/NV   /embed/state/nv   301
+/embed/state/NY   /embed/state/ny   301
+/embed/state/OH   /embed/state/oh   301
+/embed/state/OK   /embed/state/ok   301
+/embed/state/OR   /embed/state/or   301
+/embed/state/PA   /embed/state/pa   301
+/embed/state/RI   /embed/state/ri   301
+/embed/state/SC   /embed/state/sc   301
+/embed/state/SD   /embed/state/sd   301
+/embed/state/TN   /embed/state/tn   301
+/embed/state/TX   /embed/state/tx   301
+/embed/state/UT   /embed/state/ut   301
+/embed/state/VA   /embed/state/va   301
+/embed/state/VT   /embed/state/vt   301
+/embed/state/WA   /embed/state/wa   301
+/embed/state/WI   /embed/state/wi   301
+/embed/state/WV   /embed/state/wv   301
+/embed/state/WY   /embed/state/wy   301
+
 # NOTE: there is deliberately no `/*  /index.html  200` SPA fallback here.
 #
 # That rule made Cloudflare answer EVERY unknown path with the homepage at
