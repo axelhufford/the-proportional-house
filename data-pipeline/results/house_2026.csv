@@ -1,5 +1,5 @@
 code,status,d_votes,r_votes,other_votes,d_seats,r_seats,other_seats,reporting_pct,reporting_source,uncontested_districts,source_url,as_of,note
-AK,certified,22734,136402,127882,0,1,,,,,https://www.elections.alaska.gov/enr/26GENR/results/ElectionSummaryReportRPT.pdf,2026-11-23T12:00:00-05:00,
+AK,certified,22734,136402,127882,0,1,,,,,https://www.elections.alaska.gov/enr/26GENR/results/ElectionSummaryReportRPT.pdf,2026-11-23T12:00:00-05:00,"Votes are first choices in the state’s ranked-choice count. Other candidates received 45% of them, and the two-party shares leave those votes out."
 AL,certified,764046,915319,1829,2,5,,,,,https://www.sos.alabama.gov/sites/default/files/election-2026/2026StateCertificationofGeneralElectionResults-Canvassing.pdf,2026-11-23T12:00:00-05:00,
 AR,certified,349872,513912,15382,0,4,,,,,https://arkansas.tally-enr.com/,2026-11-24T12:00:00-05:00,
 AZ,certified,1394467,1116624,49027,5,4,,,,,https://app.enhancedvoting.com/results/public/Arizona/110326GeneralElection,2026-11-23T12:00:00-05:00,
@@ -16,10 +16,10 @@ IL,certified,2650582,1539199,21541,14,3,,,,,https://www.elections.il.gov/electio
 IN,provisional,996981,926535,16182,3,6,,100,AP,,https://www.nbcnews.com/politics/2026-elections/indiana-house-results,2026-12-01T14:12:22Z,
 KS,certified,532613,552548,29886,1,3,,,,,https://sos.ks.gov/elections/26elec/2026-General-Election-Official-Vote-Totals.pdf,2026-11-30T12:00:00-05:00,
 KY,certified,622448,765230,35181,2,4,,,,,https://elect.ky.gov/results/2020-2029/Documents/2026%20General%20Certification%20of%20Vote%20Totals%20Final.pdf,2026-11-18T12:00:00-05:00,
-LA,certified,646131,789939,23926,1,5,,,,,https://voterportal.sos.la.gov/graphical,2026-12-13T12:00:00-05:00,"Votes are from the November 3 election. Districts 5 and 6 were decided in a December 12 runoff; the seats shown are the runoff winners, but the runoff votes are not counted here, so every state is measured on the same day’s vote."
+LA,certified,646131,789939,23926,1,5,,,,,https://voterportal.sos.la.gov/graphical,2026-12-13T12:00:00-05:00,"Votes are from the November 3 election. Districts 5 and 6 were decided in runoffs on December 12. The seat count includes the runoff winners, but the runoff votes are not counted, so every state is measured on the same day’s vote."
 MA,certified,1850587,519477,133865,9,0,,,,4,https://electionstats.state.ma.us/elections/search/year_from:2026/year_to:2026/office_id:5/stage:General,2026-12-13T12:00:00-05:00,
 MD,certified,1566918,651312,29405,7,1,,,,,https://elections.maryland.gov/elections/2026/general_results/gen_results_2026_4.html,2026-12-09T12:00:00-05:00,
-ME,certified,417083,300574,125,1,1,,,,,https://www.maine.gov/sos/elections-voting/election-results-data,2026-11-23T12:00:00-05:00,
+ME,certified,417083,300574,125,1,1,,,,,https://www.maine.gov/sos/elections-voting/election-results-data,2026-11-23T12:00:00-05:00,Votes are first choices in the state’s ranked-choice count.
 MI,certified,2534125,2108297,102744,9,4,,,,,https://mvic.sos.state.mi.us/votehistory/,2026-11-23T12:00:00-05:00,
 MN,certified,1575244,1214983,27877,5,3,,,,,https://electionresultsfiles.sos.mn.gov/20261103/ushouse.txt,2026-12-08T12:00:00-05:00,
 MO,certified,1011886,1024151,59943,3,5,,,,,https://www.sos.mo.gov/CMSImages/ElectionResultsStatistics/ActualResults-November32026.pdf,2026-12-10T12:00:00-05:00,
@@ -31,7 +31,7 @@ NE,certified,318224,408924,38256,1,2,,,,,https://electionresults.nebraska.gov/re
 NH,provisional,366663,258760,7478,2,0,,99,AP,,https://www.nbcnews.com/politics/2026-elections/new-hampshire-house-results,2026-11-11T00:32:19Z,
 NJ,certified,1877285,1030274,45635,11,1,,,,1,https://www.nj.gov/state/elections/assets/pdf/election-results/2026/2026-official-general-results-us-house.pdf,2026-12-02T12:00:00-05:00,
 NM,certified,445149,277632,,3,0,,,,,https://electionresults.sos.nm.gov/resultsSW.aspx?type=FED&map=CTY&eid=2917,2026-11-24T12:00:00-05:00,
-NV,certified,621724,432390,36454,4,0,,,,,https://silverstateelection.nv.gov/,2026-12-17T12:00:00-05:00,
+NV,certified,621724,432390,36454,4,0,,,,,https://silverstateelection.nv.gov/,2026-12-17T12:00:00-05:00,"The state withholds Lincoln County’s few votes in District 2 to protect voter privacy, so they are not included."
 NY,certified,3878975,2310091,43270,20,6,,,,,https://elections.ny.gov/certified-november-3-2026-general-election-results,2026-12-09T12:00:00-05:00,
 OH,certified,2373288,2205956,54290,8,7,,,,,https://www.ohiosos.gov/assets/2026-11-03-certified-election-results.pdf,2026-12-06T12:00:00-05:00,
 OK,certified,454743,644286,18983,0,5,,,,,https://results.okelections.gov/OKER/?elecDate=20261103,2026-11-10T12:00:00-05:00,
