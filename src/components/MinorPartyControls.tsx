@@ -2,7 +2,7 @@
  * Controls for a single minor party slot in the Sandbox.
  *
  * Picks a preset (Progressive Left, America First, or Custom), edits the
- * national vote share, and — for Custom — picks a label, a color, and a
+ * national vote share, and — for Custom — picks a name, a color, and a
  * D↔R draw bias. The parent (`Sandbox.tsx`) owns the state and gets
  * `onChange` / `onRemove` callbacks.
  *
@@ -13,6 +13,7 @@ import {
   CUSTOM_DEFAULT_COLOR,
   CUSTOM_DEFAULT_SHARE,
   DEFAULT_SHARE,
+  MAX_PARTY_LABEL,
   type MinorSlot,
   PRESET_MINORS,
   type PresetMinorId,
@@ -124,7 +125,7 @@ export function MinorPartyControls({ slot, state, onChange, onRemove }: Props) {
         </button>
       </div>
 
-      {/* Preset dropdown + (Custom only) label + color inputs */}
+      {/* Preset dropdown + (Custom only) name + color inputs */}
       <div className="grid grid-cols-1 sm:grid-cols-[auto_1fr] items-center gap-2">
         <label className="text-xs text-stone-600" htmlFor={`minor-preset-${slot}`}>
           Preset
@@ -143,11 +144,12 @@ export function MinorPartyControls({ slot, state, onChange, onRemove }: Props) {
         {isCustom && (
           <>
             <label className="text-xs text-stone-600" htmlFor={`custom-label-${slot}`}>
-              Label
+              Name
             </label>
             <input
               id={`custom-label-${slot}`}
               type="text"
+              maxLength={MAX_PARTY_LABEL}
               value={state.label ?? ''}
               onChange={(e) => onChange({ ...state, label: e.target.value })}
               placeholder={`Custom party ${slot}`}
@@ -224,12 +226,13 @@ export function MinorPartyControls({ slot, state, onChange, onRemove }: Props) {
           step={0.05}
           value={drawD}
           onChange={(e) => onChange({ ...state, drawD: Number(e.target.value) })}
-          aria-label="Draw bias slider (0 = all from R, 1 = all from D)"
+          aria-label={`Share of ${ordinal} party’s votes drawn from Democrats`}
+          aria-valuetext={`${Math.round(drawD * 100)}% from Democrats, ${Math.round(drawR * 100)}% from Republicans`}
           className="w-full accent-stone-900"
         />
         <div className="flex justify-between text-[10px] text-stone-500 mt-0.5">
           <span>← All from R</span>
-          <span>Symmetric</span>
+          <span>Even</span>
           <span>All from D →</span>
         </div>
       </div>

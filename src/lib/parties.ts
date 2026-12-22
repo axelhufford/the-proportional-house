@@ -2,9 +2,9 @@
  * Preset party library for the Sandbox extended mode.
  *
  * Two coalition-split presets reflect today's actual U.S. political
- * fault lines — a Bernie/AOC-style breakaway from the Democratic
- * coalition (Progressive Left) and a Trump/MAGA-style breakaway from
- * the Republican coalition (America First). The user can also build a
+ * fault lines — a breakaway from the left of the Democratic
+ * coalition (Progressive Left) and a populist breakaway from the
+ * Republican coalition (America First). The user can also build a
  * Custom party for any other scenario (Centrist / Forward Party, Green,
  * Libertarian, regional, etc.) by setting their own draw ratio.
  *
@@ -65,13 +65,18 @@ export const CUSTOM_DEFAULT_SHARE = 0.05;
 /** Default color for a newly-added Custom party. Users can pick any hex. */
 export const CUSTOM_DEFAULT_COLOR = '#6E6E6E';
 
+/** Longest custom party name, in characters, shown anywhere on the site. */
+export const MAX_PARTY_LABEL = 40;
+
 /** Valid minor-party slot index. Three slots = up to five parties total (D, R, + 3). */
 export type MinorSlot = 1 | 2 | 3;
 
 /**
  * Build a Custom party at runtime from user input. Custom parties get
  * a unique id so multiple instances can coexist as the third / fourth /
- * fifth slots. Color is user-set (defaults to gray for new instances).
+ * fifth slots. Color is user-set (defaults to gray for new instances). The
+ * name is cut to MAX_PARTY_LABEL here because it can also arrive from a link,
+ * where the input's own limit doesn't apply.
  */
 export function buildCustomParty(opts: {
   label?: string;
@@ -81,7 +86,7 @@ export function buildCustomParty(opts: {
 }): Party {
   return {
     id: `CUSTOM-${opts.slot}`,
-    label: opts.label?.trim() || `Custom party ${opts.slot}`,
+    label: opts.label?.trim().slice(0, MAX_PARTY_LABEL).trim() || `Custom party ${opts.slot}`,
     color: opts.color || CUSTOM_DEFAULT_COLOR,
     draw_from: opts.draw_from,
   };
