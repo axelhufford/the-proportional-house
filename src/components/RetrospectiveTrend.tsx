@@ -35,8 +35,8 @@ export function RetrospectiveTrend({ series, selectedYear, onSelect }: Props) {
     <figure className="m-0">
       <figcaption className="text-xs text-stone-600 mb-1">
         Seats that would change under proportional representation, compared with the House elected
-        that year. Up (blue) is toward Democrats, down (red) toward Republicans. Choose a year to see
-        its map.
+        that year. Up (blue) is toward Democrats, down (red) toward Republicans.{' '}
+        <span data-interactive-hint="">Choose a year to see its map.</span>
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-2xl h-auto" role="group"
         aria-label="Seat shift under proportional representation, by election year">

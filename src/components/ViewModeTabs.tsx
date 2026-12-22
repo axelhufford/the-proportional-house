@@ -104,6 +104,7 @@ export function ViewModeTabs({ value, onChange, current }: Props) {
     <div>
       <span
         id="view-tabs-label"
+        data-interactive-hint=""
         className="block text-xs uppercase tracking-wider text-stone-500 font-medium mb-1.5"
       >
         View

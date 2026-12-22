@@ -344,10 +344,13 @@ function DelegationDotMapInner({ topology, title, proportional, actual, onSelect
 
       <p className="mt-3 text-xs text-stone-500">
         Each dot is one seat, with Democrats on the left of each state and Republicans on the
-        right. Six small East Coast states are drawn offshore. Switch between{' '}
-        {proportional.toggleLabel} and {actual.toggleLabel} to see the seats that change.{' '}
-        <span className="hidden sm:inline">Hover over a state for its numbers, or click it for full detail.</span>
-        <span className="sm:hidden">Tap a state for its numbers and full detail.</span>
+        right. Six small East Coast states are drawn offshore.{' '}
+        <span data-interactive-hint="">
+          Switch between {proportional.toggleLabel} and {actual.toggleLabel} to see the seats that
+          change.{' '}
+          <span className="hidden sm:inline">Hover over a state for its numbers, or click it for full detail.</span>
+          <span className="sm:hidden">Tap a state for its numbers and full detail.</span>
+        </span>
       </p>
 
       <div className="sr-only">

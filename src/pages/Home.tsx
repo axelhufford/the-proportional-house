@@ -1338,8 +1338,8 @@ function HomeView({ onMetaChange }: HomeProps) {
                     In 2016 Democrats won about 49% of the two-party House vote but 45% of the seats:
                     194 of 435. Under proportional representation they would have won 214. The largest
                     shifts toward Democrats were three seats each in North Carolina, Ohio, Pennsylvania
-                    and Texas, all states with Republican-drawn maps. Other states moved the other
-                    way, led by California with five seats toward Republicans.
+                    and Texas. Other states moved the other way, led by California with five seats
+                    toward Republicans.
                   </p>
                   <p>
                     District lines are only part of the explanation. Democratic voters are concentrated
@@ -1379,7 +1379,7 @@ function HomeView({ onMetaChange }: HomeProps) {
           {/* Read-first: a one-line how-to and the color key, placed above the
            * map so newcomers know what they're looking at before they look. */}
           <div className="mb-3 space-y-2">
-            <p className="text-xs text-stone-500">
+            <p data-interactive-hint="" className="text-xs text-stone-500">
               <span className="hidden sm:inline">Hover over a state for its numbers, or click it for full detail.</span>
               <span className="sm:hidden">Tap a state for its numbers and full detail.</span>
             </p>
@@ -1565,7 +1565,8 @@ function HomeView({ onMetaChange }: HomeProps) {
             <p className="mt-3 text-xs text-stone-500">
               The dashed line marks 218 seats, a House majority.{' '}
               {firstLive ? `Points before ${firstLive}` : 'Earlier points'} are <em>reconstructed</em>{' '}
-              from Nate Silver’s generic-ballot poll archive. Hover over or tap any point for detail.{' '}
+              from Nate Silver’s generic-ballot poll archive.{' '}
+              <span data-interactive-hint="">Hover over or tap any point for detail. </span>
               <Link className="underline hover:text-brand-navy" to="/methodology#reconstructed-history">
                 How they were reconstructed
               </Link>
