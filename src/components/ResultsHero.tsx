@@ -163,7 +163,7 @@ export function ResultsHero({ results }: Props) {
               to="/methodology#election-day"
               className="text-stone-600 hover:text-brand-navy underline underline-offset-2"
             >
-              How results are sourced
+              How the results are sourced
             </Link>
           </div>
         </div>

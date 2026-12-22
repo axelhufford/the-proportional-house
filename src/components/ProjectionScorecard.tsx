@@ -117,8 +117,8 @@ export function ProjectionScorecard({ results }: Props) {
         The final projection has not changed since it was published, before any votes were counted.
         To explore it on the map, open the{' '}
         <Link to="/sandbox" className="underline hover:text-brand-navy">Sandbox</Link>, which starts
-        at the final polling average. Shares are of the two-party House vote. Where a race was
-        uncontested, only the votes cast are counted, as in the retrospectives.
+        at the final polling average. Shares are of the two-party House vote. In {meta.cycle}{' '}
+        races without both a Democrat and a Republican, only the votes cast are counted.
       </p>
     </section>
   );

@@ -60,6 +60,9 @@ describe('results wording at each stage', () => {
     expect(t).not.toContain('so far');
     expect(t).not.toMatch(/frozen/i);
     expect(t).toContain('published Nov 2, 2026');
+    // The party that gains comes first, as on every other page.
+    const gain = shipped.national.under_pr.r_seats - shipped.national.as_elected.r_seats;
+    expect(t).toContain(gain > 0 ? `+${gain} R / −${gain} D` : `+${-gain} D / −${-gain} R`);
   });
 
   it('once every state certifies, drops "provisional" altogether', () => {
