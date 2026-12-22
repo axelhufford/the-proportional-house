@@ -41,6 +41,10 @@ SOURCES = {
 }
 
 
+# As in the baseline files. Pages print one decimal of a percent, so four here
+# would round twice: 41.2498% would be stored as 0.4125 and print as 41.3%.
+SHARE_PRECISION = 6
+
 # The 2024 baseline replaces the House vote with the presidential vote in four
 # districts without both major parties. Vermont was one by mistake: a Republican
 # ran (Mark Coester, listed as "Republican, Libertarian"). The frozen projection
@@ -60,8 +64,6 @@ def with_house_votes_2024(baseline: dict) -> dict:
                 "two_party_share_2024": {"d_share": d / (d + r), "r_share": r / (d + r)},
                 "imputed_district_count": 0,
                 "imputed_district_ids": [],
-                # Four decimals, 0.6765, would print as 67.7%; the share is 67.647%.
-                "share_digits": 6,
             }
         states.append(s)
     return {**baseline, "states": states}
@@ -110,7 +112,6 @@ def build_cycle(baseline: dict, single_party_races: dict[str, int] | None = None
     for s in baseline["states"]:
         seats = int(s["seats"])
         d_share, r_share = _share(s)
-        digits = s.get("share_digits", 4)
         # NOTE: we deliberately do NOT impute a 50/50 share for states flagged
         # baseline_distortion_warning (one major party fielded no statewide
         # candidate). This is a *retrospective* of the actual votes — if no
@@ -134,7 +135,10 @@ def build_cycle(baseline: dict, single_party_races: dict[str, int] | None = None
             "seats": seats,
             "actual": {"d_seats": ad, "r_seats": ar},
             "projected_pr": {"d_seats": res.d_seats, "r_seats": res.r_seats},
-            "two_party_share": {"d_share": round(d_share, digits), "r_share": round(r_share, digits)},
+            "two_party_share": {
+                "d_share": round(d_share, SHARE_PRECISION),
+                "r_share": round(r_share, SHARE_PRECISION),
+            },
             "baseline_distortion_warning": bool(s.get("baseline_distortion_warning", False)),
             # For 2024 this older field holds the number of districts whose
             # House vote was replaced, not the number of one-party races. The

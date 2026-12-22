@@ -40,6 +40,20 @@ def test_vermont_2024_uses_the_votes_cast():
     assert f"VT: {{ d: {d:_}, r: {r:_} }}" in site
 
 
+def test_shares_print_the_same_as_the_baselines_they_come_from():
+    cycles = build_retrospectives.build_cycles()
+    for year, cycle in cycles.items():
+        baseline = json.loads((REPO_ROOT / f"data-pipeline/baseline/house_{year}.json").read_text())
+        if year == "2024":
+            baseline = build_retrospectives.with_house_votes_2024(baseline)
+        source = {s["code"]: build_retrospectives._share(s) for s in baseline["states"]}
+        for s in cycle["states"]:
+            printed = tuple(f"{s['two_party_share'][k] * 100:.1f}" for k in ("d_share", "r_share"))
+            assert printed == tuple(f"{x * 100:.1f}" for x in source[s["code"]]), (year, s["code"])
+    kansas = next(s for s in cycles["2024"]["states"] if s["code"] == "KS")
+    assert kansas["two_party_share"]["d_share"] == 0.412498
+
+
 def test_the_frozen_baseline_keeps_the_vermont_figure_it_was_published_with():
     baseline = json.loads((REPO_ROOT / "data-pipeline/baseline/house_2024.json").read_text())
     vt = next(s for s in baseline["states"] if s["code"] == "VT")

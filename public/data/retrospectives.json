@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_at": "2026-12-22T14:04:01.619923+00:00",
+    "generated_at": "2026-12-22T18:03:54.816828+00:00",
     "cycles": [
       2016,
       2018,
@@ -43,8 +43,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.3373,
-            "r_share": 0.6627
+            "d_share": 0.337275,
+            "r_share": 0.662725
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 3,
@@ -65,8 +65,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.4172,
-            "r_share": 0.5828
+            "d_share": 0.417197,
+            "r_share": 0.582803
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -87,8 +87,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.45,
-            "r_share": 0.55
+            "d_share": 0.450047,
+            "r_share": 0.549953
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 2,
@@ -109,8 +109,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.1277,
-            "r_share": 0.8723
+            "d_share": 0.127726,
+            "r_share": 0.872274
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 3,
@@ -131,8 +131,8 @@
             "r_seats": 19
           },
           "two_party_share": {
-            "d_share": 0.6481,
-            "r_share": 0.3519
+            "d_share": 0.648138,
+            "r_share": 0.351862
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 9,
@@ -153,8 +153,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.4951,
-            "r_share": 0.5049
+            "d_share": 0.495137,
+            "r_share": 0.504863
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -175,8 +175,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.6354,
-            "r_share": 0.3646
+            "d_share": 0.635408,
+            "r_share": 0.364592
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -197,8 +197,8 @@
             "r_seats": 0
           },
           "two_party_share": {
-            "d_share": 0.5755,
-            "r_share": 0.4245
+            "d_share": 0.575462,
+            "r_share": 0.424538
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -219,8 +219,8 @@
             "r_seats": 15
           },
           "two_party_share": {
-            "d_share": 0.4571,
-            "r_share": 0.5429
+            "d_share": 0.45707,
+            "r_share": 0.54293
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -241,8 +241,8 @@
             "r_seats": 8
           },
           "two_party_share": {
-            "d_share": 0.3974,
-            "r_share": 0.6026
+            "d_share": 0.397369,
+            "r_share": 0.602631
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 5,
@@ -263,8 +263,8 @@
             "r_seats": 0
           },
           "two_party_share": {
-            "d_share": 0.7869,
-            "r_share": 0.2131
+            "d_share": 0.786942,
+            "r_share": 0.213058
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -285,8 +285,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.3183,
-            "r_share": 0.6817
+            "d_share": 0.318325,
+            "r_share": 0.681675
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -307,8 +307,8 @@
             "r_seats": 8
           },
           "two_party_share": {
-            "d_share": 0.5397,
-            "r_share": 0.4603
+            "d_share": 0.53966,
+            "r_share": 0.46034
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 4,
@@ -329,8 +329,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.4219,
-            "r_share": 0.5781
+            "d_share": 0.421854,
+            "r_share": 0.578146
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -351,8 +351,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.4532,
-            "r_share": 0.5468
+            "d_share": 0.453204,
+            "r_share": 0.546796
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -373,8 +373,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.3139,
-            "r_share": 0.6861
+            "d_share": 0.313907,
+            "r_share": 0.686093
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -395,8 +395,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.2929,
-            "r_share": 0.7071
+            "d_share": 0.292856,
+            "r_share": 0.707144
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 2,
@@ -417,8 +417,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.3104,
-            "r_share": 0.6896
+            "d_share": 0.310408,
+            "r_share": 0.689592
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 2,
@@ -439,8 +439,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.5196,
-            "r_share": 0.4804
+            "d_share": 0.519608,
+            "r_share": 0.480392
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -461,8 +461,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.6297,
-            "r_share": 0.3703
+            "d_share": 0.629722,
+            "r_share": 0.370278
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -483,8 +483,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.8386,
-            "r_share": 0.1614
+            "d_share": 0.838634,
+            "r_share": 0.161366
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 5,
@@ -505,8 +505,8 @@
             "r_seats": 7
           },
           "two_party_share": {
-            "d_share": 0.4944,
-            "r_share": 0.5056
+            "d_share": 0.494431,
+            "r_share": 0.505569
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -527,8 +527,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.518,
-            "r_share": 0.482
+            "d_share": 0.518034,
+            "r_share": 0.481966
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -549,8 +549,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.3979,
-            "r_share": 0.6021
+            "d_share": 0.397889,
+            "r_share": 0.602111
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -571,8 +571,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.3942,
-            "r_share": 0.6058
+            "d_share": 0.394161,
+            "r_share": 0.605839
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -593,8 +593,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.4192,
-            "r_share": 0.5808
+            "d_share": 0.41915,
+            "r_share": 0.58085
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -615,8 +615,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.2839,
-            "r_share": 0.7161
+            "d_share": 0.283922,
+            "r_share": 0.716078
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -637,8 +637,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.505,
-            "r_share": 0.495
+            "d_share": 0.504974,
+            "r_share": 0.495026
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -659,8 +659,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.5157,
-            "r_share": 0.4843
+            "d_share": 0.515672,
+            "r_share": 0.484328
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -681,8 +681,8 @@
             "r_seats": 6
           },
           "two_party_share": {
-            "d_share": 0.5416,
-            "r_share": 0.4584
+            "d_share": 0.541625,
+            "r_share": 0.458375
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -703,8 +703,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.5601,
-            "r_share": 0.4399
+            "d_share": 0.560129,
+            "r_share": 0.439871
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -725,8 +725,8 @@
             "r_seats": 10
           },
           "two_party_share": {
-            "d_share": 0.6383,
-            "r_share": 0.3617
+            "d_share": 0.63827,
+            "r_share": 0.36173
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 4,
@@ -747,8 +747,8 @@
             "r_seats": 7
           },
           "two_party_share": {
-            "d_share": 0.4668,
-            "r_share": 0.5332
+            "d_share": 0.466812,
+            "r_share": 0.533188
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -769,8 +769,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.2557,
-            "r_share": 0.7443
+            "d_share": 0.255687,
+            "r_share": 0.744313
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -791,8 +791,8 @@
             "r_seats": 9
           },
           "two_party_share": {
-            "d_share": 0.4183,
-            "r_share": 0.5817
+            "d_share": 0.41831,
+            "r_share": 0.58169
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -813,8 +813,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.2808,
-            "r_share": 0.7192
+            "d_share": 0.280815,
+            "r_share": 0.719185
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -835,8 +835,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.5842,
-            "r_share": 0.4158
+            "d_share": 0.584187,
+            "r_share": 0.415813
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -857,8 +857,8 @@
             "r_seats": 10
           },
           "two_party_share": {
-            "d_share": 0.4588,
-            "r_share": 0.5412
+            "d_share": 0.458805,
+            "r_share": 0.541195
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 3,
@@ -879,8 +879,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.651,
-            "r_share": 0.349
+            "d_share": 0.651023,
+            "r_share": 0.348977
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -901,8 +901,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.4016,
-            "r_share": 0.5984
+            "d_share": 0.401644,
+            "r_share": 0.598356
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -923,8 +923,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.359,
-            "r_share": 0.641
+            "d_share": 0.358972,
+            "r_share": 0.641028
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -945,8 +945,8 @@
             "r_seats": 6
           },
           "two_party_share": {
-            "d_share": 0.3528,
-            "r_share": 0.6472
+            "d_share": 0.352777,
+            "r_share": 0.647223
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -967,8 +967,8 @@
             "r_seats": 22
           },
           "two_party_share": {
-            "d_share": 0.3932,
-            "r_share": 0.6068
+            "d_share": 0.393192,
+            "r_share": 0.606808
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 10,
@@ -989,8 +989,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.3339,
-            "r_share": 0.6661
+            "d_share": 0.333939,
+            "r_share": 0.666061
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1033,8 +1033,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.5022,
-            "r_share": 0.4978
+            "d_share": 0.502217,
+            "r_share": 0.497783
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -1055,8 +1055,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.5527,
-            "r_share": 0.4473
+            "d_share": 0.55273,
+            "r_share": 0.44727
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 2,
@@ -1077,8 +1077,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.3353,
-            "r_share": 0.6647
+            "d_share": 0.335266,
+            "r_share": 0.664734
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1099,8 +1099,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.5207,
-            "r_share": 0.4793
+            "d_share": 0.520699,
+            "r_share": 0.479301
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 2,
@@ -1121,8 +1121,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.3258,
-            "r_share": 0.6742
+            "d_share": 0.325787,
+            "r_share": 0.674213
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1159,8 +1159,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.4102,
-            "r_share": 0.5898
+            "d_share": 0.410226,
+            "r_share": 0.589774
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -1181,8 +1181,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.4669,
-            "r_share": 0.5331
+            "d_share": 0.466937,
+            "r_share": 0.533063
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1203,8 +1203,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.5086,
-            "r_share": 0.4914
+            "d_share": 0.508614,
+            "r_share": 0.491386
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -1225,8 +1225,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.36,
-            "r_share": 0.64
+            "d_share": 0.360027,
+            "r_share": 0.639973
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1247,8 +1247,8 @@
             "r_seats": 18
           },
           "two_party_share": {
-            "d_share": 0.6684,
-            "r_share": 0.3316
+            "d_share": 0.668437,
+            "r_share": 0.331563
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 9,
@@ -1269,8 +1269,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.5544,
-            "r_share": 0.4456
+            "d_share": 0.554363,
+            "r_share": 0.445637
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1291,8 +1291,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.62,
-            "r_share": 0.38
+            "d_share": 0.620019,
+            "r_share": 0.379981
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1313,8 +1313,8 @@
             "r_seats": 0
           },
           "two_party_share": {
-            "d_share": 0.6445,
-            "r_share": 0.3555
+            "d_share": 0.64454,
+            "r_share": 0.35546
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1335,8 +1335,8 @@
             "r_seats": 14
           },
           "two_party_share": {
-            "d_share": 0.4736,
-            "r_share": 0.5264
+            "d_share": 0.473636,
+            "r_share": 0.526364
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 5,
@@ -1357,8 +1357,8 @@
             "r_seats": 7
           },
           "two_party_share": {
-            "d_share": 0.4773,
-            "r_share": 0.5227
+            "d_share": 0.477283,
+            "r_share": 0.522717
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 2,
@@ -1379,8 +1379,8 @@
             "r_seats": 0
           },
           "two_party_share": {
-            "d_share": 0.7672,
-            "r_share": 0.2328
+            "d_share": 0.767239,
+            "r_share": 0.232761
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1401,8 +1401,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.3603,
-            "r_share": 0.6397
+            "d_share": 0.360341,
+            "r_share": 0.639659
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1423,8 +1423,8 @@
             "r_seats": 7
           },
           "two_party_share": {
-            "d_share": 0.6112,
-            "r_share": 0.3888
+            "d_share": 0.611158,
+            "r_share": 0.388842
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1445,8 +1445,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.4449,
-            "r_share": 0.5551
+            "d_share": 0.44487,
+            "r_share": 0.55513
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1467,8 +1467,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.5205,
-            "r_share": 0.4795
+            "d_share": 0.520492,
+            "r_share": 0.479508
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1489,8 +1489,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.4519,
-            "r_share": 0.5481
+            "d_share": 0.451921,
+            "r_share": 0.548079
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1511,8 +1511,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.3959,
-            "r_share": 0.6041
+            "d_share": 0.395908,
+            "r_share": 0.604092
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1533,8 +1533,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.3983,
-            "r_share": 0.6017
+            "d_share": 0.39829,
+            "r_share": 0.60171
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -1555,8 +1555,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.579,
-            "r_share": 0.421
+            "d_share": 0.579015,
+            "r_share": 0.420985
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1577,8 +1577,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.6692,
-            "r_share": 0.3308
+            "d_share": 0.669242,
+            "r_share": 0.330758
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1599,8 +1599,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.7961,
-            "r_share": 0.2039
+            "d_share": 0.79605,
+            "r_share": 0.20395
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 4,
@@ -1621,8 +1621,8 @@
             "r_seats": 6
           },
           "two_party_share": {
-            "d_share": 0.5399,
-            "r_share": 0.4601
+            "d_share": 0.539909,
+            "r_share": 0.460091
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -1643,8 +1643,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.558,
-            "r_share": 0.442
+            "d_share": 0.557973,
+            "r_share": 0.442027
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1665,8 +1665,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.4584,
-            "r_share": 0.5416
+            "d_share": 0.458392,
+            "r_share": 0.541608
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -1687,8 +1687,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.4358,
-            "r_share": 0.5642
+            "d_share": 0.435775,
+            "r_share": 0.564225
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1709,8 +1709,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.4761,
-            "r_share": 0.5239
+            "d_share": 0.476143,
+            "r_share": 0.523857
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1731,8 +1731,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.3797,
-            "r_share": 0.6203
+            "d_share": 0.379708,
+            "r_share": 0.620292
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1753,8 +1753,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.5277,
-            "r_share": 0.4723
+            "d_share": 0.527683,
+            "r_share": 0.472317
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1775,8 +1775,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.5556,
-            "r_share": 0.4444
+            "d_share": 0.555563,
+            "r_share": 0.444437
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1797,8 +1797,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.6077,
-            "r_share": 0.3923
+            "d_share": 0.607701,
+            "r_share": 0.392299
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1819,8 +1819,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.6042,
-            "r_share": 0.3958
+            "d_share": 0.604172,
+            "r_share": 0.395828
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1841,8 +1841,8 @@
             "r_seats": 9
           },
           "two_party_share": {
-            "d_share": 0.6822,
-            "r_share": 0.3178
+            "d_share": 0.682186,
+            "r_share": 0.317814
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 6,
@@ -1863,8 +1863,8 @@
             "r_seats": 7
           },
           "two_party_share": {
-            "d_share": 0.4896,
-            "r_share": 0.5104
+            "d_share": 0.489635,
+            "r_share": 0.510365
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -1885,8 +1885,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.3714,
-            "r_share": 0.6286
+            "d_share": 0.37142,
+            "r_share": 0.62858
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1907,8 +1907,8 @@
             "r_seats": 8
           },
           "two_party_share": {
-            "d_share": 0.4761,
-            "r_share": 0.5239
+            "d_share": 0.476149,
+            "r_share": 0.523851
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1929,8 +1929,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.3697,
-            "r_share": 0.6303
+            "d_share": 0.369679,
+            "r_share": 0.630321
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1951,8 +1951,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.6017,
-            "r_share": 0.3983
+            "d_share": 0.601727,
+            "r_share": 0.398273
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -1973,8 +1973,8 @@
             "r_seats": 8
           },
           "two_party_share": {
-            "d_share": 0.5515,
-            "r_share": 0.4485
+            "d_share": 0.551475,
+            "r_share": 0.448525
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -1995,8 +1995,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.6514,
-            "r_share": 0.3486
+            "d_share": 0.65136,
+            "r_share": 0.34864
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2017,8 +2017,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.4498,
-            "r_share": 0.5502
+            "d_share": 0.449831,
+            "r_share": 0.550169
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2039,8 +2039,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.3737,
-            "r_share": 0.6263
+            "d_share": 0.37374,
+            "r_share": 0.62626
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2061,8 +2061,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.3981,
-            "r_share": 0.6019
+            "d_share": 0.398122,
+            "r_share": 0.601878
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2083,8 +2083,8 @@
             "r_seats": 19
           },
           "two_party_share": {
-            "d_share": 0.4823,
-            "r_share": 0.5177
+            "d_share": 0.482311,
+            "r_share": 0.517689
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 4,
@@ -2105,8 +2105,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.3773,
-            "r_share": 0.6227
+            "d_share": 0.377285,
+            "r_share": 0.622715
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2127,8 +2127,8 @@
             "r_seats": 0
           },
           "two_party_share": {
-            "d_share": 0.7273,
-            "r_share": 0.2727
+            "d_share": 0.727273,
+            "r_share": 0.272727
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2149,8 +2149,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.57,
-            "r_share": 0.43
+            "d_share": 0.569962,
+            "r_share": 0.430038
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -2171,8 +2171,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.643,
-            "r_share": 0.357
+            "d_share": 0.642968,
+            "r_share": 0.357032
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 2,
@@ -2193,8 +2193,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.4103,
-            "r_share": 0.5897
+            "d_share": 0.410289,
+            "r_share": 0.589711
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2215,8 +2215,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.5383,
-            "r_share": 0.4617
+            "d_share": 0.538286,
+            "r_share": 0.461714
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -2237,8 +2237,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.3189,
-            "r_share": 0.6811
+            "d_share": 0.31886,
+            "r_share": 0.68114
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2275,8 +2275,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.3007,
-            "r_share": 0.6993
+            "d_share": 0.300673,
+            "r_share": 0.699327
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 3,
@@ -2297,8 +2297,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.4542,
-            "r_share": 0.5458
+            "d_share": 0.45416,
+            "r_share": 0.54584
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2319,8 +2319,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.4986,
-            "r_share": 0.5014
+            "d_share": 0.498593,
+            "r_share": 0.501407
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2341,8 +2341,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.2852,
-            "r_share": 0.7148
+            "d_share": 0.285208,
+            "r_share": 0.714792
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -2363,8 +2363,8 @@
             "r_seats": 18
           },
           "two_party_share": {
-            "d_share": 0.6627,
-            "r_share": 0.3373
+            "d_share": 0.662738,
+            "r_share": 0.337262
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 7,
@@ -2385,8 +2385,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.5492,
-            "r_share": 0.4508
+            "d_share": 0.549194,
+            "r_share": 0.450806
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2407,8 +2407,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.6085,
-            "r_share": 0.3915
+            "d_share": 0.608476,
+            "r_share": 0.391524
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2429,8 +2429,8 @@
             "r_seats": 0
           },
           "two_party_share": {
-            "d_share": 0.5889,
-            "r_share": 0.4111
+            "d_share": 0.588944,
+            "r_share": 0.411056
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2451,8 +2451,8 @@
             "r_seats": 14
           },
           "two_party_share": {
-            "d_share": 0.4747,
-            "r_share": 0.5253
+            "d_share": 0.474697,
+            "r_share": 0.525303
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 2,
@@ -2473,8 +2473,8 @@
             "r_seats": 7
           },
           "two_party_share": {
-            "d_share": 0.49,
-            "r_share": 0.51
+            "d_share": 0.490037,
+            "r_share": 0.509963
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2495,8 +2495,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.6956,
-            "r_share": 0.3044
+            "d_share": 0.695643,
+            "r_share": 0.304357
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2517,8 +2517,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.3128,
-            "r_share": 0.6872
+            "d_share": 0.312792,
+            "r_share": 0.687208
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2539,8 +2539,8 @@
             "r_seats": 8
           },
           "two_party_share": {
-            "d_share": 0.5813,
-            "r_share": 0.4187
+            "d_share": 0.581297,
+            "r_share": 0.418703
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -2561,8 +2561,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.4073,
-            "r_share": 0.5927
+            "d_share": 0.407309,
+            "r_share": 0.592691
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2583,8 +2583,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.47,
-            "r_share": 0.53
+            "d_share": 0.470048,
+            "r_share": 0.529952
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2605,8 +2605,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.418,
-            "r_share": 0.582
+            "d_share": 0.417999,
+            "r_share": 0.582001
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2627,8 +2627,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.3503,
-            "r_share": 0.6497
+            "d_share": 0.350302,
+            "r_share": 0.649698
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2649,8 +2649,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.3468,
-            "r_share": 0.6532
+            "d_share": 0.346846,
+            "r_share": 0.653154
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2671,8 +2671,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.5795,
-            "r_share": 0.4205
+            "d_share": 0.579548,
+            "r_share": 0.420452
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2693,8 +2693,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.6504,
-            "r_share": 0.3496
+            "d_share": 0.650395,
+            "r_share": 0.349605
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2715,8 +2715,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.7803,
-            "r_share": 0.2197
+            "d_share": 0.780299,
+            "r_share": 0.219701
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 4,
@@ -2737,8 +2737,8 @@
             "r_seats": 7
           },
           "two_party_share": {
-            "d_share": 0.5067,
-            "r_share": 0.4933
+            "d_share": 0.506657,
+            "r_share": 0.493343
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2759,8 +2759,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.5131,
-            "r_share": 0.4869
+            "d_share": 0.513131,
+            "r_share": 0.486869
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2781,8 +2781,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.3429,
-            "r_share": 0.6571
+            "d_share": 0.342888,
+            "r_share": 0.657112
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -2803,8 +2803,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.4047,
-            "r_share": 0.5953
+            "d_share": 0.404726,
+            "r_share": 0.595274
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2825,8 +2825,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.4361,
-            "r_share": 0.5639
+            "d_share": 0.436136,
+            "r_share": 0.563864
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2847,8 +2847,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.3578,
-            "r_share": 0.6422
+            "d_share": 0.357769,
+            "r_share": 0.642231
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2869,8 +2869,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.5122,
-            "r_share": 0.4878
+            "d_share": 0.512198,
+            "r_share": 0.487802
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2891,8 +2891,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.539,
-            "r_share": 0.461
+            "d_share": 0.538968,
+            "r_share": 0.461032
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2913,8 +2913,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.5794,
-            "r_share": 0.4206
+            "d_share": 0.579422,
+            "r_share": 0.420578
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2935,8 +2935,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.5487,
-            "r_share": 0.4513
+            "d_share": 0.548693,
+            "r_share": 0.451307
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -2957,8 +2957,8 @@
             "r_seats": 10
           },
           "two_party_share": {
-            "d_share": 0.6307,
-            "r_share": 0.3693
+            "d_share": 0.630694,
+            "r_share": 0.369306
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 2,
@@ -2979,8 +2979,8 @@
             "r_seats": 6
           },
           "two_party_share": {
-            "d_share": 0.5028,
-            "r_share": 0.4972
+            "d_share": 0.502759,
+            "r_share": 0.497241
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -3001,8 +3001,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.2855,
-            "r_share": 0.7145
+            "d_share": 0.285461,
+            "r_share": 0.714539
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3023,8 +3023,8 @@
             "r_seats": 9
           },
           "two_party_share": {
-            "d_share": 0.4298,
-            "r_share": 0.5702
+            "d_share": 0.429757,
+            "r_share": 0.570243
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3067,8 +3067,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.5707,
-            "r_share": 0.4293
+            "d_share": 0.570723,
+            "r_share": 0.429277
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3089,8 +3089,8 @@
             "r_seats": 9
           },
           "two_party_share": {
-            "d_share": 0.4937,
-            "r_share": 0.5063
+            "d_share": 0.493666,
+            "r_share": 0.506334
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3111,8 +3111,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.7399,
-            "r_share": 0.2601
+            "d_share": 0.739914,
+            "r_share": 0.260086
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -3133,8 +3133,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.4325,
-            "r_share": 0.5675
+            "d_share": 0.432539,
+            "r_share": 0.567461
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3177,8 +3177,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.3961,
-            "r_share": 0.6039
+            "d_share": 0.396137,
+            "r_share": 0.603863
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -3199,8 +3199,8 @@
             "r_seats": 20
           },
           "two_party_share": {
-            "d_share": 0.4524,
-            "r_share": 0.5476
+            "d_share": 0.452416,
+            "r_share": 0.547584
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3221,8 +3221,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.3668,
-            "r_share": 0.6332
+            "d_share": 0.366815,
+            "r_share": 0.633185
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3243,8 +3243,8 @@
             "r_seats": 0
           },
           "two_party_share": {
-            "d_share": 0.7136,
-            "r_share": 0.2864
+            "d_share": 0.713647,
+            "r_share": 0.286353
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3265,8 +3265,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.5229,
-            "r_share": 0.4771
+            "d_share": 0.522869,
+            "r_share": 0.477131
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -3287,8 +3287,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.6023,
-            "r_share": 0.3977
+            "d_share": 0.602285,
+            "r_share": 0.397715
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -3309,8 +3309,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.3244,
-            "r_share": 0.6756
+            "d_share": 0.324373,
+            "r_share": 0.675627
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3331,8 +3331,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.4853,
-            "r_share": 0.5147
+            "d_share": 0.485327,
+            "r_share": 0.514673
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3353,8 +3353,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.2639,
-            "r_share": 0.7361
+            "d_share": 0.263868,
+            "r_share": 0.736132
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3391,8 +3391,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.2526,
-            "r_share": 0.7474
+            "d_share": 0.252622,
+            "r_share": 0.747378
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 2,
@@ -3413,8 +3413,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.4984,
-            "r_share": 0.5016
+            "d_share": 0.498399,
+            "r_share": 0.501601
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3435,8 +3435,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.4312,
-            "r_share": 0.5688
+            "d_share": 0.431206,
+            "r_share": 0.568794
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 2,
@@ -3457,8 +3457,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.3125,
-            "r_share": 0.6875
+            "d_share": 0.312463,
+            "r_share": 0.687537
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3479,8 +3479,8 @@
             "r_seats": 19
           },
           "two_party_share": {
-            "d_share": 0.636,
-            "r_share": 0.364
+            "d_share": 0.635997,
+            "r_share": 0.364003
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 7,
@@ -3501,8 +3501,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.5651,
-            "r_share": 0.4349
+            "d_share": 0.56507,
+            "r_share": 0.43493
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3523,8 +3523,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.5776,
-            "r_share": 0.4224
+            "d_share": 0.577554,
+            "r_share": 0.422446
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3545,8 +3545,8 @@
             "r_seats": 0
           },
           "two_party_share": {
-            "d_share": 0.5635,
-            "r_share": 0.4365
+            "d_share": 0.563507,
+            "r_share": 0.436493
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3567,8 +3567,8 @@
             "r_seats": 17
           },
           "two_party_share": {
-            "d_share": 0.4049,
-            "r_share": 0.5951
+            "d_share": 0.404869,
+            "r_share": 0.595131
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 3,
@@ -3589,8 +3589,8 @@
             "r_seats": 7
           },
           "two_party_share": {
-            "d_share": 0.4769,
-            "r_share": 0.5231
+            "d_share": 0.476855,
+            "r_share": 0.523145
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3611,8 +3611,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.6867,
-            "r_share": 0.3133
+            "d_share": 0.686674,
+            "r_share": 0.313326
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3633,8 +3633,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.314,
-            "r_share": 0.686
+            "d_share": 0.314041,
+            "r_share": 0.685959
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3655,8 +3655,8 @@
             "r_seats": 7
           },
           "two_party_share": {
-            "d_share": 0.5622,
-            "r_share": 0.4378
+            "d_share": 0.562198,
+            "r_share": 0.437802
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -3677,8 +3677,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.3926,
-            "r_share": 0.6074
+            "d_share": 0.392584,
+            "r_share": 0.607416
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3699,8 +3699,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.4371,
-            "r_share": 0.5629
+            "d_share": 0.437144,
+            "r_share": 0.562856
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3721,8 +3721,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.4275,
-            "r_share": 0.5725
+            "d_share": 0.427507,
+            "r_share": 0.572493
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3743,8 +3743,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.3399,
-            "r_share": 0.6601
+            "d_share": 0.339922,
+            "r_share": 0.660078
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3765,8 +3765,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.2919,
-            "r_share": 0.7081
+            "d_share": 0.291893,
+            "r_share": 0.708107
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 2,
@@ -3787,8 +3787,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.5829,
-            "r_share": 0.4171
+            "d_share": 0.582905,
+            "r_share": 0.417095
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3809,8 +3809,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.6516,
-            "r_share": 0.3484
+            "d_share": 0.651617,
+            "r_share": 0.348383
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3831,8 +3831,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.6984,
-            "r_share": 0.3016
+            "d_share": 0.698364,
+            "r_share": 0.301636
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -3853,8 +3853,8 @@
             "r_seats": 6
           },
           "two_party_share": {
-            "d_share": 0.5118,
-            "r_share": 0.4882
+            "d_share": 0.511849,
+            "r_share": 0.488151
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3875,8 +3875,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.5101,
-            "r_share": 0.4899
+            "d_share": 0.51013,
+            "r_share": 0.48987
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3897,8 +3897,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.356,
-            "r_share": 0.644
+            "d_share": 0.356047,
+            "r_share": 0.643953
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3919,8 +3919,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.3938,
-            "r_share": 0.6062
+            "d_share": 0.393827,
+            "r_share": 0.606173
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3941,8 +3941,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.3931,
-            "r_share": 0.6069
+            "d_share": 0.393102,
+            "r_share": 0.606898
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3963,8 +3963,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.3623,
-            "r_share": 0.6377
+            "d_share": 0.362323,
+            "r_share": 0.637677
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -3985,8 +3985,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.4826,
-            "r_share": 0.5174
+            "d_share": 0.482555,
+            "r_share": 0.517445
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4007,8 +4007,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.5496,
-            "r_share": 0.4504
+            "d_share": 0.549623,
+            "r_share": 0.450377
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4029,8 +4029,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.5497,
-            "r_share": 0.4503
+            "d_share": 0.549708,
+            "r_share": 0.450292
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4051,8 +4051,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.5506,
-            "r_share": 0.4494
+            "d_share": 0.550647,
+            "r_share": 0.449353
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4073,8 +4073,8 @@
             "r_seats": 11
           },
           "two_party_share": {
-            "d_share": 0.5586,
-            "r_share": 0.4414
+            "d_share": 0.558589,
+            "r_share": 0.441411
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 2,
@@ -4095,8 +4095,8 @@
             "r_seats": 7
           },
           "two_party_share": {
-            "d_share": 0.4784,
-            "r_share": 0.5216
+            "d_share": 0.478447,
+            "r_share": 0.521553
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4139,8 +4139,8 @@
             "r_seats": 8
           },
           "two_party_share": {
-            "d_share": 0.4357,
-            "r_share": 0.5643
+            "d_share": 0.435714,
+            "r_share": 0.564286
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4161,8 +4161,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.3194,
-            "r_share": 0.6806
+            "d_share": 0.319416,
+            "r_share": 0.680584
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4183,8 +4183,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.5431,
-            "r_share": 0.4569
+            "d_share": 0.543099,
+            "r_share": 0.456901
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4205,8 +4205,8 @@
             "r_seats": 9
           },
           "two_party_share": {
-            "d_share": 0.4742,
-            "r_share": 0.5258
+            "d_share": 0.474184,
+            "r_share": 0.525816
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 3,
@@ -4227,8 +4227,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.5735,
-            "r_share": 0.4265
+            "d_share": 0.573522,
+            "r_share": 0.426478
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4249,8 +4249,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.3287,
-            "r_share": 0.6713
+            "d_share": 0.32871,
+            "r_share": 0.67129
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 2,
@@ -4293,8 +4293,8 @@
             "r_seats": 6
           },
           "two_party_share": {
-            "d_share": 0.3461,
-            "r_share": 0.6539
+            "d_share": 0.346089,
+            "r_share": 0.653911
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4315,8 +4315,8 @@
             "r_seats": 23
           },
           "two_party_share": {
-            "d_share": 0.3968,
-            "r_share": 0.6032
+            "d_share": 0.396788,
+            "r_share": 0.603212
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 6,
@@ -4337,8 +4337,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.3377,
-            "r_share": 0.6623
+            "d_share": 0.337687,
+            "r_share": 0.662313
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4359,8 +4359,8 @@
             "r_seats": 0
           },
           "two_party_share": {
-            "d_share": 0.6924,
-            "r_share": 0.3076
+            "d_share": 0.692429,
+            "r_share": 0.307571
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4381,8 +4381,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.5182,
-            "r_share": 0.4818
+            "d_share": 0.518167,
+            "r_share": 0.481833
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4403,8 +4403,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.5812,
-            "r_share": 0.4188
+            "d_share": 0.581237,
+            "r_share": 0.418763
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4425,8 +4425,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.3242,
-            "r_share": 0.6758
+            "d_share": 0.324242,
+            "r_share": 0.675758
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4447,8 +4447,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.4193,
-            "r_share": 0.5807
+            "d_share": 0.419263,
+            "r_share": 0.580737
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 2,
@@ -4469,8 +4469,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.2633,
-            "r_share": 0.7367
+            "d_share": 0.263296,
+            "r_share": 0.736704
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4507,8 +4507,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.4948,
-            "r_share": 0.5052
+            "d_share": 0.494767,
+            "r_share": 0.505233
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4529,8 +4529,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.2557,
-            "r_share": 0.7443
+            "d_share": 0.255653,
+            "r_share": 0.744347
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4551,8 +4551,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.3194,
-            "r_share": 0.6806
+            "d_share": 0.319423,
+            "r_share": 0.680577
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4573,8 +4573,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.4799,
-            "r_share": 0.5201
+            "d_share": 0.479926,
+            "r_share": 0.520074
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4595,8 +4595,8 @@
             "r_seats": 20
           },
           "two_party_share": {
-            "d_share": 0.6065,
-            "r_share": 0.3935
+            "d_share": 0.606546,
+            "r_share": 0.393454
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4617,8 +4617,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.5607,
-            "r_share": 0.4393
+            "d_share": 0.560728,
+            "r_share": 0.439272
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4661,8 +4661,8 @@
             "r_seats": 0
           },
           "two_party_share": {
-            "d_share": 0.5786,
-            "r_share": 0.4214
+            "d_share": 0.578627,
+            "r_share": 0.421373
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4683,8 +4683,8 @@
             "r_seats": 16
           },
           "two_party_share": {
-            "d_share": 0.4207,
-            "r_share": 0.5793
+            "d_share": 0.420714,
+            "r_share": 0.579286
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4727,8 +4727,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.7027,
-            "r_share": 0.2973
+            "d_share": 0.70267,
+            "r_share": 0.29733
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4749,8 +4749,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.4349,
-            "r_share": 0.5651
+            "d_share": 0.434859,
+            "r_share": 0.565141
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4771,8 +4771,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.2965,
-            "r_share": 0.7035
+            "d_share": 0.296452,
+            "r_share": 0.703548
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4793,8 +4793,8 @@
             "r_seats": 8
           },
           "two_party_share": {
-            "d_share": 0.5292,
-            "r_share": 0.4708
+            "d_share": 0.529157,
+            "r_share": 0.470843
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4815,8 +4815,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.3981,
-            "r_share": 0.6019
+            "d_share": 0.398068,
+            "r_share": 0.601932
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4837,8 +4837,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.4125,
-            "r_share": 0.5875
+            "d_share": 0.412498,
+            "r_share": 0.587502
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4859,8 +4859,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.2689,
-            "r_share": 0.7311
+            "d_share": 0.268857,
+            "r_share": 0.731143
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4881,8 +4881,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.3806,
-            "r_share": 0.6194
+            "d_share": 0.380587,
+            "r_share": 0.619413
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 1,
@@ -4903,8 +4903,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.8868,
-            "r_share": 0.1132
+            "d_share": 0.886843,
+            "r_share": 0.113157
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4925,8 +4925,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.6468,
-            "r_share": 0.3532
+            "d_share": 0.646779,
+            "r_share": 0.353221
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4947,8 +4947,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.5613,
-            "r_share": 0.4387
+            "d_share": 0.561322,
+            "r_share": 0.438678
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4969,8 +4969,8 @@
             "r_seats": 7
           },
           "two_party_share": {
-            "d_share": 0.4936,
-            "r_share": 0.5064
+            "d_share": 0.493589,
+            "r_share": 0.506411
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -4991,8 +4991,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.5047,
-            "r_share": 0.4953
+            "d_share": 0.504671,
+            "r_share": 0.495329
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5013,8 +5013,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.3968,
-            "r_share": 0.6032
+            "d_share": 0.396821,
+            "r_share": 0.603179
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5035,8 +5035,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.3012,
-            "r_share": 0.6988
+            "d_share": 0.30121,
+            "r_share": 0.69879
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5057,8 +5057,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.404,
-            "r_share": 0.596
+            "d_share": 0.404003,
+            "r_share": 0.595997
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5079,8 +5079,8 @@
             "r_seats": 8
           },
           "two_party_share": {
-            "d_share": 0.4484,
-            "r_share": 0.5516
+            "d_share": 0.448433,
+            "r_share": 0.551567
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5101,8 +5101,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.3048,
-            "r_share": 0.6952
+            "d_share": 0.304832,
+            "r_share": 0.695168
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5123,8 +5123,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.3638,
-            "r_share": 0.6362
+            "d_share": 0.363844,
+            "r_share": 0.636156
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5145,8 +5145,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.5351,
-            "r_share": 0.4649
+            "d_share": 0.535121,
+            "r_share": 0.464879
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5167,8 +5167,8 @@
             "r_seats": 6
           },
           "two_party_share": {
-            "d_share": 0.5364,
-            "r_share": 0.4636
+            "d_share": 0.536377,
+            "r_share": 0.463623
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5189,8 +5189,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.5507,
-            "r_share": 0.4493
+            "d_share": 0.550723,
+            "r_share": 0.449277
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5211,8 +5211,8 @@
             "r_seats": 2
           },
           "two_party_share": {
-            "d_share": 0.4354,
-            "r_share": 0.5646
+            "d_share": 0.435362,
+            "r_share": 0.564638
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5233,8 +5233,8 @@
             "r_seats": 11
           },
           "two_party_share": {
-            "d_share": 0.5875,
-            "r_share": 0.4125
+            "d_share": 0.587544,
+            "r_share": 0.412456
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5255,8 +5255,8 @@
             "r_seats": 8
           },
           "two_party_share": {
-            "d_share": 0.4342,
-            "r_share": 0.5658
+            "d_share": 0.434181,
+            "r_share": 0.565819
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5277,8 +5277,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.3228,
-            "r_share": 0.6772
+            "d_share": 0.322828,
+            "r_share": 0.677172
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5299,8 +5299,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.5579,
-            "r_share": 0.4421
+            "d_share": 0.557919,
+            "r_share": 0.442081
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5321,8 +5321,8 @@
             "r_seats": 9
           },
           "two_party_share": {
-            "d_share": 0.4895,
-            "r_share": 0.5105
+            "d_share": 0.489534,
+            "r_share": 0.510466
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5343,8 +5343,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.6191,
-            "r_share": 0.3809
+            "d_share": 0.619121,
+            "r_share": 0.380879
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5365,8 +5365,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.3953,
-            "r_share": 0.6047
+            "d_share": 0.395302,
+            "r_share": 0.604698
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5387,8 +5387,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.2796,
-            "r_share": 0.7204
+            "d_share": 0.279555,
+            "r_share": 0.720445
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5409,8 +5409,8 @@
             "r_seats": 6
           },
           "two_party_share": {
-            "d_share": 0.3416,
-            "r_share": 0.6584
+            "d_share": 0.341607,
+            "r_share": 0.658393
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5431,8 +5431,8 @@
             "r_seats": 22
           },
           "two_party_share": {
-            "d_share": 0.4088,
-            "r_share": 0.5912
+            "d_share": 0.408779,
+            "r_share": 0.591221
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5453,8 +5453,8 @@
             "r_seats": 3
           },
           "two_party_share": {
-            "d_share": 0.3412,
-            "r_share": 0.6588
+            "d_share": 0.341247,
+            "r_share": 0.658753
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5475,8 +5475,8 @@
             "r_seats": 5
           },
           "two_party_share": {
-            "d_share": 0.519,
-            "r_share": 0.481
+            "d_share": 0.518989,
+            "r_share": 0.481011
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5519,8 +5519,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.5844,
-            "r_share": 0.4156
+            "d_share": 0.584357,
+            "r_share": 0.415643
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 2,
@@ -5541,8 +5541,8 @@
             "r_seats": 4
           },
           "two_party_share": {
-            "d_share": 0.4851,
-            "r_share": 0.5149
+            "d_share": 0.485098,
+            "r_share": 0.514902
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5563,8 +5563,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.2879,
-            "r_share": 0.7121
+            "d_share": 0.287906,
+            "r_share": 0.712094
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,
@@ -5585,8 +5585,8 @@
             "r_seats": 1
           },
           "two_party_share": {
-            "d_share": 0.2476,
-            "r_share": 0.7524
+            "d_share": 0.247611,
+            "r_share": 0.752389
           },
           "baseline_distortion_warning": false,
           "uncontested_district_count": 0,

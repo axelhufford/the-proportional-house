@@ -14,7 +14,7 @@ The owner's decisions in the final report. Not tested: real phones, Firefox, a r
 ## Owner-approved changes after the release (Dec 22)
 - **Vermont 2024:** pages about the 2024 election use the votes cast, D 67.6% / R 32.4%, not the presidential vote (66.0% / 34.0%). Seats are the same. The frozen projection, its 2024 baseline and the API keep the published figure, and so does the national margin of R+2.51; with Vermont's votes it would be R+2.48.
 - **Sandbox embeds:** `?ballot=8.9` is the 8.933 polling average, as in the Sandbox: 240/195, not 238/197.
-- **Found, not changed:** retrospectives.json rounds shares to four decimals and pages round again, so eight past Democratic shares print 0.1 too high: DE 2016, IA and PA 2018, CT and ND 2020, AR 2022, ID and KS 2024.
+- **Past shares, rounded once:** retrospectives.json stored shares to four decimals and pages rounded again. It now stores six, like the baseline files. In the map's state panel 11 past results change by 0.1: DE 2016, IA 2018, CT and SC 2020, AR and KS 2022, CA, ID, KS, NY and PA 2024. On the state pages, four do: DE 2016, CT and SC 2020, PA 2024. All 250 now print the same in both places. No seats change.
 
 ## Final review findings (full text: qa/local/fix/result3.json)
 | Sev | Problem | Status |
