@@ -107,6 +107,18 @@ describe('/embed/state/:code', () => {
     expect(tx(resultsToProjectionPayload(results, projection).states).result).toBeDefined();
   });
 
+  it('says in plain words that the numbers could not load', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubGlobal('fetch', async () => new Response('', { status: 503 }));
+    for (const path of ['/embed/national', '/embed/state/tx']) {
+      await openEmbed(path);
+      expect(text()).toBe('Couldn’t load the numbers. Try refreshing the page.');
+      await act(async () => root.render(null));
+    }
+    expect(log).toHaveBeenCalledTimes(2);
+    log.mockRestore();
+  });
+
   it('never loads the site inside the frame', async () => {
     for (const path of ['/embed/state/wa', '/embed/state/tx?view=results']) {
       await openEmbed(path);

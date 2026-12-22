@@ -26,7 +26,7 @@ export function EmbedState() {
   const [projection, setProjection] = useState<ProjectionPayload | null>(null);
   const [results, setResults] = useState<ResultsPayload | null>(null);
   const [resultsFailed, setResultsFailed] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     const existing = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
@@ -39,7 +39,10 @@ export function EmbedState() {
   useEffect(() => {
     fetchJson<ProjectionPayload>('/data/projection.json')
       .then(setProjection)
-      .catch((e) => setError(String(e)));
+      .catch((e) => {
+        console.error(e);
+        setError(true);
+      });
   }, []);
 
   const resultsCycle = projection && isFrozen(projection.meta) ? projection.meta.election?.cycle : undefined;
@@ -71,7 +74,7 @@ export function EmbedState() {
   if (error) {
     return (
       <div ref={containerRef} className="p-6 text-sm text-red-700">
-        Couldn’t load the numbers: {error}
+        Couldn’t load the numbers. Try refreshing the page.
       </div>
     );
   }

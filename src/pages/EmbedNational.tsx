@@ -65,7 +65,7 @@ export function EmbedNational() {
   const [resultsFailed, setResultsFailed] = useState(false);
   const [retros, setRetros] = useState<RetrospectivesPayload | null>(null);
   const [topology, setTopology] = useState<Topology | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
 
   // Embeds shouldn't claim canonical authority — point crawlers at the
   // full app. Side-effect set on mount since the static index.html
@@ -85,7 +85,10 @@ export function EmbedNational() {
         setPayload(proj);
         setTopology(topo);
       })
-      .catch((e) => setError(String(e)));
+      .catch((e) => {
+        console.error(e);
+        setError(true);
+      });
   }, []);
 
   const resultsCycle = payload && isFrozen(payload.meta) ? payload.meta.election?.cycle : undefined;
@@ -105,7 +108,10 @@ export function EmbedNational() {
     if (!needsRetros) return;
     fetchJson<RetrospectivesPayload>('/data/retrospectives.json')
       .then(setRetros)
-      .catch((e) => setError(String(e)));
+      .catch((e) => {
+        console.error(e);
+        setError(true);
+      });
   }, [needsRetros]);
   const retroCycle = needsRetros ? retros?.cycles[String(yearParam)] : undefined;
   const retroYear = retroCycle ? yearParam : RETRO_DEFAULT_YEAR;
@@ -132,7 +138,7 @@ export function EmbedNational() {
   if (error) {
     return (
       <div ref={containerRef} className="p-6 text-sm text-red-700">
-        Couldn’t load the numbers: {error}
+        Couldn’t load the numbers. Try refreshing the page.
       </div>
     );
   }
