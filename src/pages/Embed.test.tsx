@@ -82,6 +82,16 @@ describe('/embed/national', () => {
     expect(text()).toContain(split(retros.cycles['2024'].national.projected_pr));
   });
 
+  it('credits polls only when a Sandbox scenario uses them', async () => {
+    await openEmbed('/embed/national?view=sandbox');
+    expect(text()).toContain('Silver Bulletin');
+    await act(async () => root.render(null));
+    await openEmbed('/embed/national?view=sandbox&ballot=-3.4');
+    expect(text()).toContain('Hypothetical · R+3.4');
+    expect(text()).toContain('Source: U.S. House Clerk');
+    expect(text()).not.toContain('Silver Bulletin');
+  });
+
   it('has no tab stops besides links, which open in a new tab', async () => {
     await openEmbed('/embed/national');
     expect(el.querySelectorAll('[tabindex="0"], button')).toHaveLength(0);
@@ -178,5 +188,21 @@ describe('state panel', () => {
     expect(text()).not.toContain('States with a similar shift');
     await panel(payload, 'WY', sandbox(0.1));
     expect(text()).toContain('PROG below threshold');
+  });
+
+  it('names the scaled 2024 result when the House is bigger', async () => {
+    const payload = recomputeWithSwing(projection, 0);
+    const sandboxState = buildSandboxPayload(payload, [], 0, 'PR', 573).states.find((s) => s.code === 'CA')!;
+    await panel(payload, 'CA', { viewMode: 'sandbox', sandboxState, houseSize: 573 });
+    expect(text()).toContain(`relative to the 2024 result scaled to ${sandboxState.total_seats} seats.`);
+  });
+
+  it('says where the 2024 shares next to a result are presidential votes', async () => {
+    const payload = resultsToProjectionPayload(results, projection);
+    await panel(payload, 'WA');
+    expect(text()).toContain('The 2024 shares use the presidential vote in WA-4 and WA-9.');
+    expect(text()).not.toContain('adjusted');
+    await panel(payload, 'TX');
+    expect(text()).not.toContain('presidential vote');
   });
 });

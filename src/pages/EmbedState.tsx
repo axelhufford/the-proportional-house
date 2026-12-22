@@ -126,7 +126,7 @@ export function EmbedState() {
         showHeaderControls={false}
         autoFocusHeading={false}
       />
-      <div className="px-5 pb-4 pt-2 flex items-baseline justify-between gap-4 text-xs text-stone-500 border-t border-stone-100">
+      <div className="px-5 pb-4 pt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs text-stone-500 border-t border-stone-100">
         <span>
           {embedSourceLine(
             showsResult
