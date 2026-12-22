@@ -199,11 +199,11 @@ export function NationalSummary({
     <span className="inline-flex items-baseline gap-2 flex-wrap">
       {extendedParties.map((p, i) => (
         <span key={p.party.id} className="inline-flex items-baseline gap-2">
-          {i > 0 && <span className="text-stone-500 text-base">·</span>}
           <span className="[overflow-wrap:anywhere]" style={{ color: readableTextColor(p.party.color) }}>
             {displayName(p.party)} {p.seats}
             <Pct value={formatSeatPct(p.seats, projectedTotal)} />
           </span>
+          {i < extendedParties.length - 1 && <span className="text-stone-500 text-base">·</span>}
         </span>
       ))}
     </span>
@@ -240,11 +240,11 @@ export function NationalSummary({
         const delta = p.seats - base;
         return (
           <span key={p.party.id} className="inline-flex items-baseline gap-1">
-            {i > 0 && <span className="text-stone-500 text-sm">·</span>}
             <span className="text-stone-500 text-xs [overflow-wrap:anywhere]">{displayName(p.party)}</span>
             <span className="font-semibold" style={{ color: delta === 0 ? '#57534e' : readableTextColor(p.party.color) }}>
               {fmtSigned(delta)}
             </span>
+            {i < extendedParties.length - 1 && <span className="ml-1 text-stone-500 text-sm">·</span>}
           </span>
         );
       })}
@@ -280,7 +280,7 @@ export function NationalSummary({
         {/* Compact scoreboard: the three national stats in one divided row
           * (stacks on mobile) so the map below sits higher. A navy left spine
           * marks it as the key readout; the projected total leads. */}
-        <div className="rounded-xl border border-stone-200 border-l-4 border-l-brand-navy bg-white shadow-sm overflow-hidden grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-stone-200">
+        <div className="print:break-inside-avoid rounded-xl border border-stone-200 border-l-4 border-l-brand-navy bg-white shadow-sm overflow-hidden grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-stone-200">
           <ScoreCell
             label={projectedLabel}
             value={projectedValue}

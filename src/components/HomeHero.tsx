@@ -200,7 +200,10 @@ export function HomeHero({
           ) : (
             <>
               {ifVote}, {minorParties.length === 1 ? 'the new party' : 'the new parties'} (
-              {minorParties.map((p) => p.party.label).join(', ')}) would win no seats under {method}.
+              <span className="[overflow-wrap:anywhere]">
+                {minorParties.map((p) => p.party.label).join(', ')}
+              </span>
+              ) would win no seats under {method}.
             </>
           )}{' '}
           {threshold > 0
@@ -399,13 +402,15 @@ export function HomeHero({
             <span className="inline-flex flex-wrap items-baseline gap-x-2">
               {hemiParties.map((p, i) => (
                 <span key={p.id} className="inline-flex items-baseline gap-x-2">
-                  {i > 0 && <span className="text-stone-500">{hemiParties.length === 2 ? '/' : '·'}</span>}
                   <span
-                    className="font-semibold tabular-nums"
+                    className="font-semibold tabular-nums [overflow-wrap:anywhere]"
                     style={{ color: readableTextColor(p.color) }}
                   >
                     {p.label} {p.seats}
                   </span>
+                  {i < hemiParties.length - 1 && (
+                    <span className="text-stone-500">{hemiParties.length === 2 ? '/' : '·'}</span>
+                  )}
                 </span>
               ))}
             </span>

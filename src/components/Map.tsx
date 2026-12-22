@@ -411,7 +411,7 @@ function USMapInner({
         <div
           role="group"
           aria-label="Small Northeast states"
-          className="mt-2 flex flex-wrap items-center gap-1.5 sm:hidden"
+          className="mt-2 grid grid-cols-4 min-[360px]:grid-cols-8 gap-1.5 sm:hidden"
         >
           {SMALL_STATES.map((code) => {
             const v = visuals.find((x) => x.state?.code === code);
@@ -423,7 +423,7 @@ function USMapInner({
                 onClick={() => onSelect(v.fips)}
                 aria-label={`${code}, ${v.ariaLabel}`}
                 className={[
-                  'h-8 min-w-9 px-2 rounded border text-xs font-medium',
+                  'h-8 rounded border text-xs font-medium',
                   selectedFips === v.fips
                     ? 'bg-brand-navy text-white border-brand-navy'
                     : 'border-stone-300 text-stone-700',
@@ -520,7 +520,6 @@ function Tooltip({
       <div className={hasMinorSeats ? 'mt-0.5 flex items-baseline gap-x-2 flex-wrap' : 'mt-0.5 whitespace-nowrap'}>
         {shown.map((p, i) => (
           <span key={p.id}>
-            {i > 0 && <span className="text-stone-500">{hasMinorSeats ? '· ' : ' / '}</span>}
             <span
               className="font-medium [overflow-wrap:anywhere]"
               style={{ color: readableTextColor(p.color) }}
@@ -530,6 +529,9 @@ function Tooltip({
                 {formatSeatPct(p.seats, projectedTotal)}
               </span>
             </span>
+            {i < shown.length - 1 && (
+              <span className="text-stone-500">{hasMinorSeats ? ' ·' : ' / '}</span>
+            )}
           </span>
         ))}
       </div>

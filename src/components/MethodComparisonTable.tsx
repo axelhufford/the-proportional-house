@@ -117,7 +117,14 @@ export function MethodComparisonTable({
                   className="text-right font-medium px-2 sm:px-3 py-2 tabular-nums"
                   style={{ color: readableTextColor(p.party.color) }}
                 >
-                  <span className="inline-block max-w-36 [overflow-wrap:anywhere]">
+                  {/* Only a long custom name may break; it keeps room for a word or two. */}
+                  <span
+                    className={
+                      displayName(p.party).length > 10
+                        ? 'inline-block min-w-24 max-w-36 [overflow-wrap:anywhere]'
+                        : 'whitespace-nowrap'
+                    }
+                  >
                     {displayName(p.party)}
                   </span>
                 </th>
