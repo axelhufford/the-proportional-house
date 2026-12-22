@@ -247,6 +247,27 @@ describe('Home and the address bar', () => {
     expect(el.textContent).toContain('25 seats toward Democrats');
   });
 
+  it('shows the same House for a hand-written link and the address it becomes', async () => {
+    const summary = () => el.querySelector('section[aria-label="National summary"]')!.textContent;
+    await open('/sandbox?minor1=prog:4.46:33.4&threshold=4.54');
+    expect(address).toBe('/sandbox?minor1=prog%3A4.5%3A33%3A67&threshold=4.5');
+    expect(summary()).toContain('PROG');
+    const first = summary();
+    await act(async () => root.unmount());
+    root = createRoot(el);
+    await open(address);
+    expect(summary()).toBe(first);
+  });
+
+  it('adds a preset party that isn’t there yet', async () => {
+    await open('/sandbox?minor1=af:8.0:15:85');
+    await click(button('+ Add fourth party'));
+    await settle(500);
+    expect(address).toContain('minor2=prog');
+    const taken = [...el.querySelectorAll<HTMLOptionElement>('#minor-preset-1 option:disabled')];
+    expect(taken.map((o) => o.value)).toEqual(['PROG']);
+  });
+
   it('survives a bare % in a party name', async () => {
     await open('/sandbox?minor1=custom:12:50:50:6E6E6E:50%25+off');
     expect(el.textContent).toContain('50% off');

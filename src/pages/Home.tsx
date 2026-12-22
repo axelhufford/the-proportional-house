@@ -190,13 +190,15 @@ function parseMinor(raw: string | null): MinorState | null {
   const presetRaw = parts[0]?.toUpperCase();
   const sharePct = Number(parts[1]);
   if (!Number.isFinite(sharePct) || sharePct < 0 || sharePct > 25) return null;
-  const share = sharePct / 100;
+  // Snap to the precision the link is written back with (0.1%, whole-percent
+  // draws), so a hand-written 5.25 shows the same House here and when shared on.
+  const share = Math.round(sharePct * 10) / 1000;
 
   // Optional explicit draw — accepted for any preset, required for Custom.
   // For PROG / AF, omitting means "use the preset's canonical ratio."
   const drawDPct = parts.length > 2 ? Number(parts[2]) : NaN;
   const explicitDrawD =
-    Number.isFinite(drawDPct) && drawDPct >= 0 && drawDPct <= 100 ? drawDPct / 100 : undefined;
+    Number.isFinite(drawDPct) && drawDPct >= 0 && drawDPct <= 100 ? Math.round(drawDPct) / 100 : undefined;
 
   if (presetRaw === 'PROG' || presetRaw === 'AF') {
     return {
@@ -303,7 +305,8 @@ function parseThreshold(raw: string | null): number | null {
   if (!raw) return null;
   const n = Number(raw);
   if (!Number.isFinite(n) || n < 0 || n > 10) return null;
-  return n / 100;
+  // Snap to 0.1%, as the link is written back.
+  return Math.round(n * 10) / 1000;
 }
 
 const DEFAULT_THRESHOLD = SANDBOX_BOUNDS.defaultThreshold;
