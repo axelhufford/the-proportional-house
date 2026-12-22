@@ -12,7 +12,8 @@ import { fetchJson } from '../lib/fetchJson';
 import { PARTY_D, PARTY_R } from '../lib/parties';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { ROUTE_META, datasetSchema } from '../lib/routeMeta';
-import type { ECCandidate, ECCycle, ElectoralCollegePayload } from '../lib/types';
+import { PageLoadError, PageLoading } from '../lib/pageStatus';
+import type { ECCandidate, ECCycle, ECStateResult, ElectoralCollegePayload } from '../lib/types';
 
 const D_COLOR = PARTY_D.color;
 const R_COLOR = PARTY_R.color;
@@ -22,12 +23,24 @@ const OTHER_PALETTE = ['#059669', '#CA8A04', '#7c3aed', '#0891b2', '#db2777', '#
 
 const METHODS: { id: AllocationMethod; label: string }[] = [
   { id: 'sainte-lague', label: 'Sainte-Laguë' },
-  { id: 'dhondt', label: "D'Hondt" },
+  { id: 'dhondt', label: 'D’Hondt' },
   { id: 'hamilton', label: 'Hamilton' },
 ];
 
-function partyName(p: 'D' | 'R' | 'O'): string {
-  return p === 'D' ? 'Democratic' : p === 'R' ? 'Republican' : 'third-party';
+/** Fuller names than the source file records. */
+const DISPLAY_NAMES: Record<string, string> = { 'Robert F. Kennedy': 'Robert F. Kennedy Jr.' };
+
+/** "Al Gore" → "Gore", "Robert F. Kennedy Jr." → "Kennedy". */
+function lastName(name: string): string {
+  return name.replace(/ (Jr\.|Sr\.|II|III)$/, '').split(' ').slice(-1)[0];
+}
+
+/** "D 3 / R 1"; null when one party took every electoral vote. */
+export function splitLabel(split: ECStateResult['actual_split']): string | null {
+  if (!split) return null;
+  const parts = (['D', 'R', 'O'] as const).filter((party) => split[party] > 0);
+  if (parts.length < 2) return null;
+  return parts.map((party) => `${party}\u00a0${split[party]}`).join('\u00a0/\u00a0');
 }
 
 interface ComputedCandidate {
@@ -42,6 +55,8 @@ interface ComputedState {
   name: string;
   ev: number;
   actual_winner_party: 'D' | 'R' | 'O';
+  /** Maine and Nebraska in years they split by district; otherwise null. */
+  actual_split: ECStateResult['actual_split'];
   candidates: (ECCandidate & { electors: number })[];
   dEl: number;
   rEl: number;
@@ -58,17 +73,17 @@ interface Computed {
 
 /** Re-allocate a whole cycle client-side for the chosen method (the data ships
  *  per-state candidate votes precisely so this toggle is faithful). */
-function computeCycle(cycle: ECCycle, method: AllocationMethod): Computed {
+export function computeCycle(cycle: ECCycle, method: AllocationMethod): Computed {
   const states: ComputedState[] = cycle.states.map((s) => {
     const electors = allocateN({ seats: s.ev, votes: s.candidates.map((c) => c.votes) }, method);
-    const cands = s.candidates.map((c, i) => ({ ...c, electors: electors[i] }));
+    const cands = s.candidates.map((c, i) => ({ ...c, name: DISPLAY_NAMES[c.name] ?? c.name, electors: electors[i] }));
     let dEl = 0;
     let rEl = 0;
     for (const c of cands) {
       if (c.party === 'D') dEl += c.electors;
       else if (c.party === 'R') rEl += c.electors;
     }
-    return { code: s.code, name: s.name, ev: s.ev, actual_winner_party: s.actual_winner_party, candidates: cands, dEl, rEl };
+    return { code: s.code, name: s.name, ev: s.ev, actual_winner_party: s.actual_winner_party, actual_split: s.actual_split, candidates: cands, dEl, rEl };
   });
 
   const byParty: Record<'D' | 'R' | 'O', number> = { D: 0, R: 0, O: 0 };
@@ -113,7 +128,7 @@ type ECView = 'proportional' | 'actual';
 /** Segmented Proportional⇄Actual switch (used independently by the hemicycle and the map). */
 function ViewToggle({ value, onChange, label }: { value: ECView; onChange: (v: ECView) => void; label: string }) {
   return (
-    <div className="inline-flex rounded-md border border-stone-200 overflow-hidden text-xs" role="group" aria-label={label}>
+    <div className="inline-flex shrink-0 rounded-md border border-stone-200 overflow-hidden text-xs whitespace-nowrap" role="group" aria-label={label}>
       {(['proportional', 'actual'] as const).map((v) => (
         <button
           key={v}
@@ -137,7 +152,7 @@ export function ElectoralCollege() {
 
   const [payload, setPayload] = useState<ElectoralCollegePayload | null>(null);
   const [topology, setTopology] = useState<Topology | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
   const [year, setYear] = useState<number | null>(null);
   const [method, setMethod] = useState<AllocationMethod>('sainte-lague');
   // Independent Proportional⇄Actual toggles for the hemicycle and the map.
@@ -154,12 +169,14 @@ export function ElectoralCollege() {
         // with no error path.
         const usable = [...p.meta.cycles].reverse().find((y) => p.cycles[String(y)]);
         if (usable == null) {
-          setError('electoral_college.json lists no cycle with data.');
-          return;
+          throw new Error('electoral_college.json lists no cycle with data.');
         }
         setYear(usable);
       })
-      .catch((e) => setError(String(e)));
+      .catch((e) => {
+        console.error(e);
+        setError(true);
+      });
     fetchJson<Topology>('/data/states-10m.json')
       .then(setTopology)
       .catch(() => null); // map is best-effort; table still works
@@ -168,18 +185,24 @@ export function ElectoralCollege() {
   const cycle = payload && year != null ? payload.cycles[String(year)] : null;
   const computed = useMemo(() => (cycle ? computeCycle(cycle, method) : null), [cycle, method]);
 
-  if (error) {
-    return (
-      <div className="max-w-3xl mx-auto px-4 py-12">
-        <p className="text-red-700">Couldn’t load the Electoral College data. {error}</p>
-      </div>
-    );
-  }
-  if (!payload || !cycle || !computed || year == null) {
-    return <div className="max-w-5xl mx-auto px-4 py-12 text-stone-500">Loading…</div>;
-  }
+  // Which years have no majority depends on the method, so the year markers
+  // follow the method buttons. The introduction names Sainte-Laguë.
+  const noMajorityYears = useMemo(
+    () =>
+      new Set(
+        payload?.meta.cycles.filter((y) => {
+          const c = payload.cycles[String(y)];
+          return c && computeCycle(c, method).noMajority;
+        }),
+      ),
+    [payload, method],
+  );
 
-  const noMajorityCount = payload.series.filter((s) => s.no_majority).length;
+  if (error) return <PageLoadError />;
+  if (!payload || !cycle || !computed || year == null) return <PageLoading />;
+
+  const sainteLagueCount = payload.series.filter((s) => s.no_majority).length;
+  const methodLabel = METHODS.find((m) => m.id === method)!.label;
   const leadTie =
     computed.candidates.length >= 2 && computed.candidates[0].electors === computed.candidates[1].electors;
 
@@ -191,6 +214,7 @@ export function ElectoralCollege() {
   const aD = cycle.actual.by_party.D;
   const aR = cycle.actual.by_party.R;
   const actualWinnerD = cycle.actual.winner_party === 'D';
+  const splitStates = computed.states.filter((s) => splitLabel(s.actual_split));
   const actualParties: HemicycleParty[] = [
     { id: 'D', color: D_COLOR, seats: aD, label: dName },
     { id: 'R', color: R_COLOR, seats: aR, label: rName },
@@ -204,12 +228,12 @@ export function ElectoralCollege() {
           The Proportional Electoral College
         </h1>
         <p className="mt-3 text-stone-600 leading-relaxed">
-          What if every state split its electoral votes in proportion to its popular vote, instead of
-          winner-take-all? Apply that to each presidential election since 1976 and a striking pattern
-          emerges: in <strong>{noMajorityCount} of {payload.series.length}</strong> cycles, no candidate
-          reaches 270 — the election would have gone to a contingent vote in the U.S. House. This is a
-          historical hindcast from the real, certified state results; see the{' '}
-          <Link className="underline hover:text-brand-navy" to="/methodology#limitations">methodology</Link>.
+          What if every state split its electoral votes in proportion to its popular vote instead of giving
+          them all to the winner? In <strong>{sainteLagueCount} of the {payload.series.length}</strong> presidential
+          elections since {payload.series[0].year}, no candidate would have reached 270, and the House would have chosen
+          the president. That count uses the Sainte-Laguë method, which rounds each state’s vote shares to whole
+          electoral votes (<Link className="underline hover:text-brand-navy" to="/methodology#sainte-lague">how it
+          works</Link>). The figures use official state results.
         </p>
       </header>
 
@@ -218,7 +242,7 @@ export function ElectoralCollege() {
         <div className="text-xs uppercase tracking-wider text-stone-500 font-medium mb-2">Election</div>
         <div className="flex flex-wrap gap-1.5">
           {payload.meta.cycles.map((y) => {
-            const nm = payload.series.find((s) => s.year === y)?.no_majority;
+            const nm = noMajorityYears.has(y);
             const active = y === year;
             return (
               <button
@@ -231,7 +255,7 @@ export function ElectoralCollege() {
                     : 'bg-white text-stone-700 border border-stone-200 hover:border-brand-navy')
                 }
                 aria-pressed={active}
-                title={nm ? `${y}: no 270 majority under PR` : String(y)}
+                title={nm ? `${y}: no candidate reaches 270 (${methodLabel})` : String(y)}
               >
                 {y}
                 {nm && (
@@ -245,8 +269,8 @@ export function ElectoralCollege() {
           })}
         </div>
         <p className="mt-1.5 text-xs text-stone-500">
-          <span className="inline-block w-2 h-2 rounded-full bg-amber-500 align-middle" /> marks cycles
-          with no 270 majority under proportional allocation.
+          <span className="inline-block w-2 h-2 rounded-full bg-amber-500 align-middle" aria-hidden="true" /> marks the
+          {' '}{noMajorityYears.size} elections in which no candidate reaches 270 under {methodLabel}.
         </p>
       </div>
 
@@ -259,33 +283,32 @@ export function ElectoralCollege() {
               <p className="text-sm text-stone-500 mt-0.5">
                 Actual result:{' '}
                 <span className={actualWinnerD ? 'text-dem' : 'text-rep'}>
-                  {actualWinnerD ? 'Democratic' : 'Republican'} win
+                  {actualWinnerD ? dName : rName}
                 </span>{' '}
-                — {aD} D / {aR} R (winner-take-all)
+                won, <span className="whitespace-nowrap">D {aD} / R {aR}</span>
               </p>
             </div>
             <div className="flex flex-col items-start sm:items-end gap-2">
               <ViewToggle value={hemiView} onChange={setHemiView} label="Hemicycle: proportional or actual" />
-              {hemiView === 'proportional' && (
-                <div className="flex items-center gap-1 text-xs" role="group" aria-label="Allocation method">
-                  <span className="text-stone-500 mr-0.5">Method</span>
-                  {METHODS.map((m) => (
-                    <button
-                      key={m.id}
-                      onClick={() => setMethod(m.id)}
-                      className={
-                        'px-2 py-1 rounded-md border transition-colors ' +
-                        (method === m.id
-                          ? 'bg-brand-navy text-white border-brand-navy'
-                          : 'bg-white text-stone-600 border-stone-200 hover:border-brand-navy')
-                      }
-                      aria-pressed={method === m.id}
-                    >
-                      {m.label}
-                    </button>
-                  ))}
-                </div>
-              )}
+              {/* Shown in both views: the map and table below use the method too. */}
+              <div className="flex flex-wrap items-center gap-1 text-xs" role="group" aria-label="Allocation method">
+                <span className="text-stone-500 mr-0.5">Method</span>
+                {METHODS.map((m) => (
+                  <button
+                    key={m.id}
+                    onClick={() => setMethod(m.id)}
+                    className={
+                      'px-2 py-1 rounded-md border transition-colors ' +
+                      (method === m.id
+                        ? 'bg-brand-navy text-white border-brand-navy'
+                        : 'bg-white text-stone-600 border-stone-200 hover:border-brand-navy')
+                    }
+                    aria-pressed={method === m.id}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -302,17 +325,17 @@ export function ElectoralCollege() {
           ) : computed.noMajority ? (
             <div className="mt-4 rounded-lg bg-amber-50 border border-amber-200 px-4 py-3">
               <p className="text-amber-900 font-medium">
-                No 270 majority — the election would go to the U.S. House.
+                No candidate reaches 270. The election would go to the U.S. House.
               </p>
               <p className="text-amber-800 text-sm mt-0.5">
                 {leadTie ? (
                   <>
                     {computed.candidates[0].name} and {computed.candidates[1].name} tie at{' '}
-                    {computed.leader.electors} electors — {computed.majorityGap} short of 270.
+                    {computed.leader.electors} electoral votes, {computed.majorityGap} short of 270.
                   </>
                 ) : (
                   <>
-                    {computed.leader.name} leads with {computed.leader.electors} electors,{' '}
+                    {computed.leader.name} leads with {computed.leader.electors} electoral votes,{' '}
                     {computed.majorityGap} short of 270.
                   </>
                 )}{' '}
@@ -326,7 +349,7 @@ export function ElectoralCollege() {
                 <span style={{ color: computed.leader.color }} className="font-semibold">
                   {computed.leader.name}
                 </span>{' '}
-                wins a proportional majority with {computed.leader.electors} electors.
+                wins with {computed.leader.electors} electoral votes.
               </p>
             </div>
           )}
@@ -353,11 +376,11 @@ export function ElectoralCollege() {
                   { name: rName, color: R_COLOR, electors: aR, party: 'R' as const },
                 ].sort((a, b) => b.electors - a.electors)
             ).map((c) => (
-              <span key={c.name} className="inline-flex items-center gap-1.5">
+              <span key={c.name} className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: c.color }} aria-hidden="true" />
                 <span className="text-stone-700">{c.name}</span>
                 <span className="font-semibold tabular-nums text-stone-900">{c.electors}</span>
-                {c.party === 'O' && <span className="text-xs text-stone-500">({partyName(c.party)})</span>}
+                {c.party === 'O' && <span className="text-xs text-stone-500">(third-party)</span>}
               </span>
             ))}
           </div>
@@ -374,18 +397,22 @@ export function ElectoralCollege() {
           <p className="text-xs text-stone-500 mt-0.5">
             {mapView === 'proportional' ? (
               <>
-                Shaded by the proportional Democratic–Republican elector margin; hover for each state’s
-                split. Maine and Nebraska are allocated statewide here (the actual result splits them by
-                district).
+                Shaded by the difference between Democratic and Republican electoral votes. Hover over or tap a
+                state for its split. Maine and Nebraska are divided by their statewide vote here, like every
+                other state.
               </>
             ) : (
               <>
-                Each state’s actual winner, winner-take-all. Maine and Nebraska are shown by their statewide
-                winner (they split their electoral votes by district in reality).
+                The statewide winner in each state.
+                {splitStates.length > 0 &&
+                  ` ${splitStates.map((s) => s.name).join(' and ')} split ${
+                    splitStates.length > 1 ? 'their' : 'its'
+                  } electoral votes by congressional district in ${year}.`}
               </>
             )}
           </p>
           {topology && <ECMap topology={topology} states={computed.states} view={mapView} />}
+          <ECMapKey view={mapView} />
           <ECTable states={computed.states} />
         </div>
       </Reveal>
@@ -393,12 +420,10 @@ export function ElectoralCollege() {
       <footer className="mt-6 text-xs text-stone-500 leading-relaxed max-w-3xl">
         <p>
           Sources: {payload.meta.sources['1976-1996']}; {payload.meta.sources['2000-2024']}; electoral
-          votes from the {payload.meta.sources['electoral_votes']}. Winner-take-all over this data
-          reproduces the actual Electoral College result of every cycle. Electors are allocated only
-          among named candidates; a small number of ballots the source records as blank, scattered, or
-          unattributed (“other”) are excluded, since an elector can’t be cast for them. Faithless
-          electors (which made a few real tallies differ by an elector or two) are not modeled. Tiny
-          candidates that win no electors are omitted from the breakdown.
+          votes from the {payload.meta.sources['electoral_votes']}. The actual totals include the
+          district votes in Maine and Nebraska, and count every elector for the candidate they were pledged
+          to. Ballots recorded as blank, scattered or unattributed are left out. Candidates who win no
+          electoral votes are not listed.
         </p>
       </footer>
 
@@ -409,7 +434,7 @@ export function ElectoralCollege() {
             datasetSchema({
               name: 'The Proportional Electoral College, 1976–2024',
               description:
-                'Every U.S. presidential election since 1976 recomputed as if each state allocated its electoral votes in proportion to its popular vote instead of winner-take-all — with per-state elector splits and how often no candidate reaches a 270 majority.',
+                'Every U.S. presidential election since 1976 recomputed as if each state allocated its electoral votes in proportion to its popular vote instead of winner-take-all, with each state’s split and how often no candidate reaches 270.',
               canonicalPath: '/electoral-college',
               dataPath: '/data/electoral_college.json',
             }),
@@ -462,8 +487,14 @@ function ECMap({ topology, states, view }: { topology: Topology; states: Compute
           const aria = !st
             ? undefined
             : view === 'actual'
-              ? `${st.name}: ${st.actual_winner_party === 'D' ? 'Democratic' : st.actual_winner_party === 'R' ? 'Republican' : 'split'} won (${st.ev} electoral votes)`
-              : `${st.name}: ${st.dEl} Democratic, ${st.rEl} Republican electors of ${st.ev}`;
+              ? `${st.name}: ${
+                  splitLabel(st.actual_split) ??
+                  (st.actual_winner_party === 'D' ? 'Democrat' : st.actual_winner_party === 'R' ? 'Republican' : 'third party') + ' won'
+                } (${st.ev} electoral votes)`
+              : `${st.name}: ${st.candidates
+                  .filter((c) => c.electors > 0)
+                  .map((c) => `${c.name} ${c.electors}`)
+                  .join(', ')} (${st.ev} electoral votes)`;
           return (
             <path
               key={i}
@@ -471,12 +502,13 @@ function ECMap({ topology, states, view }: { topology: Topology; states: Compute
               fill={fill}
               stroke="#fff"
               strokeWidth={0.75}
-              className="cursor-pointer transition-[fill] duration-150"
+              className="transition-[fill] duration-150"
               onMouseEnter={() => setHover(f.properties.name)}
               onMouseLeave={() => setHover(null)}
               onFocus={() => setHover(f.properties.name)}
               onBlur={() => setHover(null)}
               tabIndex={st ? 0 : -1}
+              role={st ? 'img' : undefined}
               aria-label={aria}
             />
           );
@@ -499,10 +531,13 @@ function ECMap({ topology, states, view }: { topology: Topology; states: Compute
           <div className="text-xs text-stone-500">{hovered.ev} electoral votes</div>
           {view === 'actual' ? (
             <div className="mt-1 text-stone-700">
-              Won by{' '}
+              {splitLabel(hovered.actual_split) ? 'Statewide winner:' : 'Won by'}{' '}
               <span className={hovered.actual_winner_party === 'D' ? 'text-dem font-medium' : 'text-rep font-medium'}>
                 {hovered.actual_winner_party === 'D' ? 'Democrat' : hovered.actual_winner_party === 'R' ? 'Republican' : '—'}
               </span>
+              {splitLabel(hovered.actual_split) && (
+                <div className="text-xs">Split by district: {splitLabel(hovered.actual_split)}</div>
+              )}
             </div>
           ) : (
             <div className="mt-1 space-y-0.5">
@@ -520,7 +555,43 @@ function ECMap({ topology, states, view }: { topology: Topology; states: Compute
   );
 }
 
+/** What the map colors mean; the scale samples the map's own color function. */
+function ECMapKey({ view }: { view: ECView }) {
+  if (view === 'actual') {
+    return (
+      <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-stone-600">
+        {[
+          { label: 'Democrat won', color: D_COLOR },
+          { label: 'Republican won', color: R_COLOR },
+        ].map((k) => (
+          <span key={k.label} className="inline-flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: k.color }} aria-hidden="true" />
+            {k.label}
+          </span>
+        ))}
+      </div>
+    );
+  }
+  const stops = [-1, -0.66, -0.33, 0, 0.33, 0.66, 1].map(balanceColor);
+  return (
+    <div className="mt-2 max-w-md">
+      <div className="h-3 rounded-full" style={{ background: `linear-gradient(to right, ${stops.join(', ')})` }} aria-hidden="true" />
+      <div className="mt-1 flex justify-between gap-2 text-xs text-stone-600">
+        <span>More R electoral votes</span>
+        <span>Even</span>
+        <span className="text-right">More D electoral votes</span>
+      </div>
+    </div>
+  );
+}
+
 // --- Table -----------------------------------------------------------------
+
+/** "Harris 10 / Trump 9", or "Clinton 24 · Dole 18 · Perot 4" with three or more. */
+function proportionalSplit(s: ComputedState): string {
+  const parts = s.candidates.filter((c) => c.electors > 0).map((c) => `${lastName(c.name)}\u00a0${c.electors}`);
+  return parts.join(parts.length > 2 ? ' · ' : ' / ');
+}
 
 function ECTable({ states }: { states: ComputedState[] }) {
   const rows = useMemo(() => [...states].sort((a, b) => b.ev - a.ev), [states]);
@@ -529,26 +600,23 @@ function ECTable({ states }: { states: ComputedState[] }) {
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left text-stone-500 border-b border-stone-200">
-            <th className="py-1.5 pr-3 font-medium">State</th>
-            <th className="py-1.5 px-2 font-medium text-right">EV</th>
-            <th className="py-1.5 px-2 font-medium">Proportional split</th>
-            <th className="py-1.5 pl-2 font-medium">Actual (WTA)</th>
+            <th scope="col" className="py-1.5 pr-3 font-medium align-bottom">State</th>
+            <th scope="col" className="py-1.5 px-2 font-medium text-right align-bottom">Electoral votes</th>
+            <th scope="col" className="py-1.5 px-2 font-medium align-bottom">Proportional split</th>
+            <th scope="col" className="py-1.5 pl-2 font-medium align-bottom">Actual</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((s) => (
             <tr key={s.code} className="border-b border-stone-100">
-              <td className="py-1.5 pr-3 text-stone-800">{s.name}</td>
+              <th scope="row" className="py-1.5 pr-3 text-left font-normal text-stone-800">{s.name}</th>
               <td className="py-1.5 px-2 text-right tabular-nums text-stone-600">{s.ev}</td>
               <td className="py-1.5 px-2 text-stone-700">
-                {s.candidates
-                  .filter((c) => c.electors > 0)
-                  .map((c) => `${c.name.split(' ').slice(-1)[0]} ${c.electors}`)
-                  .join(' · ')}
+                {proportionalSplit(s)}
               </td>
-              <td className="py-1.5 pl-2">
+              <td className="py-1.5 pl-2 whitespace-nowrap">
                 <span className={s.actual_winner_party === 'D' ? 'text-dem' : s.actual_winner_party === 'R' ? 'text-rep' : 'text-stone-600'}>
-                  {s.actual_winner_party === 'D' ? 'D' : s.actual_winner_party === 'R' ? 'R' : '—'} sweep
+                  {splitLabel(s.actual_split) ?? (s.actual_winner_party === 'O' ? '—' : s.actual_winner_party)}
                 </span>
               </td>
             </tr>
