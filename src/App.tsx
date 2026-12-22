@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useState, type ComponentType, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ComponentType } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
@@ -11,42 +11,40 @@ import { PageLoading } from './lib/pageStatus';
 import type { ProjectionMeta, ProjectionPayload } from './lib/types';
 
 // Home stays eagerly imported — it's the landing page for nearly every visit,
-// so splitting it would only add a round-trip. Everything else is lazy: without
-// this the initial bundle carried Methodology (and its static polling_error.json
+// so splitting it would only add a round-trip. Everything else loads on demand:
+// without this the initial bundle carried Methodology (and its static polling_error.json
 // import), About's full FAQ, all three companion map pages, and both embed
 // pages, none of which a first-time homepage visitor touches.
-//
-// These are default-exported via the `.then` shim because the pages use named
-// exports, matching the existing lazy() usage in pages/Home.tsx.
-const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })));
-const Methodology = lazy(() =>
-  import('./pages/Methodology').then((m) => ({ default: m.Methodology })),
-);
-const Rankings = lazy(() => import('./pages/Rankings').then((m) => ({ default: m.Rankings })));
-const ElectoralCollege = lazy(() =>
-  import('./pages/ElectoralCollege').then((m) => ({ default: m.ElectoralCollege })),
-);
-const Senate = lazy(() => import('./pages/Senate').then((m) => ({ default: m.Senate })));
-const Circuits = lazy(() => import('./pages/Circuits').then((m) => ({ default: m.Circuits })));
-const EmbedNational = () => usePage(loadEmbedNational);
-const EmbedState = () => usePage(loadEmbedState);
-const loadEmbedNational = () => import('./pages/EmbedNational').then((m) => m.EmbedNational);
-const loadEmbedState = () => import('./pages/EmbedState').then((m) => m.EmbedState);
+const About = page(() => import('./pages/About').then((m) => m.About), true);
+const Methodology = page(() => import('./pages/Methodology').then((m) => m.Methodology), true);
+const Rankings = page(() => import('./pages/Rankings').then((m) => m.Rankings), true);
+const ElectoralCollege = page(() => import('./pages/ElectoralCollege').then((m) => m.ElectoralCollege), true);
+const Senate = page(() => import('./pages/Senate').then((m) => m.Senate), true);
+const Circuits = page(() => import('./pages/Circuits').then((m) => m.Circuits), true);
+const EmbedNational = page(() => import('./pages/EmbedNational').then((m) => m.EmbedNational), false);
+const EmbedState = page(() => import('./pages/EmbedState').then((m) => m.EmbedState), false);
 
 /**
- * lazy() without Suspense, for the embeds: React keeps a Suspense placeholder up
- * for at least 0.3 seconds, most of the time an embed takes to appear.
+ * A page in its own chunk. This is lazy() without Suspense, because React keeps
+ * a Suspense placeholder up for at least 0.3 seconds, often longer than the
+ * chunk takes. `placeholder` holds the page's place inside the layout; an embed
+ * has no layout, so it shows nothing until it is ready.
  */
-function usePage(load: () => Promise<ComponentType>): ReactNode {
-  const [page, setPage] = useState<{ Page?: ComponentType; error?: unknown }>({});
-  useEffect(() => {
-    load().then(
-      (Page) => setPage({ Page }),
-      (error) => setPage({ error }),
-    );
-  }, [load]);
-  if (page.error) throw page.error; // to the route's ErrorBoundary
-  return page.Page ? <page.Page /> : null;
+function page<P extends object>(load: () => Promise<ComponentType<P>>, placeholder: boolean) {
+  let Loaded: ComponentType<P> | undefined; // a second visit renders at once
+  return function Page(props: P) {
+    const [state, setState] = useState<{ Page?: ComponentType<P>; error?: unknown }>({ Page: Loaded });
+    useEffect(() => {
+      if (Loaded) return;
+      load().then(
+        (Page) => setState({ Page: (Loaded = Page) }),
+        (error: unknown) => setState({ error }),
+      );
+    }, []);
+    if (state.error) throw state.error; // to the nearest ErrorBoundary
+    if (state.Page) return <state.Page {...props} />;
+    return placeholder ? <PageLoading /> : null;
+  };
 }
 
 /** Routes rendered by Home, which loads the projection itself. */
@@ -111,52 +109,28 @@ export default function App() {
           <Route path="/sandbox" element={<Home onMetaChange={handleMetaChange} />} />
           <Route
             path="/rankings"
-            element={
-              <Suspense fallback={<PageLoading />}>
-                <Rankings />
-              </Suspense>
-            }
+            element={<Rankings />}
           />
           <Route
             path="/methodology"
-            element={
-              <Suspense fallback={<PageLoading />}>
-                <Methodology meta={meta} />
-              </Suspense>
-            }
+            element={<Methodology meta={meta} />}
           />
           {/* Quieter companion pages — linked from the About FAQ, not the nav. */}
           <Route
             path="/electoral-college"
-            element={
-              <Suspense fallback={<PageLoading />}>
-                <ElectoralCollege />
-              </Suspense>
-            }
+            element={<ElectoralCollege />}
           />
           <Route
             path="/senate"
-            element={
-              <Suspense fallback={<PageLoading />}>
-                <Senate />
-              </Suspense>
-            }
+            element={<Senate />}
           />
           <Route
             path="/circuits"
-            element={
-              <Suspense fallback={<PageLoading />}>
-                <Circuits />
-              </Suspense>
-            }
+            element={<Circuits />}
           />
           <Route
             path="/about"
-            element={
-              <Suspense fallback={<PageLoading />}>
-                <About />
-              </Suspense>
-            }
+            element={<About />}
           />
           <Route path="/state/:code" element={<StateRedirect />} />
           <Route path="*" element={<NotFound />} />
