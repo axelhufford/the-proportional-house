@@ -30,7 +30,14 @@ export function useDocumentTitle(
     const prevTitle = document.title;
     document.title = title;
 
-    const descEl = description
+    // The built HTML for a route can carry a fuller description than the one
+    // here (the home page's includes the results). Its canonical link says which
+    // route it was built for; on that route, leave it alone.
+    const builtForThisRoute =
+      !!canonicalPath &&
+      document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ===
+        `${PRODUCTION_ORIGIN}${canonicalPath}`;
+    const descEl = description && !builtForThisRoute
       ? document.querySelector<HTMLMetaElement>('meta[name="description"]')
       : null;
     const prevDesc = descEl?.content ?? null;
