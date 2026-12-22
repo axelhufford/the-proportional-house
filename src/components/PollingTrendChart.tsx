@@ -16,7 +16,7 @@ interface RawPoll {
   date: string;
   pollster: string;
   margin: number;
-  sample_size: number;
+  sample_size: number | null; // some pollsters don't publish it
   population: string;
   url?: string;
 }
@@ -31,7 +31,7 @@ interface ChartPoint {
   margin: number;         // raw or adjusted net (D - R) in points
   smoothed: number | null; // 30-day weighted average (14-day half-life) up to this point
   pollster: string;
-  sample_size: number;
+  sample_size: number | null;
   population: string;
   date: string;           // ISO date for tooltip
 }
@@ -125,7 +125,7 @@ function monthlyTicks(xMin: number, xMax: number, count = 5): number[] {
 }
 
 /** Visible dot radius — scales gently with sample size, clamped to 2–6 px. */
-function visibleRadius(sampleSize: number): number {
+function visibleRadius(sampleSize: number | null): number {
   return Math.min(Math.max(Math.sqrt(sampleSize || 1000) / 14, 2), 6);
 }
 
@@ -181,12 +181,20 @@ function PollDot({ cx, cy, payload, activeId, onHover, onLeave }: DotProps) {
   );
 }
 
-function PollTooltipCard({ point }: { point: ChartPoint }) {
+const POPULATION_LABELS: Record<string, string> = {
+  LV: 'likely voters',
+  RV: 'registered voters',
+  A: 'adults',
+};
+
+export function PollTooltipCard({ point }: { point: ChartPoint }) {
+  const who = POPULATION_LABELS[point.population?.toUpperCase()] ?? point.population;
   return (
-    <div className="bg-white border border-stone-200 rounded-md px-2 py-1.5 text-xs shadow-md">
+    <div className="w-max max-w-[220px] bg-white border border-stone-200 rounded-md px-2 py-1.5 text-xs shadow-md">
       <div className="font-medium text-stone-900">{point.pollster}</div>
       <div className="text-stone-600">
-        {fmtDate(point.ts)} · n={point.sample_size.toLocaleString()} {point.population}
+        {fmtDate(point.ts)} ·{' '}
+        {point.sample_size ? `${point.sample_size.toLocaleString()} ${who}` : `${who}, sample size not given`}
       </div>
       <div className={point.margin >= 0 ? 'text-dem font-medium' : 'text-rep font-medium'}>
         {fmtMargin(point.margin)}
@@ -269,7 +277,7 @@ export function PollingTrendChart({ currentAverageMargin, height = 160, frozen =
   let tip: { left: number; top: number; below: boolean } | null = null;
   if (active) {
     const w = wrapRef.current?.clientWidth ?? 0;
-    const half = 90;
+    const half = 110; // half the card’s widest
     const left = w ? Math.min(Math.max(active.cx, half), w - half) : active.cx;
     const below = active.cy < 64;
     tip = { left, top: below ? active.cy + 14 : active.cy - 10, below };
