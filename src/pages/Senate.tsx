@@ -221,8 +221,8 @@ export function Senate() {
               Much less. House seats are reapportioned among the states after every census, and since{' '}
               <em>Wesberry v. Sanders</em> (1964) districts within a state must have roughly equal populations.
               What remains comes from rounding to whole seats and the one-seat minimum for every state. The
-              House’s bigger distortion is winner-take-all districts, which is what{' '}
-              <Link to="/" className="underline">the rest of this site</Link> measures.
+              larger gap in the House, between votes and seats, comes from electing one member per district.
+              That is what <Link to="/" className="underline">the rest of this site</Link> measures.
             </p>
           </div>
         </section>

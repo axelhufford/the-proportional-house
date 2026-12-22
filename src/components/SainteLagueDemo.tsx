@@ -3,7 +3,7 @@ import { allocate, quotientTable } from '../lib/allocation';
 import { fmtSigned, formatSeatPct, seatCount } from '../lib/format';
 import { lastSeatTie } from '../lib/lastSeatTie';
 
-/** One more than any state holds today; the table draws a row per seat. */
+/** More than any state holds today; the table draws a row per seat. */
 export const MAX_SEATS = 60;
 const MAX_VOTES = 1_000_000_000;
 

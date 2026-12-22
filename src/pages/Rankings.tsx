@@ -137,7 +137,7 @@ export function Rankings() {
     const oneSided = sweeps.slice(0, TOP_N).map(({ state, losingShare, losingParty }, i) => ({
       state,
       rank: i + 1,
-      caption: `All ${state.actual.d_seats === state.seats ? 'D' : 'R'} delegation. ${losingParty} got ${Math.round(losingShare * 100)}% of the 2024 House vote and no seats`,
+      caption: `All-${state.actual.d_seats === state.seats ? 'D' : 'R'} delegation. ${losingParty} got ${Math.round(losingShare * 100)}% of the 2024 House vote and no seats`,
     }));
 
     return [
@@ -229,7 +229,7 @@ export function Rankings() {
             <p className="text-sm text-stone-600 mt-1.5 leading-relaxed">{board.blurb}</p>
             {board.rows.length === 0 ? (
               <p className="mt-4 text-sm text-stone-500 italic">
-                No state fits.
+                No states to show.
               </p>
             ) : (
               <ol className="mt-4 space-y-2 list-none p-0">

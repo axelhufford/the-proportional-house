@@ -66,8 +66,8 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     navLabel: 'Sandbox: build your own House',
     noscript:
       '<p>An interactive model of the U.S. House: set the national vote margin, add third parties, ' +
-      'switch the allocation method (pure proportional representation, multi-member districts or mixed-member proportional), impose an electoral ' +
-      'threshold, and resize the chamber beyond 435 seats, and see the seats change.</p>',
+      'switch the allocation method (pure proportional representation, multi-member districts or mixed-member proportional), set an electoral ' +
+      'threshold, or resize the House beyond 435 seats. The seat totals and the map update with each change.</p>',
   },
   '/rankings': {
     title: 'Most distorted U.S. House delegations, ranked',
@@ -77,7 +77,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     navLabel: 'Most distorted state delegations',
     noscript:
       '<p>State delegations ranked by how far they are from a proportional result, using the 2024 ' +
-      'election and the polling projection for 2026. Each state also has its own page.</p>',
+      'election and the final pre-election projection for 2026. Each state also has its own page.</p>',
   },
   '/methodology': {
     title: 'Methodology: the Sainte-Laguë method, explained',
@@ -98,8 +98,8 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     navLabel: 'About and FAQ',
     noscript:
       '<p>A non-partisan visualization of how the U.S. House would look if seats were allocated in ' +
-      'proportion to votes instead of won district by district, with a FAQ on the methodology and ' +
-      'the politics.</p>',
+      'proportion to votes instead of won district by district, with answers to common ' +
+      'questions.</p>',
   },
   '/electoral-college': {
     title: 'The Proportional Electoral College, 1976–2024',

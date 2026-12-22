@@ -148,7 +148,7 @@ export function NationalSummary({
   const differenceNote = houseExpanded
     ? `vs. the 2024 split scaled to ${projectedTotal} seats`
     : showDecomposition
-      ? `≈ ${signedD(structuralDGain as number)} structural · ${signedD(swingDGain)} since 2024`
+      ? `≈ ${signedD(structuralDGain as number)} from PR itself · ${signedD(swingDGain)} from the polls since 2024`
       : undefined;
   const generic = meta.generic_ballot_margin;
   const genericLabel = fmtMargin(generic);
@@ -307,7 +307,7 @@ export function NationalSummary({
             {viewMode === 'retrospective' ? (
               <>
                 <span className="font-medium text-stone-700">No swing applied</span>
-                {`: the actual ${retroYear} votes under PR`}
+                {`: the ${retroYear} vote under PR`}
                 {' · '}{retroYear} national House vote:{' '}
                 <span className="font-medium text-stone-700">{baselineLabel}</span>
                 <span data-interactive-hint="">

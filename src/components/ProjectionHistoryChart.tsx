@@ -112,7 +112,7 @@ function HistTooltip({
       </div>
       <div className="text-stone-500 mt-0.5">Generic ballot: {fmtMargin(row.margin)}</div>
       {row.reconstructed && (
-        <div className="mt-0.5 text-stone-500 italic">Reconstructed from poll archive</div>
+        <div className="mt-0.5 text-stone-500 italic">Reconstructed from the poll archive</div>
       )}
     </div>
   );

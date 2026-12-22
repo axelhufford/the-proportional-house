@@ -39,7 +39,7 @@ export interface ApiV1Polling {
   n_polls: number;
   /** Current generic-ballot margin in points; positive = D. */
   generic_ballot_margin: number;
-  /** 2024 House two-party margin in points; positive = D. */
+  /** 2024 House margin in points, as a share of all votes; positive = D. */
   baseline_2024_margin: number;
   /** Swing applied: generic_ballot_margin − baseline_2024_margin. */
   swing: number;
