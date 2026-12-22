@@ -83,7 +83,7 @@ def build_results_section(r: dict) -> str | None:
         waiting = [s["name"] for s in r["states"] if s["status"] != "certified"]
         lines.append(
             f"- Not yet certified, and may still change: {', '.join(waiting)}." if len(waiting) <= 10 else
-            f"- {n_certified} of 50 states have certified; the others' figures may still change."
+            f"- {n_certified} of 50 states {'has' if n_certified == 1 else 'have'} certified; the others' figures may still change."
         )
     lines.append(f"- Machine-readable: https://proportionalhouse.org/data/results_{meta['cycle']}.json")
     return "\n".join(lines)

@@ -45,6 +45,10 @@ def test_llms_certified_and_mid_count():
     assert "Races called so far: 399 of 435" in part and "with 1 seat in states not yet reporting" in part
 
 
+def test_llms_one_certified_state_is_singular():
+    assert "1 of 50 states has certified" in generate_llms.build_results_section(results(certified=1, called=300))
+
+
 def test_llms_uses_the_eastern_publication_date():
     assert generate_llms._day("2026-11-03T02:30:54Z") == "Nov 2, 2026"
 
