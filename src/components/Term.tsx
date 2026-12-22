@@ -111,6 +111,7 @@ export function Term({ id, children }: TermProps) {
       <button
         ref={buttonRef}
         type="button"
+        data-term=""
         aria-describedby={open ? tipId : undefined}
         aria-expanded={open}
         onClick={() => setMode((m) => (m === 'pinned' ? 'closed' : 'pinned'))}

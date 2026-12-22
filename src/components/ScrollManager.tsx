@@ -115,6 +115,12 @@ export function ScrollManager() {
     };
 
     if (from === null) {
+      // The router gives the first page of each full page load no key, so a later
+      // visit to the same address would inherit this one's scroll position.
+      const state = window.history.state as { key?: string } | null;
+      if (!state?.key) {
+        window.history.replaceState({ ...state, key: Math.random().toString(36).slice(2, 10) }, '');
+      }
       // First page of the visit: the browser handles everything but a late hash target.
       if (hash) begin(alignStep(hash.slice(1)));
       return;

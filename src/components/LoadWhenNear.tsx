@@ -2,13 +2,14 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 /** How far below the screen counts as near: about one phone screen. */
 const NEAR_PX = 800;
-/** Computers load the rest after this long, so the whole page prints. */
+/** Computers load the rest after this long, so that a page printed later is whole. */
 const DESKTOP_DELAY_MS = 3000;
 
 /**
  * Hold back something heavy (a chart and its library) until the reader is close
  * to it. Phones may never load it, which saves about 120 KB for a reader who
  * doesn't scroll that far. Computers load it a few seconds after the page.
+ * Printing starts the load, but only the next print can include the result.
  * Loads at once where IntersectionObserver is missing.
  */
 export function LoadWhenNear({ placeholder, children }: { placeholder: ReactNode; children: ReactNode }) {

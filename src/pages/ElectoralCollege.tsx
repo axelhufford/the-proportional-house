@@ -240,7 +240,7 @@ export function ElectoralCollege() {
 
       {/* Cycle selector */}
       <div className="mt-8">
-        <div className="text-xs uppercase tracking-wider text-stone-500 font-medium mb-2">Election</div>
+        <div data-interactive-hint="" className="text-xs uppercase tracking-wider text-stone-500 font-medium mb-2">Election</div>
         <div className="flex flex-wrap gap-1.5">
           {payload.meta.cycles.map((y) => {
             const nm = noMajorityYears.has(y);
@@ -269,7 +269,7 @@ export function ElectoralCollege() {
             );
           })}
         </div>
-        <p className="mt-1.5 text-xs text-stone-500">
+        <p data-interactive-hint="" className="mt-1.5 text-xs text-stone-500">
           <span className="inline-block w-2 h-2 rounded-full bg-amber-500 align-middle" aria-hidden="true" /> marks the
           {' '}{noMajorityYears.size} elections in which no candidate reaches 270 under {methodLabel}.
         </p>

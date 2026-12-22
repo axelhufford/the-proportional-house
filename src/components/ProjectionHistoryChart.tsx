@@ -185,7 +185,7 @@ export function ProjectionHistoryChart({ points, height = 260, publishedOn }: Pr
 
   // Auto-scale the y-domain over whatever's visible (MMD/MMP land well off the
   // Pure-PR ~218 band), but always keep the 218 majority line in frame.
-  const { axis, low, high } = useMemo(() => {
+  const axis = useMemo(() => {
     const vals: number[] = [];
     for (const row of data) {
       for (const id of visibleIds) {
@@ -193,10 +193,14 @@ export function ProjectionHistoryChart({ points, height = 260, publishedOn }: Pr
         if (typeof v === 'number') vals.push(v);
       }
     }
-    const low = Math.min(...vals);
-    const high = Math.max(...vals);
-    return { axis: seatAxis(low, high), low, high };
+    return seatAxis(Math.min(...vals), Math.max(...vals));
   }, [data, visibleIds]);
+  // For the spoken summary: the chosen method only, not the faint Pure PR line.
+  const [low, high] = useMemo(() => {
+    const ids = selection === 'compare' ? SERIES.map((s) => s.id) : [selection];
+    const vals = data.flatMap((r) => ids.map((id) => r[id])).filter((v) => typeof v === 'number');
+    return [Math.min(...vals), Math.max(...vals)];
+  }, [data, selection]);
 
   // One label per month, at the month's first point (not the opening, partial
   // month); the axis then drops every nth to fit the width.

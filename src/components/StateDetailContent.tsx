@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { quotientTable } from '../lib/allocation';
 import { isFrozen } from '../lib/election';
 import { buildEmbedSnippet, stateEmbedPath } from '../lib/embedSnippet';
-import { fmtSwing, seatCount } from '../lib/format';
+import { fmtSwing, seatCount, shortDate } from '../lib/format';
 import { METHOD_LABELS, type AllocationMethodKind } from '../lib/methods';
 import { PARTY_D, PARTY_R, displayName } from '../lib/parties';
 import { SITE_ORIGIN } from '../lib/routeMeta';
@@ -472,9 +472,9 @@ export function StateDetailContent({
           />
         )}
 
-        {liveDiffers && liveState && (
+        {liveDiffers && liveState && composition && (
           <div className="text-xs text-stone-600 -mt-1">
-            <span className="font-medium text-stone-700">Today:</span>{' '}
+            <span className="font-medium text-stone-700">As of {shortDate(composition.meta.publish_date)}:</span>{' '}
             <span className="whitespace-nowrap">
               <span className="text-dem">D {liveState.d_seats}</span>
               <span className="text-stone-500"> / </span>

@@ -59,6 +59,13 @@ describe('ScrollManager', () => {
     vi.restoreAllMocks();
   });
 
+  it('does not inherit the position of an earlier visit to the same address', () => {
+    window.sessionStorage.setItem('ph-scroll-positions', JSON.stringify([['default|/rankings', 1500]]));
+    window.history.replaceState(null, '', '/rankings');
+    mount('/rankings');
+    expect(window.history.state.key).toBeTruthy();
+  });
+
   it('starts a new page at the top and leaves search-param changes alone', () => {
     mount('/rankings');
     scrollBy(800);

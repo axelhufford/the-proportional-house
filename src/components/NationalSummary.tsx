@@ -13,7 +13,7 @@ import { downloadNationalCard, buildNationalTweetIntent } from '../lib/shareNati
 import { downloadExport } from '../lib/exportData';
 import { buildEmbedSnippet, nationalEmbedPath } from '../lib/embedSnippet';
 import { isFrozen } from '../lib/election';
-import { fmtMargin, fmtSigned, fmtSwing, formatSeatPct } from '../lib/format';
+import { fmtMargin, fmtSigned, fmtSwing, formatSeatPct, shortDate } from '../lib/format';
 import { SeatBar } from './SeatBar';
 import { Term } from './Term';
 
@@ -106,14 +106,14 @@ export function NationalSummary({
   const handleCopyEmbed = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(
-        buildEmbedSnippet(nationalEmbedPath(window.location.href), 'The Proportional House'),
+        buildEmbedSnippet(nationalEmbedPath(window.location.href, meta.generic_ballot_margin), 'The Proportional House'),
       );
       setEmbedCopied(true);
       setTimeout(() => setEmbedCopied(false), 1800);
     } catch {
       // Clipboard unavailable (insecure context / denied) — no-op.
     }
-  }, []);
+  }, [meta.generic_ballot_margin]);
   // "Has minors" controls UI shape (N-party stat cards vs. two-party).
   // "Sandbox totals" controls DATA SOURCE — when in sandbox mode we always
   // want projected seat counts to come from sandboxPayload (so method +
@@ -222,8 +222,8 @@ export function NationalSummary({
   // Only shown on the Current view; in Retrospective the card is a historical
   // cycle and "today" would be a non-sequitur.
   const liveCompositionNote =
-    composition && viewMode === 'current'
-      ? `Today: D ${composition.national.d_seats} / R ${composition.national.r_seats}` +
+    composition?.meta.publish_date && viewMode === 'current'
+      ? `House as of ${shortDate(composition.meta.publish_date)}: D\u00a0${composition.national.d_seats}\u00a0/ R\u00a0${composition.national.r_seats}` +
         (composition.national.other_seats
           ? ` · ${composition.national.other_seats} other`
           : '') +

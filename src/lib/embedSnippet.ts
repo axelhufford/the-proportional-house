@@ -64,8 +64,11 @@ export function buildEmbedSnippet(path: string, title: string): string {
  * `currentUrl` is the canonical scenario URL Home keeps in sync (same
  * source the Copy-link button trusts). Callers disable the button for states
  * the embed can't show, i.e. the extended sandbox.
+ *
+ * `margin` is the national margin on screen. With ?avg= the Sandbox leaves its
+ * ballot out of the address, and the embed doesn't read ?avg=.
  */
-export function nationalEmbedPath(currentUrl: string | URL): string {
+export function nationalEmbedPath(currentUrl: string | URL, margin?: number): string {
   const url = new URL(currentUrl);
   const params = new URLSearchParams();
   const view =
@@ -77,7 +80,9 @@ export function nationalEmbedPath(currentUrl: string | URL): string {
   if (view === 'retrospective' && year !== null) params.set('year', year);
   const color = url.searchParams.get('color');
   if (color === 'distortion') params.set('color', color);
-  const ballot = url.searchParams.get('ballot');
+  const ballot =
+    url.searchParams.get('ballot') ??
+    (margin !== undefined && url.searchParams.has('avg') ? margin.toFixed(1) : null);
   if (view === 'sandbox' && ballot !== null) params.set('ballot', ballot);
   const search = params.toString();
   return search ? `/embed/national?${search}` : '/embed/national';

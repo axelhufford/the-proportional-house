@@ -122,10 +122,10 @@ const INLINE = new Set(['A', 'STRONG', 'EM', 'B', 'I', 'CODE', 'SUP', 'SUB', 'AB
 function simplify(main) {
   const copy = main.cloneNode(true);
   copy.querySelectorAll(DROP).forEach((el) => el.remove());
-  // A button is a control, unless it heads a table column or opens a row.
+  // A button is a control, unless it is a glossary term, heads a table column or opens a row.
   copy.querySelectorAll('button, [role="button"]').forEach((el) => {
     const inText = [...el.parentNode.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-    if (inText || el.closest('th, td, summary, h1, h2, h3, p, li')) el.replaceWith(...el.childNodes);
+    if (inText || el.hasAttribute('data-term') || el.closest('th, td, summary, h1, h2, h3, p, li')) el.replaceWith(...el.childNodes);
     else el.remove();
   });
   // Menus of links to this page's own sections.

@@ -695,6 +695,7 @@ function HomeView({ onMetaChange }: HomeProps) {
       setMmdMagnitude(null);
       setMmpSmdShare(null);
       setHouseSize(DEFAULT_HOUSE_SIZE);
+      setRetroYear(RETRO_DEFAULT_YEAR);
     }
 
     // The open panel follows the address whoever changed it: a link, the search

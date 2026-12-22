@@ -1,3 +1,4 @@
+import { variantText } from '../lib/ballotVariant';
 import { fmtMargin } from '../lib/format';
 import type { BallotVariant } from '../lib/types';
 
@@ -46,7 +47,7 @@ export function BallotVariantToggle({ variants, value, onChange }: Props) {
               type="button"
               aria-pressed={isActive}
               onClick={() => onChange(v.id)}
-              title={v.note}
+              title={variantText(v).note}
               className={[
                 'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
                 isActive
@@ -54,7 +55,7 @@ export function BallotVariantToggle({ variants, value, onChange }: Props) {
                   : 'text-stone-600 hover:bg-stone-50 hover:text-brand-navy',
               ].join(' ')}
             >
-              {v.short_label}
+              {variantText(v).name}
               <span className={`ml-1.5 tabular-nums ${isActive ? 'text-white/75' : 'text-stone-500'}`}>
                 {fmtMargin(v.margin)}
               </span>
@@ -63,7 +64,7 @@ export function BallotVariantToggle({ variants, value, onChange }: Props) {
         })}
       </div>
       <p className="mt-1.5 max-w-prose text-xs leading-snug text-stone-500">
-        {active.note}{' '}
+        {variantText(active).note}{' '}
         <span className="whitespace-nowrap">
           ({active.n_polls} poll{active.n_polls === 1 ? '' : 's'} in the average.)
         </span>

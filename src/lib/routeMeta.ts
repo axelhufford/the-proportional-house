@@ -106,7 +106,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     description:
       'What if each state split its electoral votes proportionally? Every presidential election since 1976, and how often no candidate would reach 270.',
     canonicalPath: '/electoral-college',
-    navLabel: 'The proportional Electoral College',
+    navLabel: 'The Proportional Electoral College',
     noscript:
       '<p>What if every state split its electoral votes in proportion to its popular vote instead ' +
       'of awarding them winner-take-all? Applied to all 13 presidential elections from 1976 to 2024 ' +

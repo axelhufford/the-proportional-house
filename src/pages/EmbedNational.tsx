@@ -245,7 +245,7 @@ export function EmbedNational() {
               </tr>
             </thead>
             <tbody>
-              {effectivePayload.states.map((s) => (
+              {[...effectivePayload.states].sort((a, b) => a.name.localeCompare(b.name)).map((s) => (
                 <tr key={s.fips}>
                   <th scope="row">{s.name}</th>
                   <td>{s.seats}</td>

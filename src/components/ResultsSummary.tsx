@@ -1,4 +1,4 @@
-import { fmtMargin, fmtSigned } from '../lib/format';
+import { fmtMargin, fmtSigned, shortDate } from '../lib/format';
 import { PARTY_D, PARTY_R } from '../lib/parties';
 import { checkedLabel, fmtUpdated } from '../lib/results';
 import type { HouseCompositionPayload, ResultsPayload } from '../lib/types';
@@ -29,8 +29,8 @@ export function ResultsSummary({ results, composition }: Props) {
   const reporting = results.states.filter((s) => s.under_pr !== null).length;
 
   const liveNote =
-    composition?.meta.congress && composition.meta.congress > 119
-      ? `Today: D ${composition.national.d_seats} / R ${composition.national.r_seats}` +
+    composition?.meta.publish_date && composition.meta.congress && composition.meta.congress > 119
+      ? `House as of ${shortDate(composition.meta.publish_date)}: D\u00a0${composition.national.d_seats}\u00a0/ R\u00a0${composition.national.r_seats}` +
         (composition.national.other_seats ? ` · ${composition.national.other_seats} other` : '') +
         (composition.national.vacant ? ` · ${composition.national.vacant} vacant` : '')
       : undefined;

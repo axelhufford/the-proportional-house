@@ -110,3 +110,16 @@ export function applyVariant(
     },
   };
 }
+
+/** What readers see for each average. The API keeps the pipeline's own labels and notes. */
+const READER_TEXT: Record<string, { name: string; note: string }> = {
+  standard: {
+    name: 'All polls',
+    note: 'All generic-ballot polls from a 30-day period. Recent polls, larger samples and polls of likely voters count more.',
+  },
+  lv: {
+    name: 'Likely voters',
+    note: 'Only the polls of likely voters. This is our own average, not Silver Bulletin’s likely-voter-adjusted one.',
+  },
+};
+export const variantText = (v: BallotVariant) => READER_TEXT[v.id] ?? { name: v.short_label, note: v.note };

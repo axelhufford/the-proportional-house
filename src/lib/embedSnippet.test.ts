@@ -113,6 +113,11 @@ describe('nationalEmbedPath', () => {
     );
   });
 
+  it('carries the margin on screen when the Sandbox starts from another average', () => {
+    expect(nationalEmbedPath('https://proportionalhouse.org/sandbox?avg=lv', 8.8)).toBe('/embed/national?view=sandbox&ballot=8.8');
+    expect(nationalEmbedPath('https://proportionalhouse.org/sandbox', 8.9)).toBe('/embed/national?view=sandbox');
+  });
+
   it('carries the retrospective year', () => {
     expect(nationalEmbedPath('https://proportionalhouse.org/retrospective?year=2022')).toBe(
       '/embed/national?view=retrospective&year=2022',

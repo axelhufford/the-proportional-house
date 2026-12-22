@@ -1,4 +1,5 @@
 import { projectionCopy } from './election';
+import { variantText } from './ballotVariant';
 import { fmtMargin, fmtSigned, seatCount } from './format';
 import type { NationalTotals, ProjectionMeta, ViewMode } from './types';
 
@@ -73,7 +74,7 @@ export function buildNationalCardSvg({ national, meta, viewMode, retroYear = 202
     // likely-voter number can't be mistaken for the headline projection.
     const variant = meta.active_ballot_variant;
     const polls = projectionCopy(meta).frozen ? 'the final polls' : 'today’s polls';
-    basis = `under PR in ${polls} (${ballot}${variant ? `, ${variant.short_label}` : ''}), compared with 2024`;
+    basis = `under PR in ${polls} (${ballot}${variant ? `, ${variantText(variant).name.toLowerCase()} only` : ''}), compared with 2024`;
   }
   // The left stat column is the 2024 result in Current/Sandbox (the projection
   // baseline, not "today's" House) and that cycle's in a Retrospective.

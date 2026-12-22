@@ -1,5 +1,5 @@
 /**
- * The hero's "stakes" sentence: where House control itself would flip.
+ * The hero's "stakes" sentence: where control of a proportional House would flip.
  *
  * The tipping margin is computed by the pipeline (bisection over the same
  * pure projection model) and shipped in meta.majority. Wording is
@@ -12,5 +12,5 @@ import { fmtMargin } from './format';
 export function majorityTippingSentence(tippingMargin: number): string {
   const label = fmtMargin(tippingMargin);
   const at = label === 'Tie' ? 'at an even national vote' : `at ${label} on the generic ballot`;
-  return `Control of the House itself would flip ${at}.`;
+  return `Control of a proportional House would flip ${at}.`;
 }

@@ -120,6 +120,7 @@ function buildStateIndexNoscript(): string {
   if (!Array.isArray(states) || !states.length) return '';
   const items = states
     .filter((st: any) => typeof st?.code === 'string' && typeof st?.name === 'string')
+    .sort((a: any, b: any) => a.name.localeCompare(b.name))
     .map((st: any) => {
       const href = `/state/${escAttr(String(st.code).toLowerCase())}`;
       return `<li><a href="${href}">${escText(st.name)} under proportional representation</a></li>`;

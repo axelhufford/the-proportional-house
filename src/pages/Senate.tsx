@@ -123,7 +123,13 @@ export function Senate() {
             </div>
             <div className="sm:w-56 text-sm tabular-nums">
               <div>
-                <span className="font-semibold">{n}</span> {n === 50 ? 'states' : n === 1 ? 'smallest state' : 'smallest states'}
+                {n === 1 ? (
+                  <span className="font-semibold">The smallest state</span>
+                ) : (
+                  <>
+                    <span className="font-semibold">{n}</span> {n === 50 ? 'states' : 'smallest states'}
+                  </>
+                )}
               </div>
               <div className="mt-0.5">
                 <span className={'font-semibold ' + (isMajority ? 'text-brand-navy' : 'text-stone-700')}>
