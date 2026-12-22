@@ -12,7 +12,12 @@
  * compute the D/R swing itself.
  */
 import { huntingtonHill } from './apportionment';
-import { allocateByMethod, type AllocationMethodKind, type MethodParams } from './methods';
+import {
+  allocateByMethod,
+  resolveEffectiveMethod,
+  type AllocationMethodKind,
+  type MethodParams,
+} from './methods';
 import { PARTY_D, PARTY_R } from './parties';
 import type { Party, PartyShare, SandboxPayload, SandboxStateProjection } from './sandboxTypes';
 import { STATE_POPULATIONS_2020 } from './statePopulations';
@@ -286,6 +291,10 @@ export function buildSandboxPayload(
     meta: twoPartyPayload.meta,
     threshold: clampedThreshold,
     method,
+    method_label:
+      method === 'PR'
+        ? 'PR'
+        : resolveEffectiveMethod(method, params?.mmdMagnitude, params?.mmpSmdShare).label,
     house_size: houseSize,
     minors: minors.map((m) => m.party),
     national: {

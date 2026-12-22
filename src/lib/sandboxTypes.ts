@@ -71,10 +71,15 @@ export interface SandboxPayload {
   threshold: number;
   /** Allocation method used to compute seats from shares. */
   method: AllocationMethodKind;
+  /**
+   * Short name of the method actually applied, slider value included: 'PR',
+   * 'MMD-4', 'MMP-30'. `method` alone only names the preset it started from.
+   */
+  method_label: string;
   /** Total House size — 435 by default; ≠ 435 means seats were reapportioned via Huntington-Hill. */
   house_size: number;
   /**
-   * Active minor parties — 0, 1, or 2 entries. When empty, callers
+   * Active minor parties — 0 to 3 entries. When empty, callers
    * shouldn't bother building a SandboxPayload; they can stay on the
    * existing two-party rendering path.
    */

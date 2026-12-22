@@ -12,9 +12,11 @@ import {
   distortionMargin,
   pluralityColor,
   isMinorParty,
+  readableTextColor,
 } from '../lib/colors';
 import { displayName, PARTY_D, PARTY_R } from '../lib/parties';
-import { formatSeatPct } from '../lib/format';
+import { fmtSigned, formatSeatPct, seatCount } from '../lib/format';
+import { mapLabel, seatsHeading, stateLabel } from '../lib/mapLabels';
 import { CalledCount } from './CalledCount';
 import { SeatBar } from './SeatBar';
 
@@ -31,71 +33,25 @@ interface MapProps {
   states: StateProjection[];
   colorMode: ColorMode;
   selectedFips: string | null;
-  onSelect: (fips: string) => void;
+  /** Opens a state. Omitted (embeds), states only show their hover card. */
+  onSelect?: (fips: string) => void;
   /**
-   * When present, state fills use plurality-party colors from the
-   * extended sandbox projection instead of the balance/distortion
-   * scales. The `colorMode` prop is ignored in this mode.
+   * The Sandbox scenario, whose seats replace the states' own. With extra
+   * parties active every state is filled with its leading party's color and
+   * `colorMode` is ignored; otherwise the usual scales apply.
    */
   sandboxPayload?: SandboxPayload | null;
+  /** The past election shown (Retrospective), for the labels and hover card. */
+  retroYear?: number;
+  /**
+   * Phones only: a row of buttons under the map for the Northeast states that
+   * are too small to tap.
+   */
+  smallStateButtons?: boolean;
 }
 
 interface StateFeatureProps {
   name: string;
-}
-
-/**
- * Build a screen-reader-friendly label for a map state that adapts to the
- * current color mode. Sighted users get the visual color encoding; AT users
- * get the same information in words. `projectedD` / `projectedR` /
- * `projectedTotal` default to the state's static `state.projected` /
- * `state.seats` values, but in Sandbox mode the caller passes the
- * sandbox-derived seat counts so the spoken label reflects method and
- * house-size changes too.
- */
-function buildAriaLabel(
-  state: StateProjection,
-  colorMode: ColorMode,
-  projectedD: number = state.projected.d_seats,
-  projectedR: number = state.projected.r_seats,
-  projectedTotal: number = state.seats,
-  // Baseline D seats for the distortion "shift" — today's delegation scaled to
-  // the projected House size in Sandbox, so chamber growth isn't spoken as a
-  // partisan shift. Defaults to today's real actual.
-  baselineD: number = state.actual.d_seats,
-): string {
-  const totalLabel = `${projectedTotal} ${projectedTotal === 1 ? 'seat' : 'seats'}`;
-  const result = state.result;
-  if (result) {
-    // Election results: seats called so far (with the uncalled remainder) and
-    // PR of the votes counted. No "shift" while races are uncalled: it would be
-    // a gap between two partial numbers.
-    if (result.status === 'pending') {
-      return `${state.name}, ${totalLabel}: no votes reported yet; final projection under PR ` +
-        `${state.projected.d_seats} Democratic, ${state.projected.r_seats} Republican.`;
-    }
-    const el = result.as_elected;
-    const called =
-      `${el.uncalled_seats ? 'called so far' : 'as elected'} ${el.d_seats} Democratic, ${el.r_seats} Republican` +
-      (el.other_seats ? `, ${el.other_seats} other` : '') +
-      (el.uncalled_seats ? `, ${el.uncalled_seats} not yet called` : '');
-    const text = `${state.name}, ${totalLabel}: ${called}; under PR of the ${result.status === 'certified' ? 'certified vote' : 'votes counted'} ` +
-      `${projectedD} Democratic, ${projectedR} Republican.`;
-    if (colorMode !== 'distortion' || el.uncalled_seats) return text;
-    const shift = projectedD - el.d_seats;
-    if (shift === 0) return `${text} No seat shift under PR.`;
-    return `${text} Shifts ${Math.abs(shift)} ${Math.abs(shift) === 1 ? 'seat' : 'seats'} toward ${shift > 0 ? 'Democrats' : 'Republicans'} under PR.`;
-  }
-  const base = `${state.name}, ${totalLabel}: ` +
-    `as elected ${state.actual.d_seats} Democratic, ${state.actual.r_seats} Republican; ` +
-    `projected under PR ${projectedD} Democratic, ${projectedR} Republican.`;
-  if (colorMode === 'distortion') {
-    const dShift = projectedD - baselineD;
-    if (dShift === 0) return `${base} No seat shift under PR.`;
-    const direction = dShift > 0 ? 'Democrats' : 'Republicans';
-    return `${base} Shifts ${Math.abs(dShift)} ${Math.abs(dShift) === 1 ? 'seat' : 'seats'} toward ${direction} under PR.`;
-  }
-  return base;
 }
 
 /** States with no data — and, on election results, states not yet reporting. */
@@ -103,10 +59,22 @@ const NO_DATA_FILL = '#e5e7eb';
 /** Distortion-mode fill for a results state whose races aren't all called. */
 const UNCALLED_FILL = '#d6d3d1';
 
+/** Northeast states a few pixels wide on a phone, north to south. */
+const SMALL_STATES = ['VT', 'NH', 'MA', 'RI', 'CT', 'NJ', 'DE', 'MD'];
+
 const WIDTH = 975;
 const HEIGHT = 610;
 
-function USMapInner({ topology, states, colorMode, selectedFips, onSelect, sandboxPayload }: MapProps) {
+function USMapInner({
+  topology,
+  states,
+  colorMode,
+  selectedFips,
+  onSelect,
+  sandboxPayload,
+  retroYear,
+  smallStateButtons = false,
+}: MapProps) {
   const [hoverFips, setHoverFips] = useState<string | null>(null);
 
   // The hover card follows the pointer instead of sitting in a fixed corner,
@@ -151,8 +119,7 @@ function USMapInner({ topology, states, colorMode, selectedFips, onSelect, sandb
     return map;
   }, [states]);
 
-  // Fast fips → sandbox state lookup for plurality coloring. Empty Map
-  // when not in extended sandbox so the loop below short-circuits.
+  // Fast fips → sandbox state lookup. Empty outside the Sandbox.
   const sandboxByFips = useMemo(() => {
     const m = new Map<string, NonNullable<SandboxPayload['states'][number]>>();
     if (sandboxPayload) {
@@ -196,9 +163,9 @@ function USMapInner({ topology, states, colorMode, selectedFips, onSelect, sandb
     if (hoverFips) placeTip();
   }, [hoverFips, placeTip]);
 
-  // Compute per-state visuals up front: solid fill color and (if extended
-  // sandbox + minors won seats with a major holding plurality) a list of
-  // stripe colors — one per minor with seats — for the diagonal overlay.
+  // Compute per-state visuals up front: solid fill color and, with extra
+  // parties active, a list of stripe colors for the diagonal overlay, one per
+  // extra party that wins seats without leading the state.
   // Returning fillRef as a final string lets the JSX below stay simple.
   type StateVisual = {
     fips: string;
@@ -212,6 +179,7 @@ function USMapInner({ topology, states, colorMode, selectedFips, onSelect, sandb
   const { visuals, patterns } = useMemo(() => {
     const out: StateVisual[] = [];
     const seenPatterns = new Map<string, PatternKey>();
+    const hasMinors = !!sandboxPayload && sandboxPayload.minors.length > 0;
 
     for (const f of geojson.features) {
       const fips = String(f.id).padStart(2, '0');
@@ -224,59 +192,29 @@ function USMapInner({ topology, states, colorMode, selectedFips, onSelect, sandb
       const sandboxState = sandboxByFips.get(fips);
       let bgColor: string;
       let stripeColors: string[] = [];
-      // Effective projected D/R seats — pulled from sandboxState when
-      // present so method + house-size changes flow through the
-      // balance/distortion palette, the aria-label, and the tooltip
-      // (not just the plurality-color branch).
-      let projectedD = state.projected.d_seats;
-      let projectedR = state.projected.r_seats;
-      let projectedTotal = state.seats;
-      // Baseline for the distortion "shift" — today's delegation scaled to the
-      // projected House size in Sandbox (zero-sum, so growth isn't read as a
-      // partisan shift). Defaults to today's real actual.
-      let baselineD = state.actual.d_seats;
-      let baselineR = state.actual.r_seats;
 
-      if (sandboxState) {
-        projectedD = sandboxState.parties[0]?.seats ?? 0; // D is canonical slot 0
-        projectedR = sandboxState.parties[1]?.seats ?? 0; // R is canonical slot 1
-        projectedTotal = sandboxState.total_seats;
-        baselineD = sandboxState.actual_scaled.d_seats;
-        baselineR = sandboxState.actual_scaled.r_seats;
-
-        const hasMinorSeats = sandboxState.parties.some(
-          (p) => isMinorParty(p.party.id) && p.seats > 0,
+      if (sandboxState && hasMinors) {
+        // Extra parties active: every state takes its leading party's color,
+        // gray on a tie, so the whole map follows the one key in MapLegend.
+        bgColor = pluralityColor(
+          sandboxState.parties.map((p) => ({ color: p.party.color, seats: p.seats })),
         );
-
-        if (hasMinorSeats) {
-          // Extended-sandbox visual: plurality color, with stripes when a
-          // major holds plurality but minors also won seats.
-          bgColor = pluralityColor(
-            sandboxState.parties.map((p) => ({ color: p.party.color, seats: p.seats })),
-          );
-          const winner = findPluralityParty(sandboxState.parties);
-          const pluralityIsMajor = winner !== null && (winner.party.id === 'D' || winner.party.id === 'R');
-          if (pluralityIsMajor) {
-            stripeColors = sandboxState.parties
-              .filter((p) => isMinorParty(p.party.id) && p.seats > 0)
-              .map((p) => p.party.color);
-          }
-        } else {
-          // Sandbox without minors: keep the diverging balance/distortion
-          // palette, but compute the margin from sandbox-projected seats
-          // so method/house-size changes update the fill.
-          const margin =
-            colorMode === 'balance'
-              ? balanceMargin(projectedD, projectedR, projectedTotal)
-              : distortionMargin(
-                  projectedD,
-                  projectedR,
-                  baselineD,
-                  baselineR,
-                  projectedTotal,
-                );
-          bgColor = colorMode === 'balance' ? balanceColor(margin) : distortionColor(margin);
-        }
+        const leader = findPluralityParty(sandboxState.parties);
+        stripeColors = sandboxState.parties
+          .filter((p) => isMinorParty(p.party.id) && p.seats > 0 && p !== leader)
+          .map((p) => p.party.color);
+      } else if (sandboxState) {
+        // Two parties: the usual scales, measured on the scenario's seats.
+        const projectedD = sandboxState.parties[0]?.seats ?? 0; // D is canonical slot 0
+        const projectedR = sandboxState.parties[1]?.seats ?? 0; // R is canonical slot 1
+        const total = sandboxState.total_seats;
+        // Shifts are measured from the 2024 delegation scaled to the chosen
+        // House size, so growth isn't read as a partisan shift.
+        const { d_seats: baselineD, r_seats: baselineR } = sandboxState.actual_scaled;
+        bgColor =
+          colorMode === 'balance'
+            ? balanceColor(balanceMargin(projectedD, projectedR, total))
+            : distortionColor(distortionMargin(projectedD, projectedR, baselineD, baselineR, total));
       } else if (state.result?.status === 'pending') {
         // Election results, nothing counted yet: no-data gray, whatever the
         // color mode (its `projected` is the frozen projection, not a result).
@@ -316,154 +254,188 @@ function USMapInner({ topology, states, colorMode, selectedFips, onSelect, sandb
         feature: f,
         state,
         fillRef,
-        ariaLabel:
-          state.result?.status === 'pending'
-            ? `${state.name}, ${state.seats} ${state.seats === 1 ? 'seat' : 'seats'}: no votes reported yet.`
-            : buildAriaLabel(state, colorMode, projectedD, projectedR, projectedTotal, baselineD),
+        ariaLabel: stateLabel(state, colorMode, { sandboxPayload, retroYear }, sandboxState),
       });
     }
 
     return { visuals: out, patterns: Array.from(seenPatterns.values()) };
-  }, [geojson.features, projectionByFips, sandboxByFips, colorMode]);
+  }, [geojson.features, projectionByFips, sandboxByFips, colorMode, sandboxPayload, retroYear]);
 
   return (
-    <div ref={wrapRef} className="relative" onPointerMove={handlePointerMove}>
-      {/* No role="img" on the <svg>. ARIA prunes every descendant of an
-        * img-role element from the accessibility tree, which silenced the 51
-        * per-state buttons below (each carrying its own aria-label) while
-        * leaving them keyboard-focusable — 51 unlabeled tab stops. Home also
-        * renders an sr-only table with the same numbers as a linear summary. */}
-      <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="w-full h-auto"
-        aria-label="U.S. map of projected House delegation under proportional representation"
-      >
-        {/* Pattern defs for diagonal stripes on states with minor seats.
-          * One <pattern> per unique (bg, stripe-colors) combo. Stripes
-          * are 3px thick on a 6px period — N stripes interleaved means
-          * the pattern is N * 6 wide, so a state with two minors winning
-          * seats shows green + gold alternating, a state with three shows
-          * green + gold + custom-color alternating, etc. */}
-        {patterns.length > 0 && (
-          <defs>
-            {patterns.map((p) => {
-              const period = 6;
-              const stripeWidth = 3;
-              const width = period * p.stripes.length;
+    <>
+      <div ref={wrapRef} className="relative" onPointerMove={handlePointerMove}>
+        {/* role="img" only when the states aren't buttons. ARIA prunes every
+          * descendant of an img-role element from the accessibility tree, which
+          * would silence the per-state buttons below (each carrying its own
+          * aria-label) while leaving them keyboard-focusable. Home also renders
+          * an sr-only table with the same numbers as a linear summary. */}
+        <svg
+          role={onSelect ? undefined : 'img'}
+          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          className="w-full h-auto"
+          aria-label={mapLabel({ sandboxPayload, retroYear })}
+        >
+          {/* Pattern defs for diagonal stripes on states where an extra party
+            * wins seats without leading. One <pattern> per unique (bg,
+            * stripe-colors) combo. Stripes are 3 wide on a 9 period, so the
+            * leading party's color stays dominant however many parties there
+            * are; two extra parties alternate, three take turns. */}
+          {patterns.length > 0 && (
+            <defs>
+              {patterns.map((p) => {
+                const period = 9;
+                const stripeWidth = 3;
+                const width = period * p.stripes.length;
+                return (
+                  <pattern
+                    key={p.id}
+                    id={p.id}
+                    patternUnits="userSpaceOnUse"
+                    width={width}
+                    height={period}
+                    patternTransform="rotate(45)"
+                  >
+                    <rect width={width} height={period} fill={p.bg} />
+                    {p.stripes.map((c, i) => (
+                      <line
+                        key={`stripe-${i}-${c}`}
+                        x1={i * period + stripeWidth / 2}
+                        y1={0}
+                        x2={i * period + stripeWidth / 2}
+                        y2={period}
+                        stroke={c}
+                        strokeWidth={stripeWidth}
+                      />
+                    ))}
+                  </pattern>
+                );
+              })}
+            </defs>
+          )}
+          {/* Visual layer: choropleth fill + selection/hover stroke. Tweens the
+            * fill on view/slider/method changes. This layer is NON-interactive
+            * ([pointer-events:none]); every click, hover, and focus is handled
+            * by the transparent hit layer rendered on top (below).
+            *
+            * Why the split: the interactive element's fill used to swap between
+            * a solid color and a url(#stripe-…) pattern (when a minor wins seats)
+            * mid-transition. SVG hit-testing keys off the fill's paint state, and
+            * Chromium can drop clicks on an element whose paint is changing —
+            * even with pointer-events:all (the prior fix, which wasn't enough).
+            * The hit layer's fill is always transparent and never transitions,
+            * so it stays reliably clickable regardless of the visual fill. */}
+          {visuals.map((v) => {
+            if (!v.state) {
               return (
-                <pattern
-                  key={p.id}
-                  id={p.id}
-                  patternUnits="userSpaceOnUse"
-                  width={width}
-                  height={period}
-                  patternTransform="rotate(45)"
-                >
-                  <rect width={width} height={period} fill={p.bg} />
-                  {p.stripes.map((c, i) => (
-                    <line
-                      key={`stripe-${i}-${c}`}
-                      x1={i * period + stripeWidth / 2}
-                      y1={0}
-                      x2={i * period + stripeWidth / 2}
-                      y2={period}
-                      stroke={c}
-                      strokeWidth={stripeWidth}
-                    />
-                  ))}
-                </pattern>
+                <path
+                  key={v.fips}
+                  d={pathByFips.get(v.fips) ?? ''}
+                  fill={v.fillRef}
+                  stroke="#fff"
+                  strokeWidth={0.75}
+                />
               );
-            })}
-          </defs>
-        )}
-        {/* Visual layer: choropleth fill + selection/hover stroke. Tweens the
-          * fill on view/slider/method changes. This layer is NON-interactive
-          * ([pointer-events:none]); every click, hover, and focus is handled
-          * by the transparent hit layer rendered on top (below).
-          *
-          * Why the split: the interactive element's fill used to swap between
-          * a solid color and a url(#stripe-…) pattern (when a minor wins seats)
-          * mid-transition. SVG hit-testing keys off the fill's paint state, and
-          * Chromium can drop clicks on an element whose paint is changing —
-          * even with pointer-events:all (the prior fix, which wasn't enough).
-          * The hit layer's fill is always transparent and never transitions,
-          * so it stays reliably clickable regardless of the visual fill. */}
-        {visuals.map((v) => {
-          if (!v.state) {
+            }
+            const isSelected = selectedFips === v.fips;
+            const isHover = hoverFips === v.fips;
             return (
               <path
                 key={v.fips}
                 d={pathByFips.get(v.fips) ?? ''}
                 fill={v.fillRef}
                 stroke="#fff"
-                strokeWidth={0.75}
+                strokeWidth={isHover && !isSelected ? 1.5 : 0.75}
+                className="transition-[fill,stroke-width] duration-200 ease-out motion-reduce:transition-none [pointer-events:none]"
               />
             );
-          }
-          const isSelected = selectedFips === v.fips;
-          const isHover = hoverFips === v.fips;
-          return (
+          })}
+          {/* The selected state's outline, drawn after every state so its
+            * neighbors' white borders can't cover part of it. */}
+          {selectedFips && pathByFips.get(selectedFips) && (
             <path
-              key={v.fips}
-              d={pathByFips.get(v.fips) ?? ''}
-              fill={v.fillRef}
-              stroke="#fff"
-              strokeWidth={isHover && !isSelected ? 1.5 : 0.75}
-              className="transition-[fill,stroke-width] duration-200 ease-out motion-reduce:transition-none [pointer-events:none]"
+              d={pathByFips.get(selectedFips)}
+              fill="none"
+              stroke="#1F2E4D"
+              strokeWidth={2}
+              strokeLinejoin="round"
+              className="[pointer-events:none]"
             />
-          );
-        })}
-        {/* The selected state's outline, drawn after every state so its
-          * neighbors' white borders can't cover part of it. */}
-        {selectedFips && pathByFips.get(selectedFips) && (
-          <path
-            d={pathByFips.get(selectedFips)}
-            fill="none"
-            stroke="#1F2E4D"
-            strokeWidth={2}
-            strokeLinejoin="round"
-            className="[pointer-events:none]"
-          />
-        )}
-        {/* Hit layer: one transparent, never-transitioning path per state,
-          * stacked on top of the visual layer. Owns the interaction handlers
-          * and a11y. data-fips lives here (not on the visual paths) so the
-          * focus-restore selector in Home (svg path[data-fips=…]) targets the
-          * focusable element. */}
-        {visuals.map((v) =>
-          v.state ? (
-            <path
-              key={v.fips}
-              d={pathByFips.get(v.fips) ?? ''}
-              fill="transparent"
-              className="cursor-pointer [pointer-events:all]"
-              data-fips={v.fips}
-              onMouseEnter={() => setHoverFips(v.fips)}
-              onMouseLeave={() => setHoverFips(null)}
-              onClick={() => onSelect(v.fips)}
-              role="button"
-              tabIndex={0}
-              aria-label={v.ariaLabel}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onSelect(v.fips);
-                }
-              }}
+          )}
+          {/* Hit layer: one transparent, never-transitioning path per state,
+            * stacked on top of the visual layer. Owns the interaction handlers
+            * and a11y. data-fips lives here (not on the visual paths) so the
+            * focus-restore selector in Home (svg path[data-fips=…]) targets the
+            * focusable element. */}
+          {visuals.map((v) =>
+            v.state ? (
+              <path
+                key={v.fips}
+                d={pathByFips.get(v.fips) ?? ''}
+                fill="transparent"
+                className={`${onSelect ? 'cursor-pointer ' : ''}[pointer-events:all]`}
+                data-fips={v.fips}
+                onMouseEnter={() => setHoverFips(v.fips)}
+                onMouseLeave={() => setHoverFips(null)}
+                {...(onSelect && {
+                  onClick: () => onSelect(v.fips),
+                  role: 'button',
+                  tabIndex: 0,
+                  'aria-label': v.ariaLabel,
+                  onKeyDown: (e: React.KeyboardEvent) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelect(v.fips);
+                    }
+                  },
+                })}
+              />
+            ) : null,
+          )}
+        </svg>
+        {hovered && (
+          <div
+            ref={tipRef}
+            className="absolute top-0 left-0 z-10 pointer-events-none"
+            style={{ visibility: 'hidden' }}
+          >
+            <Tooltip
+              state={hovered}
+              sandboxState={sandboxByFips.get(hovered.fips) ?? null}
+              heading={seatsHeading(hovered, { sandboxPayload, retroYear })}
+              electedYear={retroYear ?? 2024}
             />
-          ) : null,
+          </div>
         )}
-      </svg>
-      {hovered && (
+      </div>
+      {smallStateButtons && onSelect && (
         <div
-          ref={tipRef}
-          className="absolute top-0 left-0 z-10 pointer-events-none"
-          style={{ visibility: 'hidden' }}
+          role="group"
+          aria-label="Small Northeast states"
+          className="mt-2 flex flex-wrap items-center gap-1.5 sm:hidden"
         >
-          <Tooltip state={hovered} sandboxState={sandboxByFips.get(hovered.fips) ?? null} />
+          {SMALL_STATES.map((code) => {
+            const v = visuals.find((x) => x.state?.code === code);
+            if (!v) return null;
+            return (
+              <button
+                key={code}
+                type="button"
+                onClick={() => onSelect(v.fips)}
+                aria-label={`${code}, ${v.ariaLabel}`}
+                className={[
+                  'h-8 min-w-9 px-2 rounded border text-xs font-medium',
+                  selectedFips === v.fips
+                    ? 'bg-brand-navy text-white border-brand-navy'
+                    : 'border-stone-300 text-stone-700',
+                ].join(' ')}
+              >
+                {code}
+              </button>
+            );
+          })}
         </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -498,35 +470,43 @@ export const USMap = memo(USMapInner);
 function Tooltip({
   state,
   sandboxState,
+  heading,
+  electedYear,
 }: {
   state: StateProjection;
   sandboxState: SandboxPayload['states'][number] | null;
+  /** What the seats are: "Under PR (2016 vote)", "Projected under MMD-4". */
+  heading: string;
+  /** The election behind the "As elected" line. */
+  electedYear: number;
 }) {
-  // Decide which projected numbers to show. In Sandbox view, always
-  // pull from sandboxState so method + house-size changes are reflected.
-  // Outside Sandbox, use the static state.projected values.
-  const hasMinorSeats =
-    !!sandboxState &&
-    sandboxState.parties.some(
-      (p) => isMinorParty(p.party.id) && p.seats > 0,
-    );
-  const projectedD = sandboxState ? sandboxState.parties[0]?.seats ?? 0 : state.projected.d_seats;
-  const projectedR = sandboxState ? sandboxState.parties[1]?.seats ?? 0 : state.projected.r_seats;
+  // In the Sandbox the seats come from the scenario, so the method, extra
+  // parties and House size are reflected.
+  const shown = sandboxState
+    ? sandboxState.parties
+        .filter((p) => !isMinorParty(p.party.id) || p.seats > 0)
+        .map((p) => ({ id: p.party.id, color: p.party.color, seats: p.seats, label: displayName(p.party) }))
+    : [
+        { id: 'D', color: PARTY_D.color, seats: state.projected.d_seats, label: 'D' },
+        { id: 'R', color: PARTY_R.color, seats: state.projected.r_seats, label: 'R' },
+      ];
+  const hasMinorSeats = shown.length > 2;
   const projectedTotal = sandboxState ? sandboxState.total_seats : state.seats;
   const actualTotal = state.actual.d_seats + state.actual.r_seats;
-  // Compare against today's delegation scaled to the projected House size in
-  // Sandbox, so a bigger House isn't shown as a partisan gain.
+  // Compare against the 2024 delegation scaled to the chosen House size, so a
+  // bigger House isn't shown as a partisan gain.
   const baselineD = sandboxState ? sandboxState.actual_scaled.d_seats : state.actual.d_seats;
-  const dGain = projectedD - baselineD;
+  const dGain = (shown[0]?.seats ?? 0) - baselineD;
   const uncalled = state.result?.as_elected.uncalled_seats ?? 0;
   if (state.result?.status === 'pending') {
     return (
       <div className="w-52 bg-white/95 backdrop-blur-sm border border-stone-200 rounded-xl px-3 py-2.5 shadow-lg text-sm pointer-events-none">
         <div className="font-semibold text-stone-900">{state.name}</div>
-        <div className="text-stone-600 text-xs">{state.seats} {state.seats === 1 ? 'seat' : 'seats'}</div>
+        <div className="text-stone-600 text-xs">{seatCount(state.seats)}</div>
         <div className="mt-1 text-stone-700">No votes reported yet</div>
         <div className="text-xs text-stone-500 mt-1">
-          Final projection under PR: D {state.projected.d_seats} / R {state.projected.r_seats}
+          Final projection under PR:{' '}
+          <span className="whitespace-nowrap">D {state.projected.d_seats} / R {state.projected.r_seats}</span>
         </div>
       </div>
     );
@@ -534,60 +514,26 @@ function Tooltip({
   return (
     <div className="w-52 bg-white/95 backdrop-blur-sm border border-stone-200 rounded-xl px-3 py-2.5 shadow-lg text-sm pointer-events-none">
       <div className="font-semibold text-stone-900">{state.name}</div>
-      <div className="text-stone-600 text-xs">{projectedTotal} {projectedTotal === 1 ? 'seat' : 'seats'}</div>
-      {state.result && (
-        <div className="mt-1.5 text-[10px] uppercase tracking-wider text-stone-500 font-medium">
-          Under PR ({state.result.status === 'certified' ? 'certified vote' : 'votes counted'})
-        </div>
-      )}
-      {hasMinorSeats ? (
-        // Extended sandbox: list every party with seats, color-coded by
-        // party.color. Skip parties at 0 to keep the line short.
-        <div className="mt-1 flex items-baseline gap-2 flex-wrap">
-          {sandboxState!.parties
-            .filter((p) => p.seats > 0)
-            .map((p, i) => (
-              <span key={p.party.id} className="inline-flex items-baseline gap-2">
-                {i > 0 && <span className="text-stone-500">·</span>}
-                <span className="font-medium" style={{ color: p.party.color }}>
-                  {displayName(p.party)} {p.seats}
-                  <span className="ml-1 text-[11px] font-normal text-stone-500 tabular-nums">
-                    {formatSeatPct(p.seats, projectedTotal)}
-                  </span>
-                </span>
+      <div className="text-stone-600 text-xs">{seatCount(projectedTotal)}</div>
+      <div className="mt-1.5 text-[10px] uppercase tracking-wider text-stone-500 font-medium">{heading}</div>
+      {/* Two parties read "D 32 / R 20" on one line; three or more are a list. */}
+      <div className={hasMinorSeats ? 'mt-0.5 flex items-baseline gap-x-2 flex-wrap' : 'mt-0.5 whitespace-nowrap'}>
+        {shown.map((p, i) => (
+          <span key={p.id}>
+            {i > 0 && <span className="text-stone-500">{hasMinorSeats ? '· ' : ' / '}</span>}
+            <span
+              className="font-medium [overflow-wrap:anywhere]"
+              style={{ color: readableTextColor(p.color) }}
+            >
+              {p.label} {p.seats}
+              <span className="ml-1 text-[11px] font-normal text-stone-500 tabular-nums">
+                {formatSeatPct(p.seats, projectedTotal)}
               </span>
-            ))}
-        </div>
-      ) : (
-        <div className="mt-1 flex items-baseline gap-2">
-          <span className="text-dem font-medium">
-            D {projectedD}
-            <span className="ml-1 text-[11px] font-normal text-stone-500 tabular-nums">
-              {formatSeatPct(projectedD, projectedTotal)}
             </span>
           </span>
-          <span className="text-stone-500">·</span>
-          <span className="text-rep font-medium">
-            R {projectedR}
-            <span className="ml-1 text-[11px] font-normal text-stone-500 tabular-nums">
-              {formatSeatPct(projectedR, projectedTotal)}
-            </span>
-          </span>
-        </div>
-      )}
-      <SeatBar
-        className="h-1.5 mt-1.5"
-        parties={
-          hasMinorSeats
-            ? sandboxState!.parties
-                .filter((p) => p.seats > 0)
-                .map((p) => ({ id: p.party.id, color: p.party.color, seats: p.seats, label: displayName(p.party) }))
-            : [
-                { id: 'D', color: PARTY_D.color, seats: projectedD, label: 'D' },
-                { id: 'R', color: PARTY_R.color, seats: projectedR, label: 'R' },
-              ]
-        }
-      />
+        ))}
+      </div>
+      <SeatBar className="h-1.5 mt-1.5" parties={shown} />
       {state.result ? (
         // Election results: the seats called so far, with the uncalled
         // remainder as its own count.
@@ -600,25 +546,21 @@ function Tooltip({
           </div>
         </div>
       ) : (
-      <div className="text-xs text-stone-500 mt-1.5">
-        As elected: D {state.actual.d_seats}
-        {actualTotal > 0 && (
-          <span className="text-stone-500 tabular-nums"> {formatSeatPct(state.actual.d_seats, actualTotal)}</span>
-        )}
-        {' / '}R {state.actual.r_seats}
-        {actualTotal > 0 && (
-          <span className="text-stone-500 tabular-nums"> {formatSeatPct(state.actual.r_seats, actualTotal)}</span>
-        )}
-        {uncalled > 0 && <span className="text-stone-500"> · {uncalled} uncalled</span>}
-        {/* Drop the "(+X D)" delta in extended mode — it's a two-party
-          * concept and reads as misleading when minors are in the mix — and
-          * while races are uncalled (a gap between partial numbers). */}
-        {!hasMinorSeats && dGain !== 0 && uncalled === 0 && (
-          <span className={dGain > 0 ? ' text-dem' : ' text-rep'}>
-            {' '}({dGain > 0 ? '+' : ''}{dGain} D)
+        <div className="text-xs text-stone-500 mt-1.5">
+          As elected ({electedYear}):{' '}
+          <span className="whitespace-nowrap tabular-nums">
+            D {state.actual.d_seats} {formatSeatPct(state.actual.d_seats, actualTotal)}
+            {' / '}R {state.actual.r_seats} {formatSeatPct(state.actual.r_seats, actualTotal)}
           </span>
-        )}
-      </div>
+          {/* No "(+X D)" with extra parties: it is a two-party measure and
+            * misleads when votes are split more ways. */}
+          {!hasMinorSeats && dGain !== 0 && (
+            <span className={dGain > 0 ? 'text-dem' : 'text-rep'}>
+              {' '}({fmtSigned(dGain)} D
+              {projectedTotal !== state.seats && ` vs. 2024 scaled to ${seatCount(projectedTotal)}`})
+            </span>
+          )}
+        </div>
       )}
     </div>
   );

@@ -31,7 +31,9 @@ export function SegmentedControl<T extends string>({
   const sid = `segctl-${label.replace(/\s+/g, '-')}`;
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-      <span id={sid} className="text-xs uppercase tracking-wider text-stone-500 font-medium">
+      {/* The hint attribute drops the label from the no-JavaScript copy of the
+        * page, where its buttons are gone too. */}
+      <span id={sid} data-interactive-hint="" className="text-xs uppercase tracking-wider text-stone-500 font-medium">
         {label}
       </span>
       <div
@@ -57,7 +59,7 @@ export function SegmentedControl<T extends string>({
                 active ? 'bg-brand-navy text-white' : 'text-stone-700 hover:bg-stone-100',
                 opt.disabled ? 'opacity-40 cursor-not-allowed hover:bg-transparent' : '',
               ].join(' ')}
-              title={opt.disabled ? 'Coming in a later phase' : opt.title}
+              title={opt.title}
             >
               {opt.label}
             </button>

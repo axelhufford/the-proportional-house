@@ -7,6 +7,8 @@ interface Props {
   onViewModeChange: (mode: ViewMode) => void;
   colorMode: ColorMode;
   onColorModeChange: (mode: ColorMode) => void;
+  /** Hide "Color by" when the map ignores it (Sandbox with extra parties). */
+  hideColorBy?: boolean;
   /** Passed through to ViewModeTabs — the 'current' tab's phase-aware wording. */
   currentTab?: { label: string; desc: string; title?: string };
 }
@@ -19,19 +21,21 @@ const COLOR_MODES: { value: ColorMode; label: string; title?: string }[] = [
   { value: 'distortion', label: 'Distortion vs. As Elected', title: 'Which way each state’s seats would shift under PR, relative to the delegation voters elected.' },
 ];
 
-export function ModeToggle({ viewMode, onViewModeChange, colorMode, onColorModeChange, currentTab }: Props) {
+export function ModeToggle({ viewMode, onViewModeChange, colorMode, onColorModeChange, hideColorBy = false, currentTab }: Props) {
   return (
     <div className="space-y-3">
       {/* VIEW is the primary control — prominent descriptive tabs so the
           Retrospective and Sandbox views read as clickable and invite exploration. */}
       <ViewModeTabs value={viewMode} onChange={onViewModeChange} current={currentTab} />
       {/* Color-by is a secondary map-coloring control; keep it compact below. */}
-      <SegmentedControl
-        label="Color by"
-        value={colorMode}
-        options={COLOR_MODES}
-        onChange={onColorModeChange}
-      />
+      {!hideColorBy && (
+        <SegmentedControl
+          label="Color by"
+          value={colorMode}
+          options={COLOR_MODES}
+          onChange={onColorModeChange}
+        />
+      )}
     </div>
   );
 }
