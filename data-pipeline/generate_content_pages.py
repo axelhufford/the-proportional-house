@@ -184,7 +184,7 @@ def build_html(retro: dict, results: dict | None = None) -> str:
 {_latest_results_html(results)}  <p><a class="cta" href="/retrospective">Open the retrospective map&nbsp;&rarr;</a></p>
 
   <p class="note">Vote totals for 2016&ndash;2022 come from the MIT Election Data and Science Lab (U.S. House
-    <span class="nowrap">1976&ndash;2024</span>); those for 2024 come from the U.S. House Clerk. In four 2024 districts (LA-4, VT-AL, WA-4
+    <span class="nowrap">1976&ndash;2024</span>); those for 2024 come from the U.S. House Clerk. In three 2024 districts (LA-4, WA-4
     and WA-9) the presidential vote stands in for the House vote. See the <a href="/methodology#retrospectives">methodology</a>, the
     <a href="/rankings">most distorted delegations</a>, or the <a href="/">national map</a>. Data is
     CC&nbsp;BY&nbsp;4.0; cite as &ldquo;The Proportional House (proportionalhouse.org), accessed [date].&rdquo;</p>

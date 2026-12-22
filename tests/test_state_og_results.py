@@ -178,13 +178,6 @@ def test_replaced_2024_votes_are_not_said_to_count_as_cast():
     assert "the House vote in that district was replaced" in one
 
 
-def test_vermont_2024_says_a_republican_ran():
-    html = og.build_history_html("Vermont", [past("2024", 0, 1)], None, None)
-    assert "2024<sup>&Dagger;</sup>" in html and "Mark Coester, 104,451" in html
-    assert "&dagger;" not in html
-    assert "by mistake" not in og.build_history_html("Vermont", [past("2024")], None, None)
-
-
 def test_frozen_date_is_the_eastern_publication_date():
     # Published 9:30 PM ET on Nov 2 = 02:30 UTC on Nov 3: the page says Nov 2.
     meta = {"generated_at": "2026-11-03T02:30:54.616945+00:00", "election": {"phase": "counting"}}

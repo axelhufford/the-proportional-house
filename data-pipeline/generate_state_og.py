@@ -350,17 +350,6 @@ def build_votes_html(name: str, result: dict | None, cycle: int | None) -> str:
     return f'  <p class="votes">{label}: {"&nbsp;&middot; ".join(parts)}{tail}.{note}</p>\n'
 
 
-# The 2024 baseline replaced one House vote it should have left alone. Shown
-# only while the baseline still lists that district as replaced.
-REPLACED_BY_MISTAKE = {
-    "Vermont": (
-        "The 2024 shares use the state&rsquo;s presidential vote, which replaced its House vote by mistake. "
-        "Vermont had both a Democrat (Becca Balint, 218,398 votes) and a Republican "
-        "(Mark Coester, 104,451). The House vote gives the same one seat."
-    ),
-}
-
-
 def build_history_html(
     name: str, history: list[dict] | None, result: dict | None, cycle: int | None,
 ) -> str:
@@ -374,7 +363,6 @@ def build_history_html(
     rows: list[str] = []
     marked: list[str] = []  # "7 in 2022", newest first
     exception = ""
-    mistake = ""
     if result and result.get("under_pr") and result.get("two_party_share"):
         ae, upr, tp = result["as_elected"], result["under_pr"], result["two_party_share"]
         word = "certified" if result.get("status") == "certified" else "provisional"
@@ -399,9 +387,6 @@ def build_history_html(
             where = ("that district" if n == 1 else "those districts") if replaced >= n else f"{replaced} of those districts"
             exception = (f", except in {h['year']}, when the House vote in {where} was replaced "
                          f"with the presidential vote there")
-        elif replaced and name in REPLACED_BY_MISTAKE:
-            mark = "<sup>&Dagger;</sup>"
-            mistake = f" {mark}{REPLACED_BY_MISTAKE[name]}"
         tp, act, pr = h["two_party_share"], h["actual"], h["projected_pr"]
         rows.append(
             f'      <tr><th scope="row">{h["year"]}{mark}</th>'
@@ -415,7 +400,6 @@ def build_history_html(
     if marked:
         footnote = (f" {dagger}Races without both a Democrat and a Republican ({', '.join(marked)}). "
                     f"Any votes in them count as cast{exception}.")
-    footnote += mistake
     return f"""  <h2>{name} under proportional representation, election by election</h2>
   <table>
     <thead><tr><th scope="col">Election</th><th scope="col">Two-party vote</th><th scope="col">As elected</th><th scope="col">Under PR</th></tr></thead>

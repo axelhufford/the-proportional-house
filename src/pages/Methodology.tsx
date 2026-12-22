@@ -104,7 +104,7 @@ export function Methodology(_props: MethodologyProps) {
             </Ext>. For each election we add up the Democratic and Republican votes in each state and
             count each district’s winner. These years use the votes as cast, so the results are
             approximate in states with many uncontested races. In North Dakota in 2022 no Democrat ran,
-            so the seat goes to the Republican. The 2024 figures come from the Clerk and adjust four
+            so the seat goes to the Republican. The 2024 figures come from the Clerk and adjust three
             races, as described under{' '}
             <a className="underline" href="#limitations">Assumptions and limitations</a>.
           </li>
@@ -502,17 +502,18 @@ export function Methodology(_props: MethodologyProps) {
           </li>
           <li>
             <strong>One-party races in 2024.</strong> In races without both a Democrat and a Republican, the
-            House vote says little about a district’s balance. In four districts (VT-AL, LA-4, WA-4 and WA-9)
-            the 2024 figures replace the House vote with the 2024 presidential vote from{' '}
+            House vote says little about a district’s balance. In three districts (LA-4, WA-4 and WA-9) the
+            2024 figures replace the House vote with the 2024 presidential vote from{' '}
             <Ext href={DOWNBALLOT}>The Downballot</Ext>. Other one-party races, including several in
             Massachusetts, are counted as cast, which overstates that party’s share of the state’s vote. A race
             with no recorded vote, such as FL-20, adds nothing to the state’s total.
           </li>
           <li>
-            <strong>Vermont was replaced by mistake.</strong> A Republican did run there in 2024. Mark Coester,
-            listed as “Republican, Libertarian”, received 104,451 votes to Becca Balint’s 218,398. Using
-            the actual votes gives the same result, with Vermont’s one seat going to the Democrat. The final
-            projection stays as it was published.
+            <strong>Vermont in 2024.</strong> The projection’s 2024 baseline replaced Vermont’s House vote
+            too, by mistake: a Republican did run there. Mark Coester, listed as “Republican, Libertarian”,
+            received 104,451 votes to Becca Balint’s 218,398. Pages about the 2024 election use those votes,
+            67.6% to 32.4%. The final projection stays as it was published, starting from 66.0% to 34.0%.
+            Either way, Vermont’s one seat goes to the Democrat.
           </li>
           <li>
             <strong>Two parties only.</strong> Votes for other parties and write-ins are left out, except in

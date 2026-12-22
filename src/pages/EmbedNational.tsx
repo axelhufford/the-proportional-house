@@ -7,9 +7,10 @@ import { useEmbedHeightSync } from '../lib/embedPostMessage';
 import { isFrozen, projectionCopy } from '../lib/election';
 import { hasResults, resultsStatusLabel, resultsToProjectionPayload } from '../lib/results';
 import { embedSourceLine } from '../lib/embedSources';
-import { fmtMargin, fmtSigned } from '../lib/format';
+import { fmtMargin, fmtSigned, sandboxMargin } from '../lib/format';
 import { cycleToProjectionPayload } from '../lib/retrospective';
 import { recomputeWithSwing } from '../lib/swing';
+import { withHouseVote2024 } from '../lib/houseVote2024';
 import { fetchJson } from '../lib/fetchJson';
 import type { ProjectionPayload, ResultsPayload, RetrospectivesPayload, ViewMode, ColorMode } from '../lib/types';
 
@@ -20,7 +21,7 @@ import type { ProjectionPayload, ResultsPayload, RetrospectivesPayload, ViewMode
  * variant so host pages can pin the embed to a specific view:
  *   ?view=current|retrospective|sandbox|results
  *   ?color=balance|distortion
- *   ?ballot=<margin>   (sandbox only)
+ *   ?ballot=<margin>   (sandbox only; one that prints like the polling average is the average)
  *   ?year=<cycle>      (retrospective only; 2024 if absent or unknown)
  *
  * Posts its height to the parent window via postMessage so the host can
@@ -125,9 +126,9 @@ export function EmbedNational() {
     if (showResults && results) return resultsToProjectionPayload(results, payload);
     if (viewMode === 'current') return payload;
     if (viewMode === 'retrospective') {
-      return retroCycle ? cycleToProjectionPayload(retroCycle, retroYear) : recomputeWithSwing(payload, 0);
+      return retroCycle ? cycleToProjectionPayload(retroCycle, retroYear) : recomputeWithSwing(withHouseVote2024(payload), 0);
     }
-    const ballot = ballotParam ?? payload.meta.generic_ballot_margin;
+    const ballot = sandboxMargin(ballotParam, payload.meta.generic_ballot_margin);
     const swing = ballot - payload.meta.baseline_2024_margin;
     return recomputeWithSwing(payload, swing);
   }, [payload, viewMode, ballotParam, showResults, results, retroCycle, retroYear]);
@@ -143,7 +144,7 @@ export function EmbedNational() {
     );
   }
 
-  if (!effectivePayload || !topology || waiting) {
+  if (!payload || !effectivePayload || !topology || waiting) {
     return (
       <div ref={containerRef} className="p-6 text-sm text-stone-500 text-center">
         Loading…
@@ -153,7 +154,8 @@ export function EmbedNational() {
 
   const { national, meta } = effectivePayload;
   const dGain = national.projected.d_seats - national.actual.d_seats;
-  const ballot = ballotParam ?? meta.generic_ballot_margin;
+  const average = payload.meta.generic_ballot_margin;
+  const ballot = sandboxMargin(ballotParam, average);
   // Embeds live in other people's articles, written about the projection, so
   // after the election freeze the Current view keeps showing it — labeled as
   // the final projection, with a pointer to the results.
@@ -270,7 +272,7 @@ export function EmbedNational() {
               ? { view: 'results', certified: results.meta.all_certified, states: 'all' }
               : isRetro
                 ? { view: 'retrospective', year: retroYear }
-                : viewMode === 'sandbox' && ballotParam !== null
+                : viewMode === 'sandbox' && ballot !== average
                   ? { view: 'hypothetical' }
                   : { view: 'projection' },
           )}

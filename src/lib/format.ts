@@ -44,6 +44,16 @@ export function fmtMargin(m: number | null | undefined, digits = 1): string {
 }
 
 /**
+ * The margin a Sandbox scenario uses: the one chosen, or the polling average if
+ * none is. The slider and `?ballot=` move in tenths, so they can't land on an
+ * average of 8.933; a choice that prints the same label ("D+8.9") is taken as
+ * the average itself, so one label never stands for two different Houses.
+ */
+export function sandboxMargin(chosen: number | null, average: number): number {
+  return chosen === null || fmtMargin(chosen) === fmtMargin(average) ? average : chosen;
+}
+
+/**
  * Signed number with a true minus sign: '+3' / '−3' / '0'. The single
  * formatter for gains and losses, so a hyphen never stands in for a minus.
  */

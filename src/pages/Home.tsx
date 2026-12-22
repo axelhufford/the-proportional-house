@@ -53,7 +53,8 @@ import {
   resultsStatusLabel,
   resultsToProjectionPayload,
 } from '../lib/results';
-import { fmtMargin, seatCount } from '../lib/format';
+import { fmtMargin, sandboxMargin, seatCount } from '../lib/format';
+import { withHouseVote2024 } from '../lib/houseVote2024';
 import { UrlWriter } from '../lib/urlWriter';
 import {
   buildSandboxPayload,
@@ -458,13 +459,8 @@ function HomeView({ onMetaChange }: HomeProps) {
   // Sandbox slider state: hypothetical generic-ballot margin in points.
   // null means "wherever the live average is"; the ?ballot= param overrides it.
   const [sandboxBallot, setSandboxBallot] = useState<number | null>(() => parseBallot(searchParams.get('ballot')));
-  // The margin the Sandbox shows. The slider moves in tenths, so it can't land on
-  // an average of 8.933; a value that prints the same label ("D+8.9") is taken
-  // as the average itself, so one label never stands for two different Houses.
-  const ballot =
-    sandboxBallot === null || fmtMargin(sandboxBallot) === fmtMargin(liveBallot)
-      ? liveBallot
-      : sandboxBallot;
+  // The margin the Sandbox shows.
+  const ballot = sandboxMargin(sandboxBallot, liveBallot);
   // Sandbox extended mode: up to three minor parties + a per-state threshold.
   // Initialized from URL params (?minor1…3, ?threshold). Empty array means
   // extended mode is off and rendering stays two-party.
@@ -860,12 +856,12 @@ function HomeView({ onMetaChange }: HomeProps) {
       // 2024-from-projection computation if the data hasn't loaded (or 404s on
       // an older deploy) — that path equals retrospectives.json's 2024 cycle.
       const cycle = retros?.cycles[String(retroYear)];
-      if (!cycle) return recomputeWithSwing(payload, 0);
+      if (!cycle) return recomputeWithSwing(withHouseVote2024(payload), 0);
       const past = cycleToProjectionPayload(cycle, retroYear);
       if (retroYear !== 2024) return past;
-      // The 2024 shares are the projection's baseline, so they carry its adjusted
-      // districts too: pass the marker along and the state panel says so.
-      const base = new Map(payload.states.map((s) => [s.code, s]));
+      // Three 2024 districts use the presidential vote: pass the marker along and
+      // the state panel says so.
+      const base = new Map(withHouseVote2024(payload).states.map((s) => [s.code, s]));
       return {
         ...past,
         states: past.states.map((s) => ({
@@ -1407,7 +1403,7 @@ function HomeView({ onMetaChange }: HomeProps) {
                 <>
                   Vote totals come from the U.S. House Clerk, except in{' '}
                   <Link to="/methodology#limitations" className="underline underline-offset-2 hover:text-brand-navy">
-                    four districts
+                    three districts
                   </Link>{' '}
                   where the 2024 presidential vote stands in for the House vote.
                 </>

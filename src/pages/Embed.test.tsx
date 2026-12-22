@@ -92,6 +92,19 @@ describe('/embed/national', () => {
     expect(text()).not.toContain('Silver Bulletin');
   });
 
+  it('shows the same House as the Sandbox for the average’s printed margin', async () => {
+    await openEmbed('/embed/national?view=sandbox');
+    const average = text();
+    expect(average).toContain(split(projection.national.projected));
+    await act(async () => root.render(null));
+    await openEmbed('/embed/national?view=sandbox&ballot=8.9');
+    expect(text()).toBe(average);
+    await act(async () => root.render(null));
+    await openEmbed('/embed/national?view=sandbox&ballot=8.8');
+    expect(text()).toContain('Hypothetical · D+8.8');
+    expect(text()).toContain('D 238 / R 197');
+  });
+
   it('has no tab stops besides links, which open in a new tab', async () => {
     await openEmbed('/embed/national');
     expect(el.querySelectorAll('[tabindex="0"], button')).toHaveLength(0);

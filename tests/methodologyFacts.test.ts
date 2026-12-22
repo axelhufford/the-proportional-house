@@ -16,6 +16,7 @@ import {
   RESULTS_2026,
   TWO_PARTY_MARGIN_2024,
 } from '../src/lib/methodologyFacts';
+import { HOUSE_VOTES_2024 } from '../src/lib/houseVote2024';
 import { allocateMMD, allocateMMP } from '../src/lib/methods';
 import { TOTAL_APPORTIONMENT_POPULATION_2020, WYOMING_POPULATION_2020 } from '../src/lib/statePopulations';
 import type { ProjectionPayload, ResultsPayload } from '../src/lib/types';
@@ -217,10 +218,14 @@ describe('claims about 2024 and 2016', () => {
     expect(retros.series.find((c: any) => c.year === 2016).d_gain).toBe(20);
   });
 
-  it('only the four listed districts were replaced, and Vermont’s seat is the same with its real votes', () => {
+  it('the baseline replaced the three listed districts and Vermont, whose seat is the same with its real votes', () => {
     const replaced = clerk.states.flatMap((s: any) => s.imputed_district_ids ?? []);
     expect(replaced.sort()).toEqual(['LA-4', 'VT-AL', 'WA-4', 'WA-9']);
-    expect(seats(1, 218_398, 104_451)).toEqual([1, 0]);
+    const vt = HOUSE_VOTES_2024.VT;
+    expect([vt.d, vt.r]).toEqual([218_398, 104_451]);
+    expect(((vt.d / (vt.d + vt.r)) * 100).toFixed(1)).toBe('67.6');
+    expect((state('VT').baseline_2024.d_share * 100).toFixed(1)).toBe('66.0');
+    expect(seats(1, vt.d, vt.r)).toEqual([1, 0]);
     expect(state('VT').projected.d_seats).toBe(1);
   });
 });

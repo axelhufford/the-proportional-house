@@ -13,6 +13,7 @@
  * results may read a pending state's `projected` — use `isReporting`.
  */
 import { easternTime } from './election';
+import { houseVote2024 } from './houseVote2024';
 import type { ProjectionPayload, ResultsPayload, ResultsState, StateProjection } from './types';
 
 /** A state with votes counted. Pending states carry the projection, not results. */
@@ -59,8 +60,9 @@ export function resultsToProjectionPayload(
       name: s.name,
       seats: s.seats,
       actual: { d_seats: s.as_elected.d_seats, r_seats: s.as_elected.r_seats },
-      // The 2024 baseline stays what it was; the counted 2026 share is `projected`.
-      baseline_2024: b?.baseline_2024 ?? s.two_party_share,
+      // The counted 2026 share is `projected`; this is the 2024 vote beside it,
+      // and which of its districts use the presidential vote.
+      ...(b ? houseVote2024(b) : { baseline_2024: s.two_party_share }),
       projected: {
         d_share: s.two_party_share.d_share,
         r_share: s.two_party_share.r_share,
@@ -68,9 +70,6 @@ export function resultsToProjectionPayload(
         r_seats: s.under_pr.r_seats,
       },
       baseline_distortion_warning: s.baseline_distortion_warning,
-      // Marks the 2024 shares above, not the 2026 vote.
-      imputed_district_count: b?.imputed_district_count,
-      imputed_district_ids: b?.imputed_district_ids,
       result: s,
     });
   }

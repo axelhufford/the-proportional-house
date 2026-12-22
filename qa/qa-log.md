@@ -11,6 +11,11 @@ Branch `qa/full-pass-2026-12`, worktree `.claude/worktrees/qa`. Updated Dec 22, 
 ## What remains
 The owner's decisions in the final report. Not tested: real phones, Firefox, a real screen reader, printing from Safari, Cloudflare's own cache, and the changed workflow steps in GitHub Actions.
 
+## Owner-approved changes after the release (Dec 22)
+- **Vermont 2024:** pages about the 2024 election use the votes cast, D 67.6% / R 32.4%, not the presidential vote (66.0% / 34.0%). Seats are the same. The frozen projection, its 2024 baseline and the API keep the published figure, and so does the national margin of R+2.51; with Vermont's votes it would be R+2.48.
+- **Sandbox embeds:** `?ballot=8.9` is the 8.933 polling average, as in the Sandbox: 240/195, not 238/197.
+- **Found, not changed:** retrospectives.json rounds shares to four decimals and pages round again, so eight past Democratic shares print 0.1 too high: DE 2016, IA and PA 2018, CT and ND 2020, AR 2022, ID and KS 2024.
+
 ## Final review findings (full text: qa/local/fix/result3.json)
 | Sev | Problem | Status |
 |---|---|---|

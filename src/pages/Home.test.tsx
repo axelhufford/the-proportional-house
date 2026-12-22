@@ -310,6 +310,20 @@ describe('Home wording', () => {
     expect(el.textContent).toContain('If the national vote were tied');
   });
 
+  it('shows Vermont’s 2024 vote as cast, in the panel and with the 2026 result', async () => {
+    for (const path of ['/retrospective?state=VT', '/?state=VT']) {
+      await act(async () => root.unmount());
+      root = createRoot(el);
+      await open(path);
+      await vi.waitFor(async () => {
+        await settle(50);
+        expect(panel()).not.toBeNull();
+      });
+      expect(panel()!.textContent).toContain('D 67.6%');
+      expect(panel()!.textContent).not.toMatch(/D 66\.0%|VT-AL|adjusted/);
+    }
+  });
+
   it('labels a past year with that year, and never as projected', async () => {
     await open('/retrospective?year=2016');
     expect(table()).toContain('As elected (2016)');
@@ -320,8 +334,8 @@ describe('Home wording', () => {
   it.each([
     ['/retrospective', true],
     ['/retrospective?year=2016', false],
-  ])('%s: says that four 2024 districts use the presidential vote: %s', async (url, shown) => {
+  ])('%s: says that three 2024 districts use the presidential vote: %s', async (url, shown) => {
     await open(url);
-    expect(el.textContent!.includes('except in four districts where the 2024 presidential vote stands in')).toBe(shown);
+    expect(el.textContent!.includes('except in three districts where the 2024 presidential vote stands in')).toBe(shown);
   });
 });

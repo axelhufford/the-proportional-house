@@ -41,6 +41,32 @@ SOURCES = {
 }
 
 
+# The 2024 baseline replaces the House vote with the presidential vote in four
+# districts without both major parties. Vermont was one by mistake: a Republican
+# ran (Mark Coester, listed as "Republican, Libertarian"). The frozen projection
+# keeps the baseline it was published with; the retrospective uses the votes
+# cast, (D, R) from the Clerk. Also in src/lib/houseVote2024.ts.
+HOUSE_VOTES_2024 = {"VT": (218_398, 104_451)}
+
+
+def with_house_votes_2024(baseline: dict) -> dict:
+    """The 2024 baseline with those votes put back. The input is not changed."""
+    states = []
+    for s in baseline["states"]:
+        if s["code"] in HOUSE_VOTES_2024:
+            d, r = HOUSE_VOTES_2024[s["code"]]
+            s = {
+                **s,
+                "two_party_share_2024": {"d_share": d / (d + r), "r_share": r / (d + r)},
+                "imputed_district_count": 0,
+                "imputed_district_ids": [],
+                # Four decimals, 0.6765, would print as 67.7%; the share is 67.647%.
+                "share_digits": 6,
+            }
+        states.append(s)
+    return {**baseline, "states": states}
+
+
 def _share(s: dict) -> tuple[float, float]:
     sh = s.get("two_party_share") or s.get("two_party_share_2024")
     return float(sh["d_share"]), float(sh["r_share"])
@@ -84,6 +110,7 @@ def build_cycle(baseline: dict, single_party_races: dict[str, int] | None = None
     for s in baseline["states"]:
         seats = int(s["seats"])
         d_share, r_share = _share(s)
+        digits = s.get("share_digits", 4)
         # NOTE: we deliberately do NOT impute a 50/50 share for states flagged
         # baseline_distortion_warning (one major party fielded no statewide
         # candidate). This is a *retrospective* of the actual votes — if no
@@ -107,7 +134,7 @@ def build_cycle(baseline: dict, single_party_races: dict[str, int] | None = None
             "seats": seats,
             "actual": {"d_seats": ad, "r_seats": ar},
             "projected_pr": {"d_seats": res.d_seats, "r_seats": res.r_seats},
-            "two_party_share": {"d_share": round(d_share, 4), "r_share": round(r_share, 4)},
+            "two_party_share": {"d_share": round(d_share, digits), "r_share": round(r_share, digits)},
             "baseline_distortion_warning": bool(s.get("baseline_distortion_warning", False)),
             # For 2024 this older field holds the number of districts whose
             # House vote was replaced, not the number of one-party races. The
@@ -148,7 +175,10 @@ def build_cycles() -> dict[str, dict]:
             print(f"  (skip) {path.relative_to(REPO_ROOT)} not found — cycle {year} omitted")
             continue
         baseline = json.loads(path.read_text())
-        cycles[str(year)] = build_cycle(baseline, single_party_races_2024() if year == 2024 else None)
+        if year == 2024:
+            cycles["2024"] = build_cycle(with_house_votes_2024(baseline), single_party_races_2024())
+        else:
+            cycles[str(year)] = build_cycle(baseline)
     return cycles
 
 

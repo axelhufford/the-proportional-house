@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_at": "2026-06-02T21:18:07.586856+00:00",
+    "generated_at": "2026-12-22T14:04:01.619923+00:00",
     "cycles": [
       2016,
       2018,
@@ -10,7 +10,7 @@
     ],
     "method": "sainte-lague",
     "sources": {
-      "2024": "U.S. House Clerk, Statistics of the Congressional Election of 2024",
+      "2024": "U.S. House Clerk, Statistics of the Presidential and Congressional Election of November 5, 2024",
       "prior": "MIT Election Data and Science Lab, U.S. House 1976\u20132024 (doi:10.7910/DVN/IG0UN2)"
     }
   },
@@ -47,7 +47,9 @@
             "r_share": 0.6627
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 3
+          "uncontested_district_count": 3,
+          "single_party_race_count": 3,
+          "imputed_district_count": 0
         },
         {
           "fips": "02",
@@ -67,7 +69,9 @@
             "r_share": 0.5828
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "04",
@@ -87,7 +91,9 @@
             "r_share": 0.55
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 2
+          "uncontested_district_count": 2,
+          "single_party_race_count": 2,
+          "imputed_district_count": 0
         },
         {
           "fips": "05",
@@ -107,7 +113,9 @@
             "r_share": 0.8723
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 3
+          "uncontested_district_count": 3,
+          "single_party_race_count": 3,
+          "imputed_district_count": 0
         },
         {
           "fips": "06",
@@ -127,7 +135,9 @@
             "r_share": 0.3519
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 9
+          "uncontested_district_count": 9,
+          "single_party_race_count": 9,
+          "imputed_district_count": 0
         },
         {
           "fips": "08",
@@ -147,7 +157,9 @@
             "r_share": 0.5049
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "09",
@@ -167,7 +179,9 @@
             "r_share": 0.3646
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "10",
@@ -187,7 +201,9 @@
             "r_share": 0.4245
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "12",
@@ -207,7 +223,9 @@
             "r_share": 0.5429
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "13",
@@ -227,7 +245,9 @@
             "r_share": 0.6026
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 5
+          "uncontested_district_count": 5,
+          "single_party_race_count": 5,
+          "imputed_district_count": 0
         },
         {
           "fips": "15",
@@ -247,7 +267,9 @@
             "r_share": 0.2131
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "16",
@@ -267,7 +289,9 @@
             "r_share": 0.6817
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "17",
@@ -287,7 +311,9 @@
             "r_share": 0.4603
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 4
+          "uncontested_district_count": 4,
+          "single_party_race_count": 4,
+          "imputed_district_count": 0
         },
         {
           "fips": "18",
@@ -307,7 +333,9 @@
             "r_share": 0.5781
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "19",
@@ -327,7 +355,9 @@
             "r_share": 0.5468
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "20",
@@ -347,7 +377,9 @@
             "r_share": 0.6861
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "21",
@@ -367,7 +399,9 @@
             "r_share": 0.7071
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 2
+          "uncontested_district_count": 2,
+          "single_party_race_count": 2,
+          "imputed_district_count": 0
         },
         {
           "fips": "22",
@@ -387,7 +421,9 @@
             "r_share": 0.6896
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 2
+          "uncontested_district_count": 2,
+          "single_party_race_count": 2,
+          "imputed_district_count": 0
         },
         {
           "fips": "23",
@@ -407,7 +443,9 @@
             "r_share": 0.4804
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "24",
@@ -427,7 +465,9 @@
             "r_share": 0.3703
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "25",
@@ -447,7 +487,9 @@
             "r_share": 0.1614
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 5
+          "uncontested_district_count": 5,
+          "single_party_race_count": 5,
+          "imputed_district_count": 0
         },
         {
           "fips": "26",
@@ -467,7 +509,9 @@
             "r_share": 0.5056
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "27",
@@ -487,7 +531,9 @@
             "r_share": 0.482
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "28",
@@ -507,7 +553,9 @@
             "r_share": 0.6021
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "29",
@@ -527,7 +575,9 @@
             "r_share": 0.6058
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "30",
@@ -547,7 +597,9 @@
             "r_share": 0.5808
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "31",
@@ -567,7 +619,9 @@
             "r_share": 0.7161
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "32",
@@ -587,7 +641,9 @@
             "r_share": 0.495
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "33",
@@ -607,7 +663,9 @@
             "r_share": 0.4843
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "34",
@@ -627,7 +685,9 @@
             "r_share": 0.4584
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "35",
@@ -647,7 +707,9 @@
             "r_share": 0.4399
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "36",
@@ -667,7 +729,9 @@
             "r_share": 0.3617
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 4
+          "uncontested_district_count": 4,
+          "single_party_race_count": 4,
+          "imputed_district_count": 0
         },
         {
           "fips": "37",
@@ -687,7 +751,9 @@
             "r_share": 0.5332
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "38",
@@ -707,7 +773,9 @@
             "r_share": 0.7443
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "39",
@@ -727,7 +795,9 @@
             "r_share": 0.5817
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "40",
@@ -747,7 +817,9 @@
             "r_share": 0.7192
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "41",
@@ -767,7 +839,9 @@
             "r_share": 0.4158
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "42",
@@ -787,7 +861,9 @@
             "r_share": 0.5412
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 3
+          "uncontested_district_count": 3,
+          "single_party_race_count": 3,
+          "imputed_district_count": 0
         },
         {
           "fips": "44",
@@ -807,7 +883,9 @@
             "r_share": 0.349
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "45",
@@ -827,7 +905,9 @@
             "r_share": 0.5984
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "46",
@@ -847,7 +927,9 @@
             "r_share": 0.641
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "47",
@@ -867,7 +949,9 @@
             "r_share": 0.6472
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "48",
@@ -887,7 +971,9 @@
             "r_share": 0.6068
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 10
+          "uncontested_district_count": 10,
+          "single_party_race_count": 10,
+          "imputed_district_count": 0
         },
         {
           "fips": "49",
@@ -907,7 +993,9 @@
             "r_share": 0.6661
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "50",
@@ -927,7 +1015,9 @@
             "r_share": 0.0
           },
           "baseline_distortion_warning": true,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "51",
@@ -947,7 +1037,9 @@
             "r_share": 0.4978
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "53",
@@ -967,7 +1059,9 @@
             "r_share": 0.4473
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 2
+          "uncontested_district_count": 2,
+          "single_party_race_count": 2,
+          "imputed_district_count": 0
         },
         {
           "fips": "54",
@@ -987,7 +1081,9 @@
             "r_share": 0.6647
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "55",
@@ -1007,7 +1103,9 @@
             "r_share": 0.4793
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 2
+          "uncontested_district_count": 2,
+          "single_party_race_count": 2,
+          "imputed_district_count": 0
         },
         {
           "fips": "56",
@@ -1027,7 +1125,9 @@
             "r_share": 0.6742
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         }
       ]
     },
@@ -1063,7 +1163,9 @@
             "r_share": 0.5898
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "02",
@@ -1083,7 +1185,9 @@
             "r_share": 0.5331
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "04",
@@ -1103,7 +1207,9 @@
             "r_share": 0.4914
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "05",
@@ -1123,7 +1229,9 @@
             "r_share": 0.64
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "06",
@@ -1143,7 +1251,9 @@
             "r_share": 0.3316
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 9
+          "uncontested_district_count": 9,
+          "single_party_race_count": 9,
+          "imputed_district_count": 0
         },
         {
           "fips": "08",
@@ -1163,7 +1273,9 @@
             "r_share": 0.4456
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "09",
@@ -1183,7 +1295,9 @@
             "r_share": 0.38
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "10",
@@ -1203,7 +1317,9 @@
             "r_share": 0.3555
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "12",
@@ -1223,7 +1339,9 @@
             "r_share": 0.5264
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 5
+          "uncontested_district_count": 5,
+          "single_party_race_count": 5,
+          "imputed_district_count": 0
         },
         {
           "fips": "13",
@@ -1243,7 +1361,9 @@
             "r_share": 0.5227
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 2
+          "uncontested_district_count": 2,
+          "single_party_race_count": 2,
+          "imputed_district_count": 0
         },
         {
           "fips": "15",
@@ -1263,7 +1383,9 @@
             "r_share": 0.2328
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "16",
@@ -1283,7 +1405,9 @@
             "r_share": 0.6397
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "17",
@@ -1303,7 +1427,9 @@
             "r_share": 0.3888
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "18",
@@ -1323,7 +1449,9 @@
             "r_share": 0.5551
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "19",
@@ -1343,7 +1471,9 @@
             "r_share": 0.4795
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "20",
@@ -1363,7 +1493,9 @@
             "r_share": 0.5481
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "21",
@@ -1383,7 +1515,9 @@
             "r_share": 0.6041
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "22",
@@ -1403,7 +1537,9 @@
             "r_share": 0.6017
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "23",
@@ -1423,7 +1559,9 @@
             "r_share": 0.421
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "24",
@@ -1443,7 +1581,9 @@
             "r_share": 0.3308
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "25",
@@ -1463,7 +1603,9 @@
             "r_share": 0.2039
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 4
+          "uncontested_district_count": 4,
+          "single_party_race_count": 4,
+          "imputed_district_count": 0
         },
         {
           "fips": "26",
@@ -1483,7 +1625,9 @@
             "r_share": 0.4601
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "27",
@@ -1503,7 +1647,9 @@
             "r_share": 0.442
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "28",
@@ -1523,7 +1669,9 @@
             "r_share": 0.5416
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "29",
@@ -1543,7 +1691,9 @@
             "r_share": 0.5642
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "30",
@@ -1563,7 +1713,9 @@
             "r_share": 0.5239
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "31",
@@ -1583,7 +1735,9 @@
             "r_share": 0.6203
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "32",
@@ -1603,7 +1757,9 @@
             "r_share": 0.4723
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "33",
@@ -1623,7 +1779,9 @@
             "r_share": 0.4444
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "34",
@@ -1643,7 +1801,9 @@
             "r_share": 0.3923
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "35",
@@ -1663,7 +1823,9 @@
             "r_share": 0.3958
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "36",
@@ -1683,7 +1845,9 @@
             "r_share": 0.3178
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 6
+          "uncontested_district_count": 6,
+          "single_party_race_count": 6,
+          "imputed_district_count": 0
         },
         {
           "fips": "37",
@@ -1703,7 +1867,9 @@
             "r_share": 0.5104
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "38",
@@ -1723,7 +1889,9 @@
             "r_share": 0.6286
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "39",
@@ -1743,7 +1911,9 @@
             "r_share": 0.5239
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "40",
@@ -1763,7 +1933,9 @@
             "r_share": 0.6303
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "41",
@@ -1783,7 +1955,9 @@
             "r_share": 0.3983
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "42",
@@ -1803,7 +1977,9 @@
             "r_share": 0.4485
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "44",
@@ -1823,7 +1999,9 @@
             "r_share": 0.3486
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "45",
@@ -1843,7 +2021,9 @@
             "r_share": 0.5502
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "46",
@@ -1863,7 +2043,9 @@
             "r_share": 0.6263
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "47",
@@ -1883,7 +2065,9 @@
             "r_share": 0.6019
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "48",
@@ -1903,7 +2087,9 @@
             "r_share": 0.5177
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 4
+          "uncontested_district_count": 4,
+          "single_party_race_count": 4,
+          "imputed_district_count": 0
         },
         {
           "fips": "49",
@@ -1923,7 +2109,9 @@
             "r_share": 0.6227
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "50",
@@ -1943,7 +2131,9 @@
             "r_share": 0.2727
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "51",
@@ -1963,7 +2153,9 @@
             "r_share": 0.43
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "53",
@@ -1983,7 +2175,9 @@
             "r_share": 0.357
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 2
+          "uncontested_district_count": 2,
+          "single_party_race_count": 2,
+          "imputed_district_count": 0
         },
         {
           "fips": "54",
@@ -2003,7 +2197,9 @@
             "r_share": 0.5897
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "55",
@@ -2023,7 +2219,9 @@
             "r_share": 0.4617
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "56",
@@ -2043,7 +2241,9 @@
             "r_share": 0.6811
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         }
       ]
     },
@@ -2079,7 +2279,9 @@
             "r_share": 0.6993
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 3
+          "uncontested_district_count": 3,
+          "single_party_race_count": 3,
+          "imputed_district_count": 0
         },
         {
           "fips": "02",
@@ -2099,7 +2301,9 @@
             "r_share": 0.5458
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "04",
@@ -2119,7 +2323,9 @@
             "r_share": 0.5014
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "05",
@@ -2139,7 +2345,9 @@
             "r_share": 0.7148
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "06",
@@ -2159,7 +2367,9 @@
             "r_share": 0.3373
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 7
+          "uncontested_district_count": 7,
+          "single_party_race_count": 7,
+          "imputed_district_count": 0
         },
         {
           "fips": "08",
@@ -2179,7 +2389,9 @@
             "r_share": 0.4508
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "09",
@@ -2199,7 +2411,9 @@
             "r_share": 0.3915
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "10",
@@ -2219,7 +2433,9 @@
             "r_share": 0.4111
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "12",
@@ -2239,7 +2455,9 @@
             "r_share": 0.5253
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 2
+          "uncontested_district_count": 2,
+          "single_party_race_count": 2,
+          "imputed_district_count": 0
         },
         {
           "fips": "13",
@@ -2259,7 +2477,9 @@
             "r_share": 0.51
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "15",
@@ -2279,7 +2499,9 @@
             "r_share": 0.3044
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "16",
@@ -2299,7 +2521,9 @@
             "r_share": 0.6872
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "17",
@@ -2319,7 +2543,9 @@
             "r_share": 0.4187
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "18",
@@ -2339,7 +2565,9 @@
             "r_share": 0.5927
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "19",
@@ -2359,7 +2587,9 @@
             "r_share": 0.53
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "20",
@@ -2379,7 +2609,9 @@
             "r_share": 0.582
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "21",
@@ -2399,7 +2631,9 @@
             "r_share": 0.6497
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "22",
@@ -2419,7 +2653,9 @@
             "r_share": 0.6532
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "23",
@@ -2439,7 +2675,9 @@
             "r_share": 0.4205
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "24",
@@ -2459,7 +2697,9 @@
             "r_share": 0.3496
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "25",
@@ -2479,7 +2719,9 @@
             "r_share": 0.2197
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 4
+          "uncontested_district_count": 4,
+          "single_party_race_count": 4,
+          "imputed_district_count": 0
         },
         {
           "fips": "26",
@@ -2499,7 +2741,9 @@
             "r_share": 0.4933
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "27",
@@ -2519,7 +2763,9 @@
             "r_share": 0.4869
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "28",
@@ -2539,7 +2785,9 @@
             "r_share": 0.6571
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "29",
@@ -2559,7 +2807,9 @@
             "r_share": 0.5953
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "30",
@@ -2579,7 +2829,9 @@
             "r_share": 0.5639
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "31",
@@ -2599,7 +2851,9 @@
             "r_share": 0.6422
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "32",
@@ -2619,7 +2873,9 @@
             "r_share": 0.4878
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "33",
@@ -2639,7 +2895,9 @@
             "r_share": 0.461
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "34",
@@ -2659,7 +2917,9 @@
             "r_share": 0.4206
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "35",
@@ -2679,7 +2939,9 @@
             "r_share": 0.4513
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "36",
@@ -2699,7 +2961,9 @@
             "r_share": 0.3693
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 2
+          "uncontested_district_count": 2,
+          "single_party_race_count": 2,
+          "imputed_district_count": 0
         },
         {
           "fips": "37",
@@ -2719,7 +2983,9 @@
             "r_share": 0.4972
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "38",
@@ -2739,7 +3005,9 @@
             "r_share": 0.7145
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "39",
@@ -2759,7 +3027,9 @@
             "r_share": 0.5702
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "40",
@@ -2779,7 +3049,9 @@
             "r_share": 0.687
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "41",
@@ -2799,7 +3071,9 @@
             "r_share": 0.4293
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "42",
@@ -2819,7 +3093,9 @@
             "r_share": 0.5063
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "44",
@@ -2839,7 +3115,9 @@
             "r_share": 0.2601
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "45",
@@ -2859,7 +3137,9 @@
             "r_share": 0.5675
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "46",
@@ -2879,7 +3159,9 @@
             "r_share": 1.0
           },
           "baseline_distortion_warning": true,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "47",
@@ -2899,7 +3181,9 @@
             "r_share": 0.6039
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "48",
@@ -2919,7 +3203,9 @@
             "r_share": 0.5476
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "49",
@@ -2939,7 +3225,9 @@
             "r_share": 0.6332
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "50",
@@ -2959,7 +3247,9 @@
             "r_share": 0.2864
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "51",
@@ -2979,7 +3269,9 @@
             "r_share": 0.4771
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "53",
@@ -2999,7 +3291,9 @@
             "r_share": 0.3977
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "54",
@@ -3019,7 +3313,9 @@
             "r_share": 0.6756
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "55",
@@ -3039,7 +3335,9 @@
             "r_share": 0.5147
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "56",
@@ -3059,7 +3357,9 @@
             "r_share": 0.7361
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         }
       ]
     },
@@ -3095,7 +3395,9 @@
             "r_share": 0.7474
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 2
+          "uncontested_district_count": 2,
+          "single_party_race_count": 2,
+          "imputed_district_count": 0
         },
         {
           "fips": "02",
@@ -3115,7 +3417,9 @@
             "r_share": 0.5016
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "04",
@@ -3135,7 +3439,9 @@
             "r_share": 0.5688
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 2
+          "uncontested_district_count": 2,
+          "single_party_race_count": 2,
+          "imputed_district_count": 0
         },
         {
           "fips": "05",
@@ -3155,7 +3461,9 @@
             "r_share": 0.6875
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "06",
@@ -3175,7 +3483,9 @@
             "r_share": 0.364
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 7
+          "uncontested_district_count": 7,
+          "single_party_race_count": 7,
+          "imputed_district_count": 0
         },
         {
           "fips": "08",
@@ -3195,7 +3505,9 @@
             "r_share": 0.4349
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "09",
@@ -3215,7 +3527,9 @@
             "r_share": 0.4224
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "10",
@@ -3235,7 +3549,9 @@
             "r_share": 0.4365
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "12",
@@ -3255,7 +3571,9 @@
             "r_share": 0.5951
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 3
+          "uncontested_district_count": 3,
+          "single_party_race_count": 3,
+          "imputed_district_count": 0
         },
         {
           "fips": "13",
@@ -3275,7 +3593,9 @@
             "r_share": 0.5231
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "15",
@@ -3295,7 +3615,9 @@
             "r_share": 0.3133
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "16",
@@ -3315,7 +3637,9 @@
             "r_share": 0.686
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "17",
@@ -3335,7 +3659,9 @@
             "r_share": 0.4378
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "18",
@@ -3355,7 +3681,9 @@
             "r_share": 0.6074
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "19",
@@ -3375,7 +3703,9 @@
             "r_share": 0.5629
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "20",
@@ -3395,7 +3725,9 @@
             "r_share": 0.5725
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "21",
@@ -3415,7 +3747,9 @@
             "r_share": 0.6601
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "22",
@@ -3435,7 +3769,9 @@
             "r_share": 0.7081
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 2
+          "uncontested_district_count": 2,
+          "single_party_race_count": 2,
+          "imputed_district_count": 0
         },
         {
           "fips": "23",
@@ -3455,7 +3791,9 @@
             "r_share": 0.4171
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "24",
@@ -3475,7 +3813,9 @@
             "r_share": 0.3484
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "25",
@@ -3495,7 +3835,9 @@
             "r_share": 0.3016
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "26",
@@ -3515,7 +3857,9 @@
             "r_share": 0.4882
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "27",
@@ -3535,7 +3879,9 @@
             "r_share": 0.4899
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "28",
@@ -3555,7 +3901,9 @@
             "r_share": 0.644
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "29",
@@ -3575,7 +3923,9 @@
             "r_share": 0.6062
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "30",
@@ -3595,7 +3945,9 @@
             "r_share": 0.6069
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "31",
@@ -3615,7 +3967,9 @@
             "r_share": 0.6377
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "32",
@@ -3635,7 +3989,9 @@
             "r_share": 0.5174
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "33",
@@ -3655,7 +4011,9 @@
             "r_share": 0.4504
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "34",
@@ -3675,7 +4033,9 @@
             "r_share": 0.4503
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "35",
@@ -3695,7 +4055,9 @@
             "r_share": 0.4494
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "36",
@@ -3715,7 +4077,9 @@
             "r_share": 0.4414
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 2
+          "uncontested_district_count": 2,
+          "single_party_race_count": 2,
+          "imputed_district_count": 0
         },
         {
           "fips": "37",
@@ -3735,7 +4099,9 @@
             "r_share": 0.5216
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "38",
@@ -3755,7 +4121,9 @@
             "r_share": 1.0
           },
           "baseline_distortion_warning": true,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "39",
@@ -3775,7 +4143,9 @@
             "r_share": 0.5643
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "40",
@@ -3795,7 +4165,9 @@
             "r_share": 0.6806
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "41",
@@ -3815,7 +4187,9 @@
             "r_share": 0.4569
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "42",
@@ -3835,7 +4209,9 @@
             "r_share": 0.5258
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 3
+          "uncontested_district_count": 3,
+          "single_party_race_count": 3,
+          "imputed_district_count": 0
         },
         {
           "fips": "44",
@@ -3855,7 +4231,9 @@
             "r_share": 0.4265
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "45",
@@ -3875,7 +4253,9 @@
             "r_share": 0.6713
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 2
+          "uncontested_district_count": 2,
+          "single_party_race_count": 2,
+          "imputed_district_count": 0
         },
         {
           "fips": "46",
@@ -3895,7 +4275,9 @@
             "r_share": 1.0
           },
           "baseline_distortion_warning": true,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "47",
@@ -3915,7 +4297,9 @@
             "r_share": 0.6539
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "48",
@@ -3935,7 +4319,9 @@
             "r_share": 0.6032
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 6
+          "uncontested_district_count": 6,
+          "single_party_race_count": 6,
+          "imputed_district_count": 0
         },
         {
           "fips": "49",
@@ -3955,7 +4341,9 @@
             "r_share": 0.6623
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "50",
@@ -3975,7 +4363,9 @@
             "r_share": 0.3076
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "51",
@@ -3995,7 +4385,9 @@
             "r_share": 0.4818
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "53",
@@ -4015,7 +4407,9 @@
             "r_share": 0.4188
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "54",
@@ -4035,7 +4429,9 @@
             "r_share": 0.6758
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "55",
@@ -4055,7 +4451,9 @@
             "r_share": 0.5807
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 2
+          "uncontested_district_count": 2,
+          "single_party_race_count": 2,
+          "imputed_district_count": 0
         },
         {
           "fips": "56",
@@ -4075,7 +4473,9 @@
             "r_share": 0.7367
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         }
       ]
     },
@@ -4111,7 +4511,9 @@
             "r_share": 0.5052
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "01",
@@ -4131,7 +4533,9 @@
             "r_share": 0.7443
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 3,
+          "imputed_district_count": 0
         },
         {
           "fips": "05",
@@ -4151,7 +4555,9 @@
             "r_share": 0.6806
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "04",
@@ -4171,7 +4577,9 @@
             "r_share": 0.5201
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "06",
@@ -4191,7 +4599,9 @@
             "r_share": 0.3935
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 5,
+          "imputed_district_count": 0
         },
         {
           "fips": "08",
@@ -4211,7 +4621,9 @@
             "r_share": 0.4393
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "09",
@@ -4231,7 +4643,9 @@
             "r_share": 0.4103
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "10",
@@ -4251,7 +4665,9 @@
             "r_share": 0.4214
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "12",
@@ -4271,7 +4687,9 @@
             "r_share": 0.5793
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "13",
@@ -4291,7 +4709,9 @@
             "r_share": 0.526
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "15",
@@ -4311,7 +4731,9 @@
             "r_share": 0.2973
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "19",
@@ -4331,7 +4753,9 @@
             "r_share": 0.5651
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "16",
@@ -4351,7 +4775,9 @@
             "r_share": 0.7035
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "17",
@@ -4371,7 +4797,9 @@
             "r_share": 0.4708
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 2,
+          "imputed_district_count": 0
         },
         {
           "fips": "18",
@@ -4391,7 +4819,9 @@
             "r_share": 0.6019
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "20",
@@ -4411,7 +4841,9 @@
             "r_share": 0.5875
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "21",
@@ -4431,7 +4863,9 @@
             "r_share": 0.7311
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 2,
+          "imputed_district_count": 0
         },
         {
           "fips": "22",
@@ -4451,7 +4885,9 @@
             "r_share": 0.6194
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 1,
+          "single_party_race_count": 1,
+          "imputed_district_count": 1
         },
         {
           "fips": "25",
@@ -4471,7 +4907,9 @@
             "r_share": 0.1132
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 7,
+          "imputed_district_count": 0
         },
         {
           "fips": "24",
@@ -4491,7 +4929,9 @@
             "r_share": 0.3532
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "23",
@@ -4511,7 +4951,9 @@
             "r_share": 0.4387
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "26",
@@ -4531,7 +4973,9 @@
             "r_share": 0.5064
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "27",
@@ -4551,7 +4995,9 @@
             "r_share": 0.4953
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "29",
@@ -4571,7 +5017,9 @@
             "r_share": 0.6032
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "28",
@@ -4591,7 +5039,9 @@
             "r_share": 0.6988
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "30",
@@ -4611,7 +5061,9 @@
             "r_share": 0.596
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "37",
@@ -4631,7 +5083,9 @@
             "r_share": 0.5516
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 2,
+          "imputed_district_count": 0
         },
         {
           "fips": "38",
@@ -4651,7 +5105,9 @@
             "r_share": 0.6952
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "31",
@@ -4671,7 +5127,9 @@
             "r_share": 0.6362
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "33",
@@ -4691,7 +5149,9 @@
             "r_share": 0.4649
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "34",
@@ -4711,7 +5171,9 @@
             "r_share": 0.4636
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "35",
@@ -4731,7 +5193,9 @@
             "r_share": 0.4493
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "32",
@@ -4751,7 +5215,9 @@
             "r_share": 0.5646
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "36",
@@ -4771,7 +5237,9 @@
             "r_share": 0.4125
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "39",
@@ -4791,7 +5259,9 @@
             "r_share": 0.5658
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "40",
@@ -4811,7 +5281,9 @@
             "r_share": 0.6772
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "41",
@@ -4831,7 +5303,9 @@
             "r_share": 0.4421
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "42",
@@ -4851,7 +5325,9 @@
             "r_share": 0.5105
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 1,
+          "imputed_district_count": 0
         },
         {
           "fips": "44",
@@ -4871,7 +5347,9 @@
             "r_share": 0.3809
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "45",
@@ -4891,7 +5369,9 @@
             "r_share": 0.6047
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "46",
@@ -4911,7 +5391,9 @@
             "r_share": 0.7204
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "47",
@@ -4931,7 +5413,9 @@
             "r_share": 0.6584
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "48",
@@ -4951,7 +5435,9 @@
             "r_share": 0.5912
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 8,
+          "imputed_district_count": 0
         },
         {
           "fips": "49",
@@ -4971,7 +5457,9 @@
             "r_share": 0.6588
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "51",
@@ -4991,7 +5479,9 @@
             "r_share": 0.481
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "50",
@@ -5007,11 +5497,13 @@
             "r_seats": 0
           },
           "two_party_share": {
-            "d_share": 0.6598,
-            "r_share": 0.3402
+            "d_share": 0.676471,
+            "r_share": 0.323529
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 1
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "53",
@@ -5031,7 +5523,9 @@
             "r_share": 0.4156
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 2
+          "uncontested_district_count": 2,
+          "single_party_race_count": 2,
+          "imputed_district_count": 2
         },
         {
           "fips": "55",
@@ -5051,7 +5545,9 @@
             "r_share": 0.5149
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "54",
@@ -5071,7 +5567,9 @@
             "r_share": 0.7121
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         },
         {
           "fips": "56",
@@ -5091,7 +5589,9 @@
             "r_share": 0.7524
           },
           "baseline_distortion_warning": false,
-          "uncontested_district_count": 0
+          "uncontested_district_count": 0,
+          "single_party_race_count": 0,
+          "imputed_district_count": 0
         }
       ]
     }
