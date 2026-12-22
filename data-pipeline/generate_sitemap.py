@@ -18,8 +18,8 @@ Keep the fixed-route list here in sync with ROUTE_META in src/lib/routeMeta.ts
 
 `<lastmod>` is per-route, not one date for the whole file.
 
-While the projection is updated daily, the pages that show it (the map, the
-rankings, the per-state pages) get the pipeline's `generated_at` date from
+While the projection is updated daily, the pages that show it (the map and
+the per-state pages) get the pipeline's `generated_at` date from
 public/data/meta.json. Once it is frozen for an election they change only when
 results do, so they get the date of their own latest results, or of the last
 change to the code that writes them if that is later. The other pages always

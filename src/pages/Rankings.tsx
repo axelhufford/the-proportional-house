@@ -88,7 +88,7 @@ export function Rankings() {
       {
         id: 'most-distorted-today',
         title: `Most distorted delegations elected in ${year}`,
-        blurb: `States where a party’s share of the seats won in ${year} was furthest from its share of the statewide House vote. States with a single seat are left out, because one seat can’t be split.`,
+        blurb: `States where a party’s share of the seats won in ${year} was furthest from its share of the statewide two-party House vote, ranked before rounding. States with a single seat are left out, because one seat can’t be split.`,
         rows: mostDistorted(states).map((r) => ({
           ...r,
           caption: `${tenths(Math.abs(r.gap))}-point gap between vote share and seat share, in favor of ${r.gap > 0 ? 'Democrats' : 'Republicans'}`,
@@ -109,7 +109,7 @@ export function Rankings() {
       {
         id: 'most-one-sided',
         title: `Most one-sided delegations elected in ${year}`,
-        blurb: `Every state with two or more seats where one party won them all in ${year}, starting with the largest vote share that won no seats.`,
+        blurb: `Every state with two or more seats where one party won them all in ${year}, starting with the largest vote share that won no seats, ranked before rounding.`,
         rows: sweeps(states).map((r) => ({
           ...r,
           caption: `All-${r.winner} delegation. ${r.winner === 'D' ? 'Republicans' : 'Democrats'} got ${tenths(r.losingShare)}% of the two-party vote and no seats`,
@@ -153,9 +153,10 @@ export function Rankings() {
       <p className="mt-3 text-sm text-stone-600 leading-relaxed">
         {provisional.length > 0 &&
           (provisional.length <= 5
-            ? `The vote in ${names.format(provisional)} is provisional until ${provisional.length === 1 ? 'the state certifies' : 'those states certify'}, so some places can still change. `
-            : `The vote in ${provisional.length} states is provisional until they certify, so some places can still change. `)}
-        Votes count as cast, so races without both a Democrat and a Republican raise the share of the party that ran.
+            ? `The vote in ${names.format(provisional)} is provisional until ${provisional.length === 1 ? 'the state certifies' : 'those states certify'}, so some rankings can still change. `
+            : `The vote in ${provisional.length} states is provisional until they certify, so some rankings can still change. `)}
+        Vote shares count only votes for Democrats and Republicans, as cast. Where just one of those parties received
+        votes, the race raises that party’s share; a race with no recorded vote adds nothing.
       </p>
       <nav aria-label="Rankings sections" className="mt-5 flex flex-wrap gap-2 text-sm">
         {leaderboards.map((b) => (
