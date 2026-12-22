@@ -1,7 +1,9 @@
 // Check what the built pages say and link to, before they are deployed.
 //
 //   Fails: a link to a page, file or #section of this site that doesn't exist,
-//          or a page that has grown past its size limit.
+//          a page that has grown past its size limit, or a data file whose
+//          text differs from public/data by more than spacing (the final
+//          projection must keep matching its published SHA-256 hash).
 //   Warns: a straight quote, or a stray "undefined" or "NaN", in visible text.
 //          (Text can come from the results CSV; a typo there shouldn't hold up
 //          a results deploy.)
@@ -72,6 +74,13 @@ for (const [page, text] of html) {
 }
 
 for (const w of warnings) console.warn(`::warning title=Page text::${w}`);
+// Every value character for character: 1.0 and 1 are equal, but hash differently.
+const values = (file) => readFileSync(file, 'utf8').match(/"(?:[^"\\]|\\.)*"|[^\s"]+/g).join('');
+for (const name of readdirSync('public/data').filter((f) => f.endsWith('.json'))) {
+  const built = join(DIST, 'data', name);
+  if (!isFile(built) || values(built) !== values(join('public/data', name))) errors.push(`data/${name}: not the same as public/data/${name}`);
+}
+
 if (errors.length) {
   console.error(`verify-dist-content: ${errors.length} problem(s):`);
   for (const e of [...new Set(errors)]) console.error(`  ${e}`);

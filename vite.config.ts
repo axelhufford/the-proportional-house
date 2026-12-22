@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -295,6 +295,35 @@ function writeEmbedShells(outDir: string, template: string): void {
 }
 
 /**
+ * Drop the indentation from the published data files (public/data keeps it, so
+ * diffs stay readable). The Electoral College file goes from 829 to 357 KB, 43
+ * to 33 KB as downloaded.
+ *
+ * Only the spacing goes. Parsing and rewriting the file would turn 1.0 into 1,
+ * and the final projection would no longer match its published SHA-256 hash.
+ */
+function compactData(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'compact-data',
+    apply: 'build',
+    configResolved(c) {
+      outDir = c.build.outDir;
+    },
+    closeBundle() {
+      const dir = resolve(outDir, 'data');
+      if (!existsSync(dir)) return;
+      for (const name of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
+        const file = resolve(dir, name);
+        const json = readFileSync(file, 'utf8');
+        // Keep strings whole; drop white space everywhere else.
+        writeFileSync(file, json.replace(/("(?:[^"\\]|\\.)*")|\s+/g, '$1'));
+      }
+    },
+  };
+}
+
+/**
  * Cache-bust the home OG share card.
  *
  * og:image points at a fixed /og-card.png that the daily pipeline overwrites in
@@ -322,7 +351,7 @@ function ogCacheBust(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), prerenderRouteMeta(), ogCacheBust()],
+  plugins: [react(), tailwindcss(), prerenderRouteMeta(), compactData(), ogCacheBust()],
   build: {
     rollupOptions: {
       output: {
