@@ -3,73 +3,72 @@
 Branch `qa/full-pass-2026-12`, worktree `.claude/worktrees/qa`. Updated Dec 22, 2026. **Not pushed, merged or deployed.**
 
 ## Status
-- Steps 1-7 done: 293 review findings and 57 found in browser testing are fixed, except the ones marked below.
-- Step 8 (efficiency) done; results below.
-- Step 9 partly done: the final review ran and found 32 problems. Two verified ones and the schedule problems are fixed; the rest are the first table below. **The full scripted pass and look at every page have NOT been rerun on the final build.**
+- Steps 1-9 done. 293 review findings, 57 from browser testing and 32 from the final review are fixed, except those marked otherwise below.
+- A last review of the final fixes found 2 more (a same-morning certification blocking deploys; embeds failing in sandboxed frames in Chrome). Both fixed.
+- Final pass on the finished build: 75 pages x 7 setups (Chromium laptop, phone, 320, 768, 2560, dark phone; WebKit phone). No errors, failed requests, missing images, overflow or stray values. All 241 laptop and phone screenshot sheets viewed, then the pages changed afterward.
+- 934 site tests, 627 pipeline tests, `check:dist` and `check:phone` pass. Frozen hash, published numbers and API match the baseline.
 
-## To do next
-1. Fix the open items in the first table.
-2. `qa/local/tools/build.sh <name>`, then rerun `capture.mjs` (Chromium laptop; WebKit and Chromium phone; 320, 768, 2560, dark) over `urls.txt` and look at touched pages.
-3. Run pytest, vitest, `npm run check:dist`, `npm run check:phone`; compare data with `datacmp.py`, the hash with `hash.py`, and the API with the baseline.
-4. `git fetch`; check for conflicts with main; write the report.
+## What remains
+The owner's decisions in the final report. Not tested: real phones, Firefox, a real screen reader, printing from Safari, Cloudflare's own cache, and the changed workflow steps in GitHub Actions.
 
 ## Final review findings (full text: qa/local/fix/result3.json)
 | Sev | Problem | Status |
 |---|---|---|
 | high | State panel names the wrong method in the Results and Retrospective views after the Sandbox method was changed | fixed |
 | medium | Retrospective downloads, Embed, Share on X and Save as image are switched off by leftover Sandbox settings | fixed |
-| medium | Back can land mid-page on a page the reader never scrolled | OPEN |
-| low | Embed code copied from the Sandbox under the likely-voter average shows a different House | OPEN |
-| low | The logo resets everything except the Retrospective year | OPEN |
-| medium | On phones, tapping a state in the national embed shows nothing | OPEN |
-| medium | Printing or saving a PDF of Home on a phone without scrolling gives two empty gray boxes instead of the charts | OPEN |
-| low | A state's hover card stays over the map after a phone reader closes its sheet with Back | OPEN |
-| low | On tablets the details card still covers Michigan, Wisconsin and Minnesota on the Electoral College, Senate and Circuits maps | OPEN |
-| low | In Chrome, clicking or tapping a state draws a bright blue rectangle around it | OPEN |
-| medium | New blocking link check turns a failed prerender of /methodology into a blocked deploy | OPEN |
+| medium | Back can land mid-page on a page the reader never scrolled | fixed |
+| low | Embed code copied from the Sandbox under the likely-voter average shows a different House | fixed |
+| low | The logo resets everything except the Retrospective year | fixed |
+| medium | On phones, tapping a state in the national embed shows nothing | fixed |
+| medium | Printing or saving a PDF of Home on a phone without scrolling gives two empty gray boxes instead of the charts | fixed |
+| low | A state's hover card stays over the map after a phone reader closes its sheet with Back | fixed |
+| low | On tablets the details card still covers Michigan, Wisconsin and Minnesota on the Electoral College, Senate and Circuits maps | fixed |
+| low | In Chrome, clicking or tapping a state draws a bright blue rectangle around it | fixed |
+| medium | New blocking link check turns a failed prerender of /methodology into a blocked deploy | fixed |
 | medium | Weekly schedule misses the January 3 changeover: the site keeps the 119th Congress until about January 10, then labels week-old membership 'Today' | fixed |
-| medium | Failure recovery restores public/data only, so state pages, share cards and llms.txt ship numbers from another date (existed before this branch) | OPEN |
-| low | A push that changes only scripts/ does not start the workflow, though those scripts can now block a deploy | OPEN |
-| low | A mistyped source_url in the results CSV crashes the new link check and blocks the results deploy | OPEN |
-| low | Two new tests will stop all deploys once the next cycle's projection is snapshotted | OPEN |
-| medium | In Safari (every iPhone, and Safari on Macs) the preloaded data files are downloaded twice and the preloads are never used | OPEN |
-| low | A change to scripts/ alone does not deploy, and the wait is now up to a week instead of a day | OPEN |
-| low | The Sandbox page without JavaScript still has a garbled line: “Hypothetical : D+8.9 · : R+2.5 · applied: …” | OPEN |
-| low | The Electoral College page without JavaScript keeps a caption for a marker and buttons that are not there | OPEN |
-| medium | Retrospectives page: a new sentence describes the last table column backwards | OPEN |
-| medium | Projection history chart: the spoken summary gives a wrong highest value for MMD-3 and MMP-50 | OPEN |
-| medium | Final projection view says "Control of the House itself would flip at R+0.6" | OPEN |
+| medium | Failure recovery restores public/data only, so state pages, share cards and llms.txt ship numbers from another date (existed before this branch) | fixed |
+| low | A push that changes only scripts/ does not start the workflow, though those scripts can now block a deploy | fixed |
+| low | A mistyped source_url in the results CSV crashes the new link check and blocks the results deploy | fixed |
+| low | Two new tests will stop all deploys once the next cycle's projection is snapshotted | fixed |
+| medium | In Safari (every iPhone, and Safari on Macs) the preloaded data files are downloaded twice and the preloads are never used | fixed |
+| low | A change to scripts/ alone does not deploy, and the wait is now up to a week instead of a day | fixed |
+| low | The Sandbox page without JavaScript still has a garbled line: “Hypothetical : D+8.9 · : R+2.5 · applied: …” | fixed |
+| low | The Electoral College page without JavaScript keeps a caption for a marker and buttons that are not there | fixed |
+| medium | Retrospectives page: a new sentence describes the last table column backwards | fixed |
+| medium | Projection history chart: the spoken summary gives a wrong highest value for MMD-3 and MMP-50 | fixed |
+| medium | Final projection view says "Control of the House itself would flip at R+0.6" | fixed |
 | low | The undated "Today: D x / R y" chamber count can now be a week old | fixed |
-| low | Final projection view: "LV only" is not explained, and the polling note is jargon with em dashes | OPEN |
-| low | Senate slider reads "1 smallest state" | OPEN |
-| low | "The proportional Electoral College" is capitalized differently in the 404 page links | OPEN |
+| low | Final projection view: "LV only" is not explained, and the polling note is jargon with em dashes | fixed |
+| low | Senate slider reads "1 smallest state" | fixed |
+| low | "The proportional Electoral College" is capitalized differently in the 404 page links | fixed |
 | medium | Home will say "Today: D … / R …" about House membership that can be a week or more old | fixed |
 | low | With the weekly schedule, the 120th Congress won't show until about Jan 10, but the runbook says Jan 4 | fixed |
-| low | certify.py crashes if a state is entered before noon Eastern on the day it certifies | OPEN |
+| low | certify.py crashes if a state is entered before noon Eastern on the day it certifies | fixed |
 | low | About still says the 2026 results change "when a state certifies" after all 50 have | not a problem |
 | low | Scorecard subtitle switches to the awkward "the 2026 certified results" | not a problem |
-| low | The national embed's state table and the no-JavaScript state links still run in postal-code order | OPEN |
+| low | The national embed's state table and the no-JavaScript state links still run in postal-code order | fixed |
 
-## Efficiency (original → final; phone = slow 4G, 4x slower CPU, median of 5)
-| Page | Main content shown, ms | Layout shift | KB | Requests |
-|---|---|---|---|---|
-| / | 3188 → 2296 | 0 → 0.004 | 484 → 364 | 21 → 16 |
-| /retrospective | 3200 → 2344 | 0 → 0 | 364 → 356 | 17 → 14 |
-| /sandbox | 2720 → 1968 | 0 → 0.002 | 364 → 356 | 17 → 14 |
-| /rankings | 2056 → 1884 | 0.275 → 0 | 353 → 351 | 15 → 13 |
-| /methodology | 1840 → 1720 | 0.258 → 0 | 358 → 336 | 15 → 13 |
-| /electoral-college | 3084 → 2320 | 0.275 → 0.001 | 396 → 386 | 15 → 15 |
-| /senate | 1788 → 1812 | 0.409 → 0.001 | 350 → 352 | 15 → 15 |
-| /circuits | 1760 → 1820 | 0.41 → 0.002 | 349 → 351 | 15 → 15 |
-| /state/ca | 284 → 264 | 0 → 0.002 | 3 → 102 | 1 → 4 |
-| /retrospectives | 272 → 264 | 0 → 0.027 | 3 → 101 | 1 → 4 |
-| /embed/national | 2108 → 2196 | 0 → 0 | 291 → 294 | 12 → 12 |
-| /embed/state/ca | 1708 → 1808 | 0 → 0 | 205 → 208 | 10 → 10 |
+## Efficiency (original → final, Dec 22; phone = slow 4G, 4x slower CPU; median of 5, runs alternated)
+| Page | Phone: main content, ms | Laptop, ms | Layout shift, phone | KB | Requests |
+|---|---|---|---|---|---|
+| / | 3060 → 2244 | 328 → 228 | 0 → 0.002 | 484 → 365 | 21 → 16 |
+| /retrospective | 3100 → 2256 | 280 → 236 | 0 → 0 | 364 → 356 | 17 → 14 |
+| /sandbox | 2556 → 1848 | 152 → 152 | 0 → 0.002 | 364 → 356 | 17 → 14 |
+| /rankings | 1880 → 1840 | 164 → 116 | 0.275 → 0 | 353 → 356 | 15 → 14 |
+| /methodology | 1772 → 1724 | 96 → 88 | 0.312 → 0 | 358 → 337 | 15 → 13 |
+| /electoral-college | 2880 → 2116 | 136 → 132 | 0.275 → 0.002 | 396 → 387 | 15 → 15 |
+| /senate | 1728 → 1700 | 136 → 128 | 0.368 → 0.042 | 350 → 353 | 15 → 15 |
+| /circuits | 1732 → 1704 | 124 → 120 | 0.41 → 0.021 | 349 → 352 | 15 → 15 |
+| /state/ca | 268 → 244 | 36 → 36 | 0 → 0.002 | 3 → 102 | 1 → 4 |
+| /retrospectives | 248 → 244 | 32 → 32 | 0 → 0.033 | 3 → 102 | 1 → 4 |
+| /embed/national | 2100 → 2224 | 112 → 116 | 0 → 0 | 291 → 295 | 12 → 12 |
+| /embed/state/ca | 1688 → 1676 | 68 → 64 | 0 → 0.001 | 205 → 209 | 10 → 10 |
 
-- Kept: one copy of each font; early data requests on 4 pages; charts load when near; shared requests; data files without indentation; shared map outlines; no forced layout in scroll boxes; unused packages removed.
-- Tried and undone: preloading fonts (0.4 to 0.7 s slower); splitting Home into its own script, three ways (Home 0.3 to 0.7 s slower; embeds would have been about 50 KB lighter); early data requests on Rankings, Circuits and embeds; weekly schedule (Today line would go stale).
-- Worse: state pages and /retrospectives went from 3 KB to about 102 KB on a first visit, for the site fonts. /embed/national measured slower on laptop (108 → 408 ms, one run set, not explained). Rankings blocked time on phone 170 → 271 ms.
-- Not measured: Sandbox slider and map hover, original against final.
+- Moving between pages inside the site: about 345 → 57 ms or less (React's placeholder hold removed).
+- Sandbox slider, phone: 12.4 → 12.1 ms per step. Map hover: 0.7 → 0.7 ms.
+- Kept: one copy of each font; early data requests on 4 pages (Safari included); charts load when near; shared requests; data files without indentation; shared map outlines; no forced layout in scroll boxes; own page loader; unused packages removed. Deployed size 6.3 → 5.7 MB, 221 → 209 files.
+- Tried and undone: preloading fonts (0.4 to 0.7 s slower); splitting Home into its own script, three ways (Home 0.3 to 0.7 s slower; embeds would have been about 50 KB lighter); early data requests on Rankings, Circuits and embeds; weekly schedule (House membership line would go stale).
+- Worse: state pages and /retrospectives load about 100 KB of fonts on a first visit, for a consistent look. Rankings blocks the phone's processor for 276 ms while loading, up from 192.
 
 ## All review findings
 | ID | Sev | Where | Problem | Status |
