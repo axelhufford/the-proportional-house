@@ -161,12 +161,12 @@ export function Circuits() {
           )}
           <ScrollArea label="Circuits by population and judges" className="mt-3">
             <table className="w-full text-[13px] max-[359px]:text-xs sm:text-sm">
-              <thead className="text-xs sm:text-sm">
+              <thead className="text-xs max-[359px]:text-[11px] sm:text-sm">
                 <tr className="text-left text-stone-500 border-b border-stone-200">
                   <th scope="col" className="py-1.5 pr-1 sm:pr-3 font-medium align-bottom">Circuit</th>
                   <th scope="col" className="py-1.5 px-1 sm:px-2 font-medium text-right align-bottom">Population</th>
                   <th scope="col" className="py-1.5 px-1 sm:px-2 font-medium text-right align-bottom">{showSeniors ? 'Judges (active + senior)' : 'Active judges'}</th>
-                  <th scope="col" className="py-1.5 pl-2 font-medium text-right align-bottom">People per judge</th>
+                  <th scope="col" className="py-1.5 pl-2 max-[374px]:pl-1 font-medium text-right align-bottom">People per judge</th>
                 </tr>
               </thead>
               <tbody>
@@ -188,7 +188,7 @@ export function Circuits() {
                         {judges}
                         {showSeniors && <span className="block text-[11px] text-stone-500">{c.active_judges} + {c.senior_judges}</span>}
                       </td>
-                      <td className="py-1.5 pl-2 text-right tabular-nums text-stone-700">
+                      <td className="py-1.5 pl-2 max-[374px]:pl-1 text-right tabular-nums text-stone-700">
                         {ppj ? fmt(ppj) : '—'}
                         {isDC && <span className="block text-[11px] text-stone-500">federal cases</span>}
                       </td>

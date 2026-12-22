@@ -619,12 +619,12 @@ function ECTable({ states }: { states: ComputedState[] }) {
   return (
     <ScrollArea label="Electoral votes by state" className="mt-4">
       {/* Tighter on phones, so that all four columns fit without scrolling. */}
-      <table className="w-full text-[13px] sm:text-sm">
-        <thead className="text-xs sm:text-sm">
+      <table className="w-full text-[13px] max-[359px]:text-xs sm:text-sm">
+        <thead className="text-xs max-[359px]:text-[11px] sm:text-sm">
           <tr className="text-left text-stone-500 border-b border-stone-200">
             <th scope="col" className="py-1.5 pr-1 sm:pr-3 font-medium align-bottom">State</th>
             <th scope="col" className="py-1.5 px-1 sm:px-2 font-medium text-right align-bottom">Electoral votes</th>
-            <th scope="col" className="py-1.5 pl-2 pr-1 sm:pr-2 font-medium align-bottom">Proportional split</th>
+            <th scope="col" className="py-1.5 pl-2 max-[374px]:pl-1 pr-1 sm:pr-2 font-medium align-bottom">Proportional split</th>
             <th scope="col" className="py-1.5 pl-1 sm:pl-2 font-medium align-bottom">Actual</th>
           </tr>
         </thead>
@@ -633,7 +633,7 @@ function ECTable({ states }: { states: ComputedState[] }) {
             <tr key={s.code} className="border-b border-stone-100">
               <th scope="row" className="py-1.5 pr-1 sm:pr-3 text-left font-normal text-stone-800">{s.name}</th>
               <td className="py-1.5 px-1 sm:px-2 text-right tabular-nums text-stone-600">{s.ev}</td>
-              <td className="py-1.5 pl-2 pr-1 sm:pr-2 text-stone-700">
+              <td className="py-1.5 pl-2 max-[374px]:pl-1 pr-1 sm:pr-2 text-stone-700">
                 {proportionalSplit(s)}
               </td>
               <td className="py-1.5 pl-1 sm:pl-2 whitespace-nowrap max-[359px]:whitespace-normal">

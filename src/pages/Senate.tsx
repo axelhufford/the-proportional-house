@@ -160,23 +160,25 @@ export function Senate() {
             )}
           </div>
 
-          {topology ? (
-            <SenateMap topology={topology} states={data.states} highlight={selectedCodes} />
-          ) : (
-            !noMap && <MapSpace />
-          )}
+          <div className="print:break-inside-avoid print:max-w-[33rem]">
+            {topology ? (
+              <SenateMap topology={topology} states={data.states} highlight={selectedCodes} />
+            ) : (
+              !noMap && <MapSpace />
+            )}
 
-          {/* legend */}
-          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-stone-500">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: OVER_COLOR }} /> overrepresented (small states)
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: UNDER_COLOR }} /> underrepresented (large states)
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm border-2 border-brand-navy bg-white" /> in your selection
-            </span>
+            {/* legend */}
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-stone-500">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: OVER_COLOR }} /> overrepresented (small states)
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: UNDER_COLOR }} /> underrepresented (large states)
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-sm border-2 border-brand-navy bg-white" /> in your selection
+              </span>
+            </div>
           </div>
         </div>
       </Reveal>
@@ -394,19 +396,19 @@ function RepTable({ title, states, color }: { title: string; states: SenateState
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-stone-500 border-b border-stone-200">
-              <th scope="col" className="py-1.5 pr-2 font-medium align-bottom">State</th>
-              <th scope="col" className="py-1.5 px-2 font-medium text-right align-bottom">Compared with average</th>
-              <th scope="col" className="py-1.5 pl-2 font-medium text-right align-bottom">People per senator</th>
+              <th scope="col" className="py-1.5 pr-1 sm:pr-2 font-medium align-bottom">State</th>
+              <th scope="col" className="py-1.5 px-1 sm:px-2 font-medium text-right align-bottom">Compared with average</th>
+              <th scope="col" className="py-1.5 pl-1 sm:pl-2 font-medium text-right align-bottom">People per senator</th>
             </tr>
           </thead>
           <tbody>
             {states.map((s) => (
               <tr key={s.code} className="border-b border-stone-100">
-                <th scope="row" className="py-1.5 pr-2 text-left font-normal text-stone-800">{s.name}</th>
-                <td className="py-1.5 px-2 text-right tabular-nums font-semibold text-stone-900">
+                <th scope="row" className="py-1.5 pr-1 sm:pr-2 text-left font-normal text-stone-800">{s.name}</th>
+                <td className="py-1.5 px-1 sm:px-2 text-right tabular-nums font-semibold text-stone-900">
                   {fmtIndex(s.representation_index)}
                 </td>
-                <td className="py-1.5 pl-2 text-right tabular-nums text-stone-500">
+                <td className="py-1.5 pl-1 sm:pl-2 text-right tabular-nums text-stone-500">
                   {fmt(s.people_per_senator)}
                 </td>
               </tr>

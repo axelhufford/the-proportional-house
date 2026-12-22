@@ -37,6 +37,15 @@ describe('StateTable', () => {
     expect(single).toEqual([...single].sort());
     act(() => root.unmount());
   });
+
+  it('names every column without its button, which browsers leave out of repeated headers in print', () => {
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    act(() => root.render(<MemoryRouter><StateTable states={states} /></MemoryRouter>));
+    container.querySelectorAll('thead button').forEach((b) => b.remove());
+    for (const th of container.querySelectorAll('thead th')) expect(th.textContent!.trim()).not.toBe('');
+    act(() => root.unmount());
+  });
 });
 
 describe('Electoral College', () => {
