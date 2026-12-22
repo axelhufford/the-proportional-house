@@ -158,10 +158,10 @@ def build_card_svg(
   <text x="500" y="200" font-family="'Source Serif 4', 'Times New Roman', Georgia, serif" font-size="64" font-weight="500" fill="#1F2E4D" letter-spacing="-0.01em">{name}</text>
   <text x="500" y="240" font-family="'Source Serif 4', 'Times New Roman', Georgia, serif" font-size="22" font-style="italic" fill="{GRAY}">{state['seats']} House {seats_word(state['seats'])} under proportional representation (PR)</text>
 
-  <text x="500" y="318" font-family="'Inter', -apple-system, sans-serif" font-size="18" letter-spacing="1" fill="{GRAY}">{left_label}</text>
+  <text x="500" y="318" font-family="'Inter', -apple-system, sans-serif" font-size="22" letter-spacing="1" fill="{GRAY}">{left_label}</text>
   {_svg_split(500, 370, 48, actual['d_seats'], actual['r_seats'])}
 
-  <text x="820" y="318" font-family="'Inter', -apple-system, sans-serif" font-size="18" letter-spacing="1" fill="{GRAY}">{right_label}</text>
+  <text x="820" y="318" font-family="'Inter', -apple-system, sans-serif" font-size="22" letter-spacing="1" fill="{GRAY}">{right_label}</text>
   {_svg_split(820, 370, 48, projected['d_seats'], projected['r_seats'])}
 
   <text x="500" y="450" font-family="'Source Serif 4', 'Times New Roman', Georgia, serif" font-size="28" font-style="italic" fill="{shift_color}">{shift_label}</text>
@@ -207,10 +207,10 @@ def _home_card(headline: str, headline_color: str, subline: str,
   <text x="500" y="218" font-family="'Source Serif 4', 'Times New Roman', Georgia, serif" font-size="46" font-weight="600" fill="{headline_color}" letter-spacing="-0.01em">{headline}</text>
   <text x="500" y="258" font-family="'Source Serif 4', 'Times New Roman', Georgia, serif" font-size="22" font-style="italic" fill="{GRAY}">{subline}</text>
 
-  <text x="500" y="343" font-family="'Inter', -apple-system, sans-serif" font-size="16" letter-spacing="1" fill="{GRAY}">{left_label}</text>
+  <text x="500" y="343" font-family="'Inter', -apple-system, sans-serif" font-size="20" letter-spacing="1" fill="{GRAY}">{left_label}</text>
   {_svg_split(500, 393, 42, left['d_seats'], left['r_seats'])}
 
-  <text x="820" y="343" font-family="'Inter', -apple-system, sans-serif" font-size="16" letter-spacing="1" fill="{GRAY}">{right_label}</text>
+  <text x="820" y="343" font-family="'Inter', -apple-system, sans-serif" font-size="20" letter-spacing="1" fill="{GRAY}">{right_label}</text>
   {_svg_split(820, 393, 42, right['d_seats'], right['r_seats'])}
 
   <text x="500" y="555" font-family="'Source Serif 4', 'Times New Roman', Georgia, serif" font-size="20" fill="#1F2E4D">The Proportional House</text>
@@ -291,7 +291,7 @@ def _other_seats(ae: dict) -> str:
 
 
 def _eastern_day(iso: str) -> str:
-    """'2026-11-21T14:04:23Z' → 'Nov 21, 2026' (Eastern), or '' if unparseable."""
+    """'2026-11-21T14:04:23Z' → 'Nov&nbsp;21, 2026' (Eastern), or '' if unparseable."""
     try:
         ts = datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
     except ValueError:
@@ -299,7 +299,7 @@ def _eastern_day(iso: str) -> str:
     if ts.tzinfo is None:
         ts = ts.replace(tzinfo=timezone.utc)
     d = ts.astimezone(ZoneInfo("America/New_York"))
-    return f"{d:%b} {d.day}, {d.year}"
+    return f"{d:%b}&nbsp;{d.day}, {d.year}"
 
 
 def _one_seat_winner(s: dict) -> str:
@@ -316,9 +316,9 @@ def build_votes_html(name: str, result: dict | None, cycle: int | None) -> str:
     if not votes or not result.get("under_pr"):
         return ""
     certified = result.get("status") == "certified"
-    parts = [f"Democrats {votes['d']:,}", f"Republicans {votes['r']:,}"]
+    parts = [f"Democrats&nbsp;{votes['d']:,}", f"Republicans&nbsp;{votes['r']:,}"]
     if votes.get("other"):
-        parts.append(f"other candidates {votes['other']:,}")
+        parts.append(f"other&nbsp;candidates&nbsp;{votes['other']:,}")
     reporting = []
     if result.get("reporting_pct") is not None and not certified:
         reporting.append(f"{result['reporting_pct']:g}% of the expected vote reported")
@@ -347,7 +347,7 @@ def build_votes_html(name: str, result: dict | None, cycle: int | None) -> str:
     progress = "" if certified else ", counted so far" if uncalled else " (provisional)"
     label = f"{cycle} House votes in {name}{progress}"
     note = f" {html.escape(result['note'])}" if result.get("note") else ""
-    return f'  <p class="votes">{label}: {" &middot; ".join(parts)}{tail}.{note}</p>\n'
+    return f'  <p class="votes">{label}: {"&nbsp;&middot; ".join(parts)}{tail}.{note}</p>\n'
 
 
 # The 2024 baseline replaced one House vote it should have left alone. Shown
@@ -427,7 +427,7 @@ def build_history_html(
     vote with the Sainte-Lagu&euml; method, a standard formula for turning votes into whole seats. Votes for
     other candidates are not included. Past results: U.S. House Clerk (2024) and the MIT Election Data and
     Science Lab (2016&ndash;2022).{footnote} See the <a href="/retrospective">retrospective map</a> of every
-    state, 2016&ndash;2024, and the <a href="/methodology">methodology</a>.</p>
+    state, <span class="nowrap">2016&ndash;2024</span>, and the <a href="/methodology">methodology</a>.</p>
 """
 
 
@@ -506,9 +506,11 @@ def build_html_page(
         published = f", published {_long_date(frozen_date)}," if frozen_date else ""
         under = (f"Under proportional representation (PR), with {'the seat' if seats == 1 else 'seats'} "
                  f"allocated in proportion to the {vote},")
-        if seats == 1 and not uncalled:
+        if seats == 1:
             lede_html = (
+                f"The {cycle} race for {name}&rsquo;s one U.S. House seat has not been called. " if uncalled else
                 f"In {cycle}, {name} elected {_one_seat_winner(ae)} to its one U.S. House seat ({word}). "
+            ) + (
                 f"{under} it would go to {_one_seat_winner(upr)}. The final projection{published} "
                 f"gave it to {_one_seat_winner(projected)}."
             )
@@ -548,7 +550,7 @@ def build_html_page(
     history_html = build_history_html(name, history, result, cycle)
     states_html = ""
     if all_states:
-        links = " &middot;\n    ".join(
+        links = "&nbsp;&middot;\n    ".join(
             f"<strong>{n}</strong>" if c == code else f'<a href="/state/{c.lower()}">{n}</a>'
             for c, n in all_states
         )
@@ -606,8 +608,10 @@ def build_html_page(
   .src {{ font-size: .82rem; color: var(--mut); margin: .6rem 0 0; }}
   .note {{ font-size: .9rem; color: var(--mut); margin-top: 2rem; }}
   .states p {{ font-size: .85rem; line-height: 1.9; color: var(--mut); margin: 0; }}
+  .states a, .states strong {{ white-space: nowrap; }}
   .states strong {{ color: var(--ink); }}
-  @media (max-width: 480px) {{ tbody th .mut {{ display: block; }} }}
+  @media (max-width: 480px) {{ tbody th .mut {{ display: block; }} tbody .mut {{ font-size: .72rem; }} }}
+  @media (min-width: 375px) and (max-width: 480px) {{ th, td {{ padding: .45rem .28rem; }} thead th {{ white-space: nowrap; }} }}
 </style>
 </head>
 <body>

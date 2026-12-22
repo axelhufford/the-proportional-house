@@ -124,6 +124,14 @@ def test_one_seat_state_reads_as_one_seat():
     assert "it would go to a Republican" in html and "gave it to a Democrat" in html
 
 
+def test_one_seat_race_not_yet_called_reads_as_one_seat():
+    res = {**result(uncalled=1, pr=(0, 1)), "as_elected": {"d_seats": 0, "r_seats": 0, "other_seats": 0, "uncalled_seats": 1}}
+    state = {**STATE, "seats": 1, "projected": {"d_seats": 0, "r_seats": 1}}
+    page = og.build_html_page(state, "", "2026-11-02", res, 2026)
+    assert "one U.S. House seat has not been called. Under" in page
+    assert "counted so far, it would go to a Republican" in page and "1-seat" not in page
+
+
 def test_state_page_pending():
     html = og.build_html_page(STATE, "2026-11-05", "2026-11-02", result("pending"), 2026)
     assert "No 2026 votes have been reported for New Jersey yet." in html
@@ -138,7 +146,7 @@ def votes(**over) -> dict:
 
 def test_certified_votes_link_the_states_own_results_with_the_address_escaped():
     html = og.build_votes_html("New Jersey", votes(), 2026)
-    assert '(as of Dec 8, 2026; <a href="https://example.gov/r?a=1&amp;b=2">official state results</a>)' in html
+    assert '(as of Dec&nbsp;8, 2026; <a href="https://example.gov/r?a=1&amp;b=2">official state results</a>)' in html
     # A state that reports no address gets no unlinked claim.
     assert "official" not in og.build_votes_html("New Jersey", votes(source_url=None), 2026)
 
@@ -198,7 +206,7 @@ def test_state_page_history_votes_and_links():
     html = og.build_html_page(STATE, "2026-11-05", "2026-11-02", res, 2026, history=history,
                               all_states=[("NJ", "New Jersey"), ("NY", "New York")])
     # Votes paragraph: real counts, reporting level, dated, sourced.
-    assert "Democrats 1,200,000 &middot; Republicans 900,000 (97.5% of the expected vote reported as of Nov 21, 2026" in html
+    assert "Democrats&nbsp;1,200,000&nbsp;&middot; Republicans&nbsp;900,000 (97.5% of the expected vote reported as of Nov&nbsp;21, 2026" in html
     assert '<a href="https://example.com/nj">AP count</a>' in html
     # History table, newest first; shares always sum to 100.0.
     assert html.index("2026 <span") < html.index(">2024<") < html.index(">2016<")

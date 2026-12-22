@@ -80,7 +80,7 @@ export function buildNationalCardSvg({ national, meta, viewMode, retroYear = 202
   const leftLabel = `AS ELECTED ${viewMode === 'retrospective' ? retroYear : 2024}`;
 
   const column = (x: number, label: string, s: { d_seats: number; r_seats: number }) => `
-  <text x="${x}" y="343" font-family="${SANS}" font-size="16" letter-spacing="1" fill="#5C5C5A">${label}</text>
+  <text x="${x}" y="343" font-family="${SANS}" font-size="20" letter-spacing="1" fill="#5C5C5A">${label}</text>
   <text x="${x}" y="393" font-family="${SANS}" font-size="42" font-weight="600"><tspan fill="#2166ac">D ${s.d_seats}</tspan><tspan fill="#5C5C5A" font-weight="400"> / </tspan><tspan fill="#b2182b">R ${s.r_seats}</tspan></text>`;
 
   // Explicit width and height: Firefox won't draw an SVG image without them.
