@@ -51,8 +51,10 @@ describe('buildExport', () => {
   });
 
   it('keeps the projection’s timestamp, polls and source out of a Sandbox JSON', () => {
-    const { content } = buildExport({ payload: PAYLOAD, viewMode: 'sandbox' }, 'json');
+    const payload = { ...PAYLOAD, meta: { ...PAYLOAD.meta, swing: -3.4 + 2.5 } };
+    const { content } = buildExport({ payload, viewMode: 'sandbox' }, 'json');
     const out = JSON.parse(content);
+    expect(out.swing).toBe(-0.9);
     expect(out).toMatchObject({ hypothetical: true, scenario: 'R+3.4', generic_ballot_margin: -3.4 });
     expect(content).not.toMatch(/generated_at|n_polls|Silver Bulletin|api_version|phase/);
   });

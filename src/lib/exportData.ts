@@ -47,6 +47,9 @@ function byCode(states: StateProjection[]): StateProjection[] {
   return states.slice().sort((a, b) => a.code.localeCompare(b.code));
 }
 
+/** Points to the three decimals the projection publishes, without float noise (-0.8999999…). */
+const points = (n: number) => Number(n.toFixed(3));
+
 const split = (s: { d_seats: number; r_seats: number }) => ({ D: s.d_seats, R: s.r_seats });
 
 /** The file behind the CSV / JSON buttons for the view on screen. */
@@ -130,9 +133,9 @@ export function buildExport({ payload, viewMode, retroYear = 2024 }: ExportView,
       description: 'A hypothetical scenario built by a reader in the Sandbox. Not the site’s projection and not an election result.',
       source: 'https://proportionalhouse.org/sandbox',
       method: meta.method,
-      generic_ballot_margin: meta.generic_ballot_margin,
+      generic_ballot_margin: points(meta.generic_ballot_margin),
       baseline_2024_margin: meta.baseline_2024_margin,
-      swing: meta.swing,
+      swing: points(meta.swing),
       national: {
         total_seats: national.seats,
         as_elected_2024: split(national.actual),
