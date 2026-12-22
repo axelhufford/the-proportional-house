@@ -14,6 +14,7 @@ import {
 import type { HistoryPoint } from '../lib/types';
 import { fmtMargin } from '../lib/format';
 import { METHOD_DESCRIPTIONS } from '../lib/methods';
+import { seatAxis } from '../lib/seatAxis';
 import { SegmentedControl } from './SegmentedControl';
 
 function fmtDate(iso: string): string {
@@ -125,11 +126,6 @@ interface Props {
   publishedOn?: string;
 }
 
-/** Gridline step that keeps the seat axis to a handful of round numbers. */
-function seatStep(range: number): number {
-  return range > 80 ? 20 : 10;
-}
-
 /**
  * Projected Democratic House seats over time — how the projection has moved as
  * polling updates. A method selector switches between Pure PR, MMD-3, MMD-5,
@@ -189,7 +185,7 @@ export function ProjectionHistoryChart({ points, height = 260, publishedOn }: Pr
 
   // Auto-scale the y-domain over whatever's visible (MMD/MMP land well off the
   // Pure-PR ~218 band), but always keep the 218 majority line in frame.
-  const { yMin, yMax, yTicks, low, high } = useMemo(() => {
+  const { axis, low, high } = useMemo(() => {
     const vals: number[] = [];
     for (const row of data) {
       for (const id of visibleIds) {
@@ -199,12 +195,7 @@ export function ProjectionHistoryChart({ points, height = 260, publishedOn }: Pr
     }
     const low = Math.min(...vals);
     const high = Math.max(...vals);
-    const step = seatStep(Math.max(218, high) - Math.min(218, low));
-    const yMin = Math.floor(Math.min(218, low) / step) * step;
-    const yMax = Math.ceil(Math.max(218, high) / step) * step;
-    const yTicks: number[] = [];
-    for (let v = yMin; v <= yMax; v += step) yTicks.push(v);
-    return { yMin, yMax, yTicks, low, high };
+    return { axis: seatAxis(low, high), low, high };
   }, [data, visibleIds]);
 
   // One label per month, at the month's first point (not the opening, partial
@@ -240,7 +231,7 @@ export function ProjectionHistoryChart({ points, height = 260, publishedOn }: Pr
                     className="inline-block w-3 h-0.5 rounded"
                     style={{ backgroundColor: s.color, opacity: faint ? 0.4 : 1 }}
                   />
-                  <span style={{ opacity: faint ? 0.6 : 1 }}>{s.label}{faint ? ' (reference)' : ''}</span>
+                  <span>{s.label}{faint ? ' (reference)' : ''}</span>
                 </span>
               );
             })}
@@ -276,8 +267,8 @@ export function ProjectionHistoryChart({ points, height = 260, publishedOn }: Pr
             minTickGap={16}
           />
           <YAxis
-            domain={[yMin, yMax]}
-            ticks={yTicks}
+            domain={[axis.min, axis.max]}
+            ticks={axis.ticks}
             tick={{ fontSize: 10, fill: '#57534e' }}
             stroke="#d6d3d1"
             tickLine={false}
@@ -327,7 +318,7 @@ export function ProjectionHistoryChart({ points, height = 260, publishedOn }: Pr
       <p className="mt-2 text-xs text-stone-500">
         {explainerFor(hovered ?? selection)}{' '}
         <Link to="/methodology#methods" className="underline hover:text-brand-navy">
-          What do MMD and MMP mean? →
+          What do MMD and MMP mean?&nbsp;→
         </Link>
       </p>
     </div>
