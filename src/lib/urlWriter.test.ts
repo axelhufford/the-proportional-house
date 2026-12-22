@@ -59,6 +59,15 @@ describe('UrlWriter', () => {
     expect(w.observe('/', false)).toBe(false);
   });
 
+  it('forgets its own addresses once the router reaches the newest, even if it skipped some', () => {
+    w.write('/sandbox?state=TX', true);
+    w.write('/sandbox', true);
+    w.write('/sandbox?state=TX', true);
+    expect(w.observe('/sandbox?state=TX', false)).toBe(true);
+    // A link to an address written earlier is someone else's move.
+    expect(w.observe('/sandbox', false)).toBe(false);
+  });
+
   it('drops a waiting update when the page moves elsewhere', () => {
     w.write('/sandbox?ballot=1', false);
     w.write('/sandbox?ballot=2', false);

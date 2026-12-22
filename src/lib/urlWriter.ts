@@ -70,7 +70,10 @@ export class UrlWriter {
   observe(url: string, isHistoryMove: boolean): boolean {
     const i = isHistoryMove ? -1 : this.own.indexOf(url);
     if (i >= 0) {
-      this.own.splice(0, i + 1);
+      // The router can skip addresses written in quick succession. Once it has
+      // reached the newest one there is nothing left to wait for; a leftover
+      // would later pass off someone else's move to that address as our own.
+      this.own = url === this.url ? [] : this.own.slice(i + 1);
       return true;
     }
     this.cancel();
