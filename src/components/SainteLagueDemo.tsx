@@ -203,7 +203,7 @@ function DemoInput({
         onBlur={() => onChange(String(value))}
         min={0}
         max={max}
-        className="mt-1 block w-full rounded border border-stone-300 px-2 py-1 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-stone-400"
+        className="mt-1 block w-full rounded border border-stone-300 px-2 py-1 text-sm tabular-nums focus:outline-none focus:border-brand-navy focus:ring-1 focus:ring-brand-navy"
       />
     </label>
   );

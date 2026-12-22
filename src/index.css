@@ -1,5 +1,45 @@
 @import "tailwindcss";
 
+/* Stand-ins shown until the web fonts arrive: system fonts scaled to the web
+ * fonts' widths and heights, so that paragraphs keep their line breaks and the
+ * page doesn't jump at the swap. The scales are the measured width of this
+ * site's own text in each pair of fonts. Safari ignores the height overrides. */
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 100 500;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto');
+  size-adjust: 106.4%;
+  ascent-override: 91.1%;
+  descent-override: 22.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 600 900;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold');
+  size-adjust: 101.5%;
+  ascent-override: 95.4%;
+  descent-override: 23.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Source Serif Fallback';
+  src: local('Georgia');
+  size-adjust: 107.5%;
+  ascent-override: 96.4%;
+  descent-override: 31.2%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Source Serif Fallback';
+  font-style: italic;
+  src: local('Georgia Italic'), local('Georgia-Italic');
+  size-adjust: 96.3%;
+  ascent-override: 107.6%;
+  descent-override: 34.8%;
+  line-gap-override: 0%;
+}
+
 @theme {
   --color-brand-navy: #1F2E4D;
   --color-brand-navy-mid: #5670A6;
@@ -10,8 +50,8 @@
   --color-rep: #b2182b;
   /* Tailwind's stone-500 is 4.1:1 on the cream background; this is 4.7:1. */
   --color-stone-500: #6f6862;
-  --font-serif: 'Source Serif 4 Variable', Georgia, serif;
-  --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Source Serif 4 Variable', 'Source Serif Fallback', Georgia, serif;
+  --font-sans: 'Inter Variable', 'Inter Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 :root {
@@ -27,8 +67,8 @@
   --text-tertiary: #888780;
 
   /* Fonts */
-  --font-serif: 'Source Serif 4 Variable', Georgia, serif;
-  --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Source Serif 4 Variable', 'Source Serif Fallback', Georgia, serif;
+  --font-sans: 'Inter Variable', 'Inter Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   font-family: var(--font-sans);
   color-scheme: light;
@@ -46,11 +86,20 @@ body {
 }
 
 /* Visible keyboard-focus ring for all focusable controls. Uses :focus-visible
- * so we don't ring on mouse clicks. Navy matches the brand. */
-:where(a, button, [role="button"], input, select, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
-  outline: 2px solid var(--brand-navy);
-  outline-offset: 2px;
-  border-radius: 2px;
+ * so we don't ring on mouse clicks. Navy matches the brand. In the base layer, so
+ * that a text field can replace it with its own ring (focus:outline-none). */
+@layer base {
+  :where(a, button, [role="button"], input, select, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid var(--brand-navy);
+    outline-offset: 2px;
+  }
+
+  /* Only breaks a word that is wider than the screen, as with large text. */
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: break-word;
+  }
 }
 
 /* SVG shapes don't render CSS outline reliably; use a thick navy stroke for
@@ -134,7 +183,8 @@ svg g[role="button"]:focus-visible > rect:first-child {
   header.bg-brand-cream {
     background: #fff;
   }
-  form[role="search"] {
+  form[role="search"],
+  nav:is([aria-label="Primary"], [aria-label="Footer"], [aria-label="Rankings sections"]) {
     display: none;
   }
   /* An open state panel is fixed, so it would cover every page. Print it once,

@@ -16,9 +16,19 @@
                font-weight: 200 900; font-display: swap; }
   @font-face { font-family: "Inter Variable"; src: url("/fonts/inter.woff2") format("woff2");
                font-weight: 100 900; font-display: swap; }
+  /* System fonts scaled to the web fonts' widths, so the text keeps its line breaks when those load.
+     The same numbers as in src/index.css. */
+  @font-face { font-family: "Inter Fallback"; font-weight: 100 500; size-adjust: 106.4%;
+               ascent-override: 91.1%; descent-override: 22.7%; line-gap-override: 0%;
+               src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Roboto"); }
+  @font-face { font-family: "Inter Fallback"; font-weight: 600 900; size-adjust: 101.5%;
+               ascent-override: 95.4%; descent-override: 23.8%; line-gap-override: 0%;
+               src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"); }
+  @font-face { font-family: "Source Serif Fallback"; size-adjust: 107.5%; ascent-override: 96.4%;
+               descent-override: 31.2%; line-gap-override: 0%; src: local("Georgia"); }
   :root { --navy:#1F2E4D; --cream:#F4EDE0; --d:#2166ac; --r:#b2182b; --ink:#3f3f46; --mut:#62626a;
-          --serif:"Source Serif 4 Variable", Georgia, "Times New Roman", serif; }
-  body { font-family: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+          --serif:"Source Serif 4 Variable", "Source Serif Fallback", Georgia, "Times New Roman", serif; }
+  body { font-family: "Inter Variable", "Inter Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
          background: var(--cream); color: var(--ink); margin: 0; line-height: 1.6;
          border-top: 4px solid var(--navy); }
   .skip { position: absolute; left: -999px; }
