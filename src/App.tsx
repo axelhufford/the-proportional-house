@@ -55,7 +55,8 @@ export default function App() {
   // layout without the footer's data line. Fetch it here
   // for those entry points; Home's own report still wins when it arrives.
   useEffect(() => {
-    if (HOME_ENTRY_PATHS.has(window.location.pathname.replace(/\/+$/, '') || '/')) return;
+    const path = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (HOME_ENTRY_PATHS.has(path) || path.startsWith('/embed/')) return; // embeds have no footer
     let alive = true;
     fetchJson<ProjectionPayload>('/data/projection.json')
       .then((p) => {

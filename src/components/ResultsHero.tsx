@@ -98,7 +98,7 @@ export function ResultsHero({ results }: Props) {
                   )}
                 </span>
               </div>
-              <p className="mt-2 text-[11px] uppercase tracking-wider text-stone-500">
+              <p className="mt-2 text-[11px] uppercase tracking-wide text-stone-500">
                 {cycle} votes, under proportional representation
               </p>
               <p className="mt-4 text-base sm:text-lg text-stone-800 leading-relaxed">
