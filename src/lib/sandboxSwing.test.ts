@@ -100,6 +100,25 @@ describe('buildSandboxPayload — threshold filtering', () => {
     expect(out.states[0].parties[0].seats + out.states[0].parties[1].seats).toBe(52);
   });
 
+  it('a party exactly at the threshold wins seats in every state, whatever the rounding', () => {
+    for (const share of [0.05, 0.06, 0.1]) {
+      for (let d = 0.3; d < 0.7; d += 0.013) {
+        for (const drawD of [0, 0.15, 0.5, 0.85, 1]) {
+          const payload: ProjectionPayload = {
+            ...FIXTURE,
+            states: FIXTURE.states.map((s) => ({
+              ...s,
+              projected: { ...s.projected, d_share: d, r_share: 1 - d },
+            })),
+          };
+          const party = { ...PRESET_MINORS.PROG, draw_from: { D: drawD, R: 1 - drawD } };
+          const out = buildSandboxPayload(payload, [{ party, national_share: share }], share);
+          for (const s of out.states) expect(s.parties[2].vote_share).toBeCloseTo(share, 6);
+        }
+      }
+    }
+  });
+
   it('threshold=0 lets a tiny party potentially win in a very large state', () => {
     const small: MinorPartySpec = { party: PRESET_MINORS.PROG, national_share: 0.02 };
     const out = buildSandboxPayload(FIXTURE, [small], 0);
@@ -128,6 +147,15 @@ describe('buildSandboxPayload — two minors', () => {
     expect(out.states[0].parties[1].vote_share).toBeCloseTo(0.303, 4);
     expect(out.states[0].parties[2].vote_share).toBeCloseTo(0.08, 5);
     expect(out.states[0].parties[3].vote_share).toBeCloseTo(0.1, 5);
+  });
+});
+
+describe('buildSandboxPayload — the same preset twice (from a link)', () => {
+  it('gives the second one its own id and name', () => {
+    const af: MinorPartySpec = { party: PRESET_MINORS.AF, national_share: 0.08 };
+    const out = buildSandboxPayload(FIXTURE, [af, af], 0.05);
+    expect(out.national.parties.map((p) => p.party.id)).toEqual(['D', 'R', 'AF', 'AF-2']);
+    expect(out.minors.map((p) => p.label)).toEqual(['America First', 'America First 2']);
   });
 });
 

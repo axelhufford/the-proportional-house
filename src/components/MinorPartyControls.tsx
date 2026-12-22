@@ -41,6 +41,8 @@ export interface MinorState {
 interface Props {
   slot: MinorSlot;
   state: MinorState;
+  /** Presets the other parties use; each preset can be picked once. */
+  taken: MinorPresetSelector[];
   onChange: (next: MinorState) => void;
   onRemove: () => void;
 }
@@ -88,7 +90,7 @@ function formatPercent(value: number): string {
   return `${(value * 100).toFixed(1)}%`;
 }
 
-export function MinorPartyControls({ slot, state, onChange, onRemove }: Props) {
+export function MinorPartyControls({ slot, state, taken, onChange, onRemove }: Props) {
   const isCustom = state.presetId === 'CUSTOM';
   const presetParty =
     state.presetId !== 'CUSTOM' ? PRESET_MINORS[state.presetId] : null;
@@ -137,8 +139,8 @@ export function MinorPartyControls({ slot, state, onChange, onRemove }: Props) {
           aria-label={`Preset for ${ordinal} party`}
           className="border border-stone-300 rounded px-2 py-1 text-sm bg-white"
         >
-          <option value="PROG">Progressive Left</option>
-          <option value="AF">America First</option>
+          <option value="PROG" disabled={taken.includes('PROG')}>Progressive Left</option>
+          <option value="AF" disabled={taken.includes('AF')}>America First</option>
           <option value="CUSTOM">Custom</option>
         </select>
         {isCustom && (

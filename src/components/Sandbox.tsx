@@ -11,6 +11,7 @@ import { fmtMargin, fmtSwing } from '../lib/format';
 import { methodNote } from '../lib/sandboxNotes';
 import { DEFAULT_HOUSE_SIZE, SANDBOX_BOUNDS } from '../lib/sandboxSwing';
 import { SANDBOX_SCENARIOS, scenarioHouseSize, type Scenario } from '../lib/scenarios';
+import { PRESET_MINORS, type PresetMinorId } from '../lib/parties';
 import { Term } from './Term';
 import {
   defaultMinorState,
@@ -49,6 +50,8 @@ interface Props {
   cubeRootHouseSize: number;
   onHouseSizeChange: (next: number) => void;
 }
+
+const PRESET_IDS = Object.keys(PRESET_MINORS) as PresetMinorId[];
 
 const MIN = -15;
 const MAX = 15;
@@ -99,11 +102,10 @@ export function Sandbox({
   onHouseSizeChange,
 }: Props) {
   const addMinor = () => {
-    // Defaults: slot 1 → Progressive Left, slot 2 → America First, slot 3
-    // → fully-customizable Custom party. Users can change preset via the
-    // dropdown.
-    const preset =
-      minors.length === 0 ? 'PROG' : minors.length === 1 ? 'AF' : 'CUSTOM';
+    // The first preset not in use yet (Progressive Left, then America First),
+    // then a Custom party. Users can change it via the dropdown.
+    const used = minors.map((m) => m.presetId);
+    const preset = PRESET_IDS.find((id) => !used.includes(id)) ?? 'CUSTOM';
     onMinorsChange([...minors, defaultMinorState(preset)]);
   };
   const updateMinor = (idx: number, next: MinorState) => {
@@ -214,8 +216,9 @@ export function Sandbox({
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-2 text-xs">
-          <span data-interactive-hint="" className="text-stone-500 uppercase tracking-wider self-center">Presets:</span>
+        {/* On phones the five buttons share one row, under their label. */}
+        <div className="mt-3 grid grid-cols-5 gap-1.5 text-xs sm:flex sm:flex-wrap sm:gap-2">
+          <span data-interactive-hint="" className="col-span-full text-stone-500 uppercase tracking-wider self-center">Presets:</span>
           {PRESETS.map((p) => {
             const active = Math.abs(p.value - genericBallot) < STEP / 2;
             return (
@@ -224,11 +227,12 @@ export function Sandbox({
                 type="button"
                 onClick={() => onChange(p.value)}
                 className={[
-                  'px-3 py-1.5 sm:px-2 sm:py-1 rounded border transition-colors',
+                  'py-1.5 sm:px-2 sm:py-1 rounded border transition-colors',
                   active
                     ? 'bg-brand-navy text-white border-brand-navy'
                     : 'border-stone-300 text-stone-700 hover:bg-stone-100',
                 ].join(' ')}
+                aria-pressed={active}
               >
                 {p.label}
               </button>
@@ -264,6 +268,7 @@ export function Sandbox({
                 key={m.id ?? i}
                 slot={(i + 1) as 1 | 2 | 3}
                 state={m}
+                taken={minors.filter((_, j) => j !== i).map((x) => x.presetId)}
                 onChange={(next) => updateMinor(i, next)}
                 onRemove={() => removeMinor(i)}
               />

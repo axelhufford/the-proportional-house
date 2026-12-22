@@ -79,8 +79,10 @@ function buildStateProjection(
   const normalized = rawTotal > 0 ? rawShares.map((s) => s / rawTotal) : rawShares.map(() => 0);
 
   // Step 4: threshold filter. Parties below the cutoff lose their share
-  // entirely; the remainder is renormalized so the total stays at 1.
-  const above = normalized.map((s) => (s >= threshold ? s : 0));
+  // entirely; the remainder is renormalized so the total stays at 1. A party
+  // exactly at the cutoff stays in: the arithmetic above can leave its 5% a hair
+  // under 0.05, in some states and not in others.
+  const above = normalized.map((s) => (s >= threshold - 1e-9 ? s : 0));
   const aboveTotal = above.reduce((s, v) => s + v, 0);
   const filtered = aboveTotal > 0 ? above.map((s) => s / aboveTotal) : above.map(() => 0);
 
@@ -186,6 +188,18 @@ export const SANDBOX_BOUNDS = {
 } as const;
 
 /**
+ * A link can hold the same preset party twice. The second gets a number, so
+ * the two can be told apart wherever parties are listed.
+ */
+function numberRepeats(minors: MinorPartySpec[]): MinorPartySpec[] {
+  return minors.map((m, i) => {
+    const n = 1 + minors.slice(0, i).filter((x) => x.party.id === m.party.id).length;
+    if (n === 1) return m;
+    return { ...m, party: { ...m.party, id: `${m.party.id}-${n}`, label: `${m.party.label} ${n}` } };
+  });
+}
+
+/**
  * Build a SandboxPayload from a two-party ProjectionPayload.
  *
  * When `minors` is empty, callers should generally skip building this
@@ -204,13 +218,14 @@ export const SANDBOX_BOUNDS = {
  */
 export function buildSandboxPayload(
   twoPartyPayload: ProjectionPayload,
-  minors: MinorPartySpec[],
+  minorSpecs: MinorPartySpec[],
   threshold: number,
   method: AllocationMethodKind = 'PR',
   houseSize: number = DEFAULT_HOUSE_SIZE,
   /** Optional MMD magnitude / MMP SMD-share overrides (for slider-dialed values). */
   params?: MethodParams,
 ): SandboxPayload {
+  const minors = numberRepeats(minorSpecs);
   const clampedThreshold = Math.max(0, Math.min(0.1, threshold));
 
   // When House size deviates from 435, reapportion seats via the same
