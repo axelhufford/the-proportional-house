@@ -65,6 +65,14 @@ describe('results wording at each stage', () => {
     expect(t).toContain(gain > 0 ? `+${gain} R / −${gain} D` : `+${-gain} D / −${-gain} R`);
   });
 
+  it('lists the scorecard’s states by name, not by postal code', () => {
+    const names = shipped.states.map((s) => s.name).sort((x, y) => x.localeCompare(y));
+    const t = text(<ProjectionScorecard results={at('certified')} />);
+    const at50 = names.map((n) => t.indexOf(`${n}${(shipped.states.find((s) => s.name === n)!.final_projection!.d_share * 100).toFixed(1)}%`));
+    expect(at50.every((i) => i > 0)).toBe(true);
+    expect(at50).toEqual([...at50].sort((x, y) => x - y));
+  });
+
   it('once every state certifies, drops "provisional" altogether', () => {
     const t = page(at('certified'));
     expect(t).not.toMatch(/provisional|so far/i);

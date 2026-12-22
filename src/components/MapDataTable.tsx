@@ -13,8 +13,9 @@ interface Props extends MapContext {
 
 /** "Democratic 37, Republican 15, Progressive Left 5", leaving out extras with no seats. */
 function spell(d: number, r: number, extras: [label: string, seats: number][] = []): string {
-  return [`Democratic ${d}`, `Republican ${r}`]
-    .concat(extras.filter(([, n]) => n > 0).map(([label, n]) => `${label} ${n}`))
+  // Each count stays with its party when a narrow column wraps (the page without JavaScript).
+  return [`Democratic\u00a0${d}`, `Republican\u00a0${r}`]
+    .concat(extras.filter(([, n]) => n > 0).map(([label, n]) => `${label}\u00a0${n}`))
     .join(', ');
 }
 
@@ -68,7 +69,7 @@ export function MapDataTable({ states, colorMode, results, sandboxPayload, retro
           </tr>
         </thead>
         <tbody>
-          {states.map((s) => {
+          {states.slice().sort((a, b) => a.name.localeCompare(b.name)).map((s) => {
             const sb = scenario.get(s.fips);
             const el = s.result?.as_elected;
             const counted = !s.result || isReporting(s);

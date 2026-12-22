@@ -80,16 +80,16 @@ export function ProjectionScorecard({ results }: Props) {
           <summary className="cursor-pointer font-medium text-brand-navy rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy">
             State by state{reporting.length < 50 && ` (${reporting.length} of 50 reporting)`}
           </summary>
-          <ScrollArea label="Projection and result by state" className="mt-2">
+          <ScrollArea label="Projection and result by state" className="mt-2 max-sm:-mr-3">
             {/* Sized so that both PR columns fit across a phone without scrolling. */}
             <table className="w-full text-[11px] sm:text-xs tabular-nums">
               <thead>
                 <tr className="text-left text-stone-500 border-b border-stone-200">
-                  <th scope="col" className="py-1 pr-2 sm:pr-3 font-medium">State</th>
-                  <th scope="col" className="py-1 pr-2 sm:pr-3 font-medium">Projected D share</th>
-                  <th scope="col" className="py-1 pr-2 sm:pr-3 font-medium">{meta.cycle} D share</th>
-                  <th scope="col" className="py-1 pr-2 sm:pr-3 font-medium">Projected PR</th>
-                  <th scope="col" className="py-1 pr-2 sm:pr-3 font-medium">{meta.cycle} PR</th>
+                  <th scope="col" className="py-1 pr-1.5 sm:pr-3 font-medium">State</th>
+                  <th scope="col" className="py-1 pr-1.5 sm:pr-3 font-medium">Projected D share</th>
+                  <th scope="col" className="py-1 pr-1.5 sm:pr-3 font-medium">{meta.cycle} D share</th>
+                  <th scope="col" className="py-1 pr-1.5 sm:pr-3 font-medium">Projected PR</th>
+                  <th scope="col" className="py-1 pr-1.5 sm:pr-3 font-medium">{meta.cycle} PR</th>
                   <th scope="col" className="max-sm:hidden py-1 font-medium">Status</th>
                 </tr>
               </thead>
@@ -98,16 +98,16 @@ export function ProjectionScorecard({ results }: Props) {
                   const fp = s.final_projection!;
                   return (
                     <tr key={s.code} className="border-b border-stone-100">
-                      <th scope="row" className="py-1 pr-2 sm:pr-3 font-medium text-stone-800 text-left">
+                      <th scope="row" className="py-1 pr-1.5 sm:pr-3 font-medium text-stone-800 text-left">
                         {s.name}
                         {s.status !== 'certified' && (
                           <span className="sm:hidden block font-normal text-stone-500">{s.status}</span>
                         )}
                       </th>
-                      <td className="py-1 pr-2 sm:pr-3">{(fp.d_share * 100).toFixed(1)}%</td>
-                      <td className="py-1 pr-2 sm:pr-3">{(s.two_party_share!.d_share * 100).toFixed(1)}%</td>
-                      <td className="py-1 pr-2 sm:pr-3 whitespace-nowrap">D {fp.d_seats} / R {fp.r_seats}</td>
-                      <td className="py-1 pr-2 sm:pr-3 whitespace-nowrap">D {s.under_pr!.d_seats} / R {s.under_pr!.r_seats}</td>
+                      <td className="py-1 pr-1.5 sm:pr-3">{(fp.d_share * 100).toFixed(1)}%</td>
+                      <td className="py-1 pr-1.5 sm:pr-3">{(s.two_party_share!.d_share * 100).toFixed(1)}%</td>
+                      <td className="py-1 pr-1.5 sm:pr-3 whitespace-nowrap">D {fp.d_seats} / R {fp.r_seats}</td>
+                      <td className="py-1 pr-1.5 sm:pr-3 whitespace-nowrap">D {s.under_pr!.d_seats} / R {s.under_pr!.r_seats}</td>
                       <td className="max-sm:hidden py-1 text-stone-500">
                         {s.status}
                         {/* NBC's figure tops out near 100% long before certification. */}
