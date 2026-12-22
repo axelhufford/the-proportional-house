@@ -230,6 +230,12 @@ export function StateDetailContent({
       ? `Under PR (${retroYear} vote)`
       : `Projected under ${methodLabel}`;
   const dGain = projectedD - actualBaseD;
+  // Next to a 2026 result, 2024 is only context: a clause under the shares is
+  // enough to say that they aren't the House votes as cast.
+  const baselineNote =
+    result && state.imputed_district_ids?.length
+      ? ` The 2024 shares use the presidential vote in ${new Intl.ListFormat('en-US').format(state.imputed_district_ids)}.`
+      : '';
 
   // This state's live chamber slice. Only meaningful on the Current view: in
   // Retrospective the panel describes a past cycle, and in Sandbox the
@@ -400,12 +406,12 @@ export function StateDetailContent({
           </div>
         )}
 
-        {(state.imputed_district_count ?? 0) > 0 && (
+        {!result && (state.imputed_district_count ?? 0) > 0 && (
           <div className="text-sm border border-blue-200 bg-blue-50 text-blue-900 rounded-md px-3 py-2">
             <strong>
               {state.imputed_district_count === 1 ? '1 district' : `${state.imputed_district_count} districts`} adjusted.
             </strong>{' '}
-            The 2024 baseline uses the 2024 presidential vote in place of the House vote in{' '}
+            {isRetro ? 'The 2024 vote shares here use' : 'The 2024 baseline uses'} the 2024 presidential vote in place of the House vote in{' '}
             {state.imputed_district_ids?.length
               ? new Intl.ListFormat('en-US').format(state.imputed_district_ids)
               : 'part of this state'}
@@ -507,7 +513,7 @@ export function StateDetailContent({
                 {minors.map((m, i) => (
                   <span key={m.party.id}>
                     {i > 0 && ' · '}
-                    <span className="font-medium" style={{ color: readableTextColor(m.party.color) }}>
+                    <span className="font-medium [overflow-wrap:anywhere]" style={{ color: readableTextColor(m.party.color) }}>
                       {m.party.label} {m.seats} seat{m.seats === 1 ? '' : 's'}
                     </span>
                   </span>
@@ -526,7 +532,15 @@ export function StateDetailContent({
                 {dGain > 0 ? `gains ${dGain} D seat${Math.abs(dGain) === 1 ? '' : 's'}`
                            : `gains ${Math.abs(dGain)} R seat${Math.abs(dGain) === 1 ? '' : 's'}`}
               </span>{' '}
-              relative to {result ? 'the delegation voters elected' : isRetro ? `its actual ${retroYear} result` : 'the 2024 result'}.
+              relative to{' '}
+              {result
+                ? 'the delegation voters elected'
+                : isRetro
+                  ? `its actual ${retroYear} result`
+                  : houseExpanded
+                    ? `the 2024 result scaled to ${seatCount(effectiveSeats)}`
+                    : 'the 2024 result'}
+              .
             </div>
           )
         )}
@@ -534,7 +548,7 @@ export function StateDetailContent({
         <Section title="Vote share">
           <div className={isRetro ? 'text-sm' : 'grid grid-cols-2 gap-3 text-sm'}>
             <ShareBlock
-              heading={isRetro ? `${retroYear} two-party vote` : '2024 baseline'}
+              heading={isRetro ? `${retroYear} two-party vote` : result ? '2024 two-party vote' : '2024 baseline'}
               d={state.baseline_2024.d_share}
               r={state.baseline_2024.r_share}
             />
@@ -545,7 +559,7 @@ export function StateDetailContent({
                 <div className="mt-1 space-y-0.5">
                   {sandboxState!.parties.map((p) => (
                     <div key={p.party.id} className="tabular-nums">
-                      <span className="font-medium" style={{ color: readableTextColor(p.party.color) }}>
+                      <span className="font-medium [overflow-wrap:anywhere]" style={{ color: readableTextColor(p.party.color) }}>
                         {displayName(p.party)}
                       </span>{' '}
                       <span className="text-stone-700">
@@ -578,7 +592,7 @@ export function StateDetailContent({
                 return <>Seats follow the {retroYear} two-party vote.</>;
               }
               if (result) {
-                return <>Seats follow the {resultCycle} two-party vote{uncalledHere ? ' counted so far' : ''}.</>;
+                return <>Seats follow the {resultCycle} two-party vote{uncalledHere ? ' counted so far' : ''}.{baselineNote}</>;
               }
               const stateSwing = state.state_swing_applied ?? meta.swing;
               const elasticity = state.state_elasticity ?? 1.0;
@@ -620,11 +634,11 @@ export function StateDetailContent({
                     <tr key={row.divisor} className="border-t border-stone-100">
                       <th scope="row" className="py-1 pr-3 font-normal text-left text-stone-500">{row.divisor}</th>
                       <td className={`py-1 pr-3 ${row.d_wins ? 'font-semibold text-dem' : 'text-stone-500'}`}>
-                        {row.d_quotient.toFixed(0)}
+                        {Math.round(row.d_quotient).toLocaleString('en-US')}
                         {row.d_wins && ' ✓'}
                       </td>
                       <td className={`py-1 pr-3 ${row.r_wins ? 'font-semibold text-rep' : 'text-stone-500'}`}>
-                        {row.r_quotient.toFixed(0)}
+                        {Math.round(row.r_quotient).toLocaleString('en-US')}
                         {row.r_wins && ' ✓'}
                       </td>
                     </tr>
@@ -632,7 +646,8 @@ export function StateDetailContent({
                 </tbody>
               </table>
               <div className="text-xs text-stone-500 mt-2">
-                Top {effectiveSeats} quotients win seats. ✓ marks seat-winning quotients.
+                The two parties’ votes, scaled to add up to 1 million, are divided by 1, 3, 5 and so on.
+                Each of the {effectiveSeats} largest results (✓) wins a seat.
               </div>
             </div>
           </details>
@@ -736,7 +751,8 @@ function Comparison({
   return (
     <div>
       <h3 className="text-xs uppercase tracking-wider text-stone-500 font-medium mb-2">{label}</h3>
-      <div className="grid grid-cols-2 gap-3">
+      {/* items-end: one heading may wrap ("…, scaled to 35 seats"); the numbers stay level. */}
+      <div className="grid grid-cols-2 items-end gap-3">
         <SeatStrip heading={left.heading} parties={toParties(left.d, left.r)} />
         <SeatStrip heading={right.heading} parties={toParties(right.d, right.r)} />
       </div>

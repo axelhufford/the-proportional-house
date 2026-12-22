@@ -68,6 +68,9 @@ export function resultsToProjectionPayload(
         r_seats: s.under_pr.r_seats,
       },
       baseline_distortion_warning: s.baseline_distortion_warning,
+      // Marks the 2024 shares above, not the 2026 vote.
+      imputed_district_count: b?.imputed_district_count,
+      imputed_district_ids: b?.imputed_district_ids,
       result: s,
     });
   }

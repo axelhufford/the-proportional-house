@@ -18,7 +18,7 @@ export function StateRetroHistory({ points }: { points: StateRetroPoint[] }) {
         {points.map((p) => {
           const toward = p.d_gain > 0 ? 'D' : p.d_gain < 0 ? 'R' : null;
           const color = p.d_gain > 0 ? PARTY_D.color : p.d_gain < 0 ? PARTY_R.color : '#a8a29e';
-          const label = toward ? `+${Math.abs(p.d_gain)} ${toward}` : '—';
+          const label = toward ? `+${Math.abs(p.d_gain)} ${toward}` : '±0';
           const barH = Math.round((Math.abs(p.d_gain) / maxAbs) * 28);
           return (
             <div
