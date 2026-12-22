@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { geoAlbersUsa, geoPath } from 'd3-geo';
 import { feature, merge } from 'topojson-client';
 import type { FeatureCollection, Geometry } from 'geojson';
@@ -8,6 +9,7 @@ import { distortionColor } from '../lib/colors';
 import { fetchJson } from '../lib/fetchJson';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { ROUTE_META, datasetSchema } from '../lib/routeMeta';
+import { PageLoadError, PageLoading } from '../lib/pageStatus';
 import type { SenatePayload, SenateState } from '../lib/types';
 
 const OVER_COLOR = '#5e3c99'; // purple — overrepresented (small states)
@@ -30,7 +32,7 @@ export function Senate() {
 
   const [data, setData] = useState<SenatePayload | null>(null);
   const [topology, setTopology] = useState<Topology | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
   const [n, setN] = useState<number | null>(null); // # of smallest states selected
 
   useEffect(() => {
@@ -39,7 +41,10 @@ export function Senate() {
         setData(d);
         setN(d.majority.states_needed); // open at the majority threshold
       })
-      .catch((e) => setError(String(e)));
+      .catch((e) => {
+        console.error(e);
+        setError(true);
+      });
     fetchJson<Topology>('/data/states-10m.json').then(setTopology).catch(() => null);
   }, []);
 
@@ -48,16 +53,8 @@ export function Senate() {
     [data],
   );
 
-  if (error) {
-    return (
-      <div className="max-w-3xl mx-auto px-4 py-12">
-        <p className="text-red-700">Couldn’t load the Senate data. {error}</p>
-      </div>
-    );
-  }
-  if (!data || n == null) {
-    return <div className="max-w-5xl mx-auto px-4 py-12 text-stone-500">Loading…</div>;
-  }
+  if (error) return <PageLoadError />;
+  if (!data || n == null) return <PageLoading />;
 
   const selected = sortedAsc.slice(0, n);
   const selectedCodes = new Set(selected.map((s) => s.code));
@@ -80,14 +77,13 @@ export function Senate() {
           The Senate’s malapportionment
         </h1>
         <p className="mt-3 text-stone-600 leading-relaxed">
-          The House and the Electoral College distort through <em>winner-take-all</em>. The Senate distorts a
-          different way: every state gets two senators regardless of population — so a{' '}
-          <strong>{stateName(data.meta.most_overrepresented)}</strong> voter has about{' '}
-          <strong>{data.meta.ratio_extremes}×</strong> the Senate representation of a{' '}
-          {stateName(data.meta.most_underrepresented)} voter. The starkest version: the{' '}
-          <strong>{data.majority.states_needed} smallest states</strong> hold just{' '}
-          <strong>{(data.majority.population_share * 100).toFixed(0)}%</strong> of the population, yet their{' '}
-          {data.majority.senators} senators are a Senate majority.
+          Every state elects two senators, whatever its population. A resident of{' '}
+          <strong>{stateName(data.meta.most_overrepresented)}</strong> has about{' '}
+          <strong>{data.meta.ratio_extremes}×</strong> the Senate representation of a resident of{' '}
+          {stateName(data.meta.most_underrepresented)}. The{' '}
+          <strong>{data.majority.states_needed} smallest states</strong> have{' '}
+          <strong>{(data.majority.population_share * 100).toFixed(0)}%</strong> of the population and elect{' '}
+          {data.majority.senators} senators, a majority.
         </p>
       </header>
 
@@ -96,7 +92,7 @@ export function Senate() {
         <div className="mt-8 bg-white rounded-xl border border-stone-200 shadow-sm p-4 sm:p-6">
           <h2 className="font-serif text-xl text-brand-navy">Build a Senate majority from the smallest states</h2>
           <p className="text-xs text-stone-500 mt-0.5">
-            Add states from least to most populous and watch how few people it takes to control 51 of 100 seats.
+            Add states from least to most populous and see what share of the population elects 51 of 100 senators.
           </p>
 
           <div className="mt-4 flex flex-col sm:flex-row sm:items-center gap-5">
@@ -145,13 +141,12 @@ export function Senate() {
           >
             {isMajority ? (
               <>
-                The <strong>{n} smallest states</strong> — {cumSenators} senators — would control the Senate with
-                just <strong>{(cumShare * 100).toFixed(1)}%</strong> of the population. About 1 in{' '}
-                {Math.round(1 / cumShare)} Americans live there.
+                The <strong>{n} smallest states</strong> elect {cumSenators} of 100 senators, a majority, with{' '}
+                <strong>{(cumShare * 100).toFixed(1)}%</strong> of the population.
               </>
             ) : (
               <>
-                {cumSenators} senators, {(cumShare * 100).toFixed(1)}% of the population — add{' '}
+                {cumSenators} senators, {(cumShare * 100).toFixed(1)}% of the population. Add{' '}
                 {Math.ceil((51 - cumSenators) / 2)} more {Math.ceil((51 - cumSenators) / 2) === 1 ? 'state' : 'states'} to
                 reach a 51-seat majority.
               </>
@@ -169,7 +164,7 @@ export function Senate() {
               <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: UNDER_COLOR }} /> underrepresented (large states)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm border-2 border-brand-navy bg-white" /> in your selected majority
+              <span className="w-3 h-3 rounded-sm border-2 border-brand-navy bg-white" /> in your selection
             </span>
           </div>
         </div>
@@ -178,7 +173,7 @@ export function Senate() {
       {/* Rankings */}
       <Reveal>
         <div className="mt-4 bg-white rounded-xl border border-stone-200 shadow-sm p-4 sm:p-6">
-          <h2 className="font-serif text-xl text-brand-navy">Whose vote counts most</h2>
+          <h2 className="font-serif text-xl text-brand-navy">Most and least represented states</h2>
           <p className="text-xs text-stone-500 mt-0.5">
             Senate representation per person, relative to the national average (1 senator per{' '}
             {fmt(data.meta.national_people_per_senator)} people).
@@ -227,7 +222,7 @@ export function Senate() {
               <em>Wesberry v. Sanders</em> (1964) districts within a state must have roughly equal populations.
               What remains comes from rounding to whole seats and the one-seat minimum for every state. The
               House’s bigger distortion is winner-take-all districts, which is what{' '}
-              <a href="/" className="underline">the rest of this site</a> measures.
+              <Link to="/" className="underline">the rest of this site</Link> measures.
             </p>
           </div>
         </section>
@@ -236,9 +231,9 @@ export function Senate() {
       <footer className="mt-6 text-xs text-stone-500 leading-relaxed max-w-3xl">
         <p>
           Source: {data.meta.source}. Populations are the {data.meta.census_year} Census resident counts. The
-          District of Columbia and Puerto Rico have no senators and are excluded. This shows the structural cost
-          of equal state representation — not a proportional-representation reform; changing it would require a
-          constitutional amendment (which is why the rest of this site focuses on the House).
+          District of Columbia and Puerto Rico have no senators and are left out. This page measures equal state
+          representation, which is separate from proportional representation. Changing it would require amending the
+          Constitution.
         </p>
       </footer>
 
@@ -249,7 +244,7 @@ export function Senate() {
             datasetSchema({
               name: 'U.S. Senate malapportionment by state',
               description:
-                'State-by-state U.S. Senate representation per person — population, people per senator, and representation relative to the national average — quantifying the structural cost of equal per-state representation.',
+                'U.S. Senate representation per person by state: population, people per senator, and representation relative to the national average.',
               canonicalPath: '/senate',
               dataPath: '/data/senate.json',
             }),
@@ -312,12 +307,12 @@ function SenateMap({
               fill={fill}
               stroke="#fff"
               strokeWidth={0.75}
-              className="cursor-pointer"
               onMouseEnter={() => setHover(f.properties.name)}
               onMouseLeave={() => setHover(null)}
               onFocus={() => setHover(f.properties.name)}
               onBlur={() => setHover(null)}
               tabIndex={st ? 0 : -1}
+              role={st ? 'img' : undefined}
               aria-label={
                 st
                   ? `${st.name}: ${st.representation_index}× the national-average Senate representation, ${fmt(st.people_per_senator)} people per senator`
@@ -384,19 +379,26 @@ function RepTable({ title, states, color }: { title: string; states: SenateState
   return (
     <div>
       <h3 className="text-sm font-semibold text-stone-900 flex items-center gap-2">
-        <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: color }} />
+        <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: color }} aria-hidden="true" />
         {title}
       </h3>
       <table className="w-full mt-2 text-sm">
+        <thead>
+          <tr className="text-left text-xs text-stone-500 border-b border-stone-200">
+            <th scope="col" className="py-1.5 pr-2 font-medium align-bottom">State</th>
+            <th scope="col" className="py-1.5 px-2 font-medium text-right align-bottom">Compared with average</th>
+            <th scope="col" className="py-1.5 pl-2 font-medium text-right align-bottom">People per senator</th>
+          </tr>
+        </thead>
         <tbody>
           {states.map((s) => (
             <tr key={s.code} className="border-b border-stone-100">
-              <td className="py-1.5 pr-2 text-stone-800">{s.name}</td>
+              <th scope="row" className="py-1.5 pr-2 text-left font-normal text-stone-800">{s.name}</th>
               <td className="py-1.5 px-2 text-right tabular-nums font-semibold text-stone-900">
                 {s.representation_index}×
               </td>
               <td className="py-1.5 pl-2 text-right tabular-nums text-stone-500">
-                {fmt(s.people_per_senator)}/sen
+                {fmt(s.people_per_senator)}
               </td>
             </tr>
           ))}

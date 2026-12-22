@@ -7,23 +7,27 @@ import { Reveal } from '../components/Reveal';
 import { fetchJson } from '../lib/fetchJson';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { ROUTE_META, datasetSchema } from '../lib/routeMeta';
+import { PageLoadError, PageLoading } from '../lib/pageStatus';
 import type { CircuitsGroup, CircuitsPayload } from '../lib/types';
 
 type CircuitView = 'current' | 'rebalanced';
 
-// 13-color qualitative palette (distinct enough for adjacent circuits).
+// 13-color qualitative palette; circuits that touch need colors that differ clearly.
 const PALETTE = [
   '#4e79a7', '#f28e2b', '#59a14f', '#e15759', '#76b7b2', '#edc948', '#b07aa1',
-  '#ff9da7', '#9c755f', '#86bcb6', '#d37295', '#a0cbe8', '#8cd17d',
+  '#ff9da7', '#9c755f', '#4b5563', '#d37295', '#a0cbe8', '#8cd17d',
 ];
 const DC_COLOR = '#9aa0a6'; // neutral gray — the D.C. Circuit is the special case
 
 const fmt = (n: number) => n.toLocaleString('en-US');
-const fmtM = (n: number) => `${(n / 1e6).toFixed(1)}M`;
+/** "2026-06-04" → "June 4, 2026" (a calendar date, so read and shown in UTC). */
+const fmtDay = (day: string) =>
+  new Date(day).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const fmtM = (n: number) => `${(n / 1e6).toFixed(1)} million`;
 
 function ViewToggle({ value, onChange }: { value: CircuitView; onChange: (v: CircuitView) => void }) {
   return (
-    <div className="inline-flex rounded-md border border-stone-200 overflow-hidden text-xs" role="group" aria-label="Current or rebalanced circuits">
+    <div className="inline-flex shrink-0 rounded-md border border-stone-200 overflow-hidden text-xs whitespace-nowrap" role="group" aria-label="Current or rebalanced circuits">
       {(['current', 'rebalanced'] as const).map((v) => (
         <button
           key={v}
@@ -57,28 +61,25 @@ export function Circuits() {
 
   const [data, setData] = useState<CircuitsPayload | null>(null);
   const [topology, setTopology] = useState<Topology | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
   const [view, setView] = useState<CircuitView>('current');
   const [showSeniors, setShowSeniors] = useState(false);
 
   useEffect(() => {
-    fetchJson<CircuitsPayload>('/data/circuits.json').then(setData).catch((e) => setError(String(e)));
+    fetchJson<CircuitsPayload>('/data/circuits.json')
+      .then(setData)
+      .catch((e) => {
+        console.error(e);
+        setError(true);
+      });
     fetchJson<Topology>('/data/states-10m.json').then(setTopology).catch(() => null);
   }, []);
 
   const group = data ? data[view] : null;
   const colors = useMemo(() => (group ? colorMap(group) : {}), [group]);
 
-  if (error) {
-    return (
-      <div className="max-w-3xl mx-auto px-4 py-12">
-        <p className="text-red-700">Couldn’t load the circuits data. {error}</p>
-      </div>
-    );
-  }
-  if (!data || !group) {
-    return <div className="max-w-5xl mx-auto px-4 py-12 text-stone-500">Loading…</div>;
-  }
+  if (error) return <PageLoadError />;
+  if (!data || !group) return <PageLoading />;
 
   const cur = data.current.disparity;
   const reb = data.rebalanced.disparity;
@@ -92,27 +93,27 @@ export function Circuits() {
           The federal circuit map
         </h1>
         <p className="mt-3 text-stone-600 leading-relaxed">
-          The U.S. Courts of Appeals are carved into circuits of wildly unequal size. The{' '}
-          <strong>{cur.max.label}</strong> covers <strong>{fmtM(cur.max.population)}</strong> people — about 1 in 5
-          Americans — while the <strong>{cur.min.label}</strong> covers {fmtM(cur.min.population)}, a{' '}
-          <strong>{cur.ratio}×</strong> gap (the decades-old “split the 9th” debate). Toggle to a{' '}
-          <strong>rebalanced</strong> redraw — same idea, drawn for far more equal population — and the gap falls to{' '}
-          <strong>{reb.ratio}×</strong>, with judges reassigned so workload per judge evens out too. A circuit’s real
-          load is <em>caseload</em>, not population, so treat this as a structural curiosity, not a proposal.
+          The U.S. Courts of Appeals are divided into circuits of very different sizes. The{' '}
+          <strong>{cur.max.label}</strong> covers <strong>{fmtM(cur.max.population)}</strong> people, about 1 in 5
+          Americans. The <strong>{cur.min.label}</strong> covers {fmtM(cur.min.population)}, a{' '}
+          <strong>{cur.ratio}×</strong> gap (leaving out the D.C. Circuit, which mostly hears federal-government
+          cases). A <strong>rebalanced</strong> example cuts the gap to <strong>{reb.ratio}×</strong> and evens out the
+          number of people per judge. A circuit’s workload depends on its cases, not its population, so this is an
+          illustration, not a proposal.
         </p>
       </header>
 
       <Reveal>
         <div className="mt-8 bg-white rounded-xl border border-stone-200 shadow-sm p-4 sm:p-6">
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-3">
             <div>
               <h2 className="font-serif text-xl text-brand-navy">
                 {view === 'current' ? 'Today’s circuits' : 'A rebalanced map'}
               </h2>
               <p className="text-xs text-stone-500 mt-0.5">
                 {view === 'current'
-                  ? 'Each state colored by its circuit. The 9th (the entire West) dwarfs the rest.'
-                  : 'One illustrative redraw into contiguous, more population-equal circuits (no circuit bigger than California).'}
+                  ? 'Each state is colored by its circuit. The 9th covers nine western states and has by far the most people.'
+                  : 'One illustrative redraw into contiguous circuits with more equal populations. None has more people than California, which is its own circuit.'}
               </p>
             </div>
             <ViewToggle value={view} onChange={setView} />
@@ -124,11 +125,11 @@ export function Circuits() {
 
       <Reveal>
         <div className="mt-4 bg-white rounded-xl border border-stone-200 shadow-sm p-4 sm:p-6">
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-3">
             <h2 className="font-serif text-xl text-brand-navy">
               {view === 'current' ? 'Today’s circuits, by the numbers' : 'The rebalanced circuits'}
             </h2>
-            <div className="inline-flex rounded-md border border-stone-200 overflow-hidden text-xs" role="group" aria-label="Count active judges only, or include senior judges">
+            <div className="inline-flex shrink-0 rounded-md border border-stone-200 overflow-hidden text-xs whitespace-nowrap" role="group" aria-label="Count active judges only, or include senior judges">
               {(['active', 'senior'] as const).map((v) => {
                 const on = (v === 'senior') === showSeniors;
                 return (
@@ -146,18 +147,19 @@ export function Circuits() {
           </div>
           {showSeniors && (
             <p className="text-xs text-stone-500 mt-1">
-              Adding the {data.meta.total_senior_judges} senior circuit judges (semi-retired, still hearing cases) as of{' '}
-              {data.meta.senior_judges_as_of}. Seniors carry reduced caseloads, so this is an optimistic floor.
+              Includes the {data.meta.total_senior_judges} senior circuit judges (semi-retired, still hearing cases) as of{' '}
+              {fmtDay(data.meta.senior_judges_as_of)}. They carry reduced caseloads, so these figures make each judge’s
+              share look smaller than it is.
             </p>
           )}
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-stone-500 border-b border-stone-200">
-                  <th className="py-1.5 pr-3 font-medium">Circuit</th>
-                  <th className="py-1.5 px-2 font-medium text-right">Population</th>
-                  <th className="py-1.5 px-2 font-medium text-right">{showSeniors ? 'Judges (active + senior)' : 'Active judges'}</th>
-                  <th className="py-1.5 pl-2 font-medium text-right">People / judge</th>
+                  <th scope="col" className="py-1.5 pr-3 font-medium align-bottom">Circuit</th>
+                  <th scope="col" className="py-1.5 px-2 font-medium text-right align-bottom">Population</th>
+                  <th scope="col" className="py-1.5 px-2 font-medium text-right align-bottom">{showSeniors ? 'Judges (active + senior)' : 'Active judges'}</th>
+                  <th scope="col" className="py-1.5 pl-2 font-medium text-right align-bottom">People per judge</th>
                 </tr>
               </thead>
               <tbody>
@@ -167,13 +169,13 @@ export function Circuits() {
                   const ppj = judges > 0 ? Math.round(c.population / judges) : null;
                   return (
                     <tr key={c.id} className="border-b border-stone-100">
-                      <td className="py-1.5 pr-3">
+                      <th scope="row" className="py-1.5 pr-3 text-left font-normal">
                         <span className="inline-flex items-center gap-2">
                           <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: colors[c.id] }} />
                           <span className="text-stone-800">{c.label}</span>
                         </span>
                         <span className="block text-[11px] text-stone-500 ml-[18px]">{c.states.join(' · ')}</span>
-                      </td>
+                      </th>
                       <td className="py-1.5 px-2 text-right tabular-nums text-stone-700">{fmt(c.population)}</td>
                       <td className="py-1.5 px-2 text-right tabular-nums text-stone-700">
                         {judges}
@@ -181,7 +183,7 @@ export function Circuits() {
                       </td>
                       <td className="py-1.5 pl-2 text-right tabular-nums text-stone-700">
                         {ppj ? fmt(ppj) : '—'}
-                        {isDC && <span className="block text-[11px] text-stone-500">federal-gov docket</span>}
+                        {isDC && <span className="block text-[11px] text-stone-500">federal cases</span>}
                       </td>
                     </tr>
                   );
@@ -195,10 +197,11 @@ export function Circuits() {
       <footer className="mt-6 text-xs text-stone-500 leading-relaxed max-w-3xl">
         <p>
           Circuit composition: {data.meta.composition_source}. Authorized active judgeships: {data.meta.judgeships_source}.
-          Senior judges: {data.meta.senior_judges_source} (current as of {data.meta.senior_judges_as_of}).
-          Populations: {data.meta.population_source}. {data.meta.note} The D.C. Circuit hears federal-government cases
-          rather than a population, so its people-per-judge is not comparable. Puerto Rico (1st Circuit) is included;
-          Guam, the Northern Mariana Islands, and the U.S. Virgin Islands are omitted.
+          Senior judges: {data.meta.senior_judges_source} (as of {fmtDay(data.meta.senior_judges_as_of)}).
+          Populations: {data.meta.population_source}. The Federal Circuit, which is not geographic, is left out. The
+          D.C. Circuit mostly hears cases involving the federal government, so its people per judge can’t be compared
+          with the others. Puerto Rico (1st Circuit) is included; Guam, the Northern Mariana Islands and the U.S.
+          Virgin Islands are not.
         </p>
       </footer>
 
@@ -209,7 +212,7 @@ export function Circuits() {
             datasetSchema({
               name: 'U.S. Courts of Appeals circuits by population and judges',
               description:
-                'Each U.S. federal judicial circuit by population and authorized judgeships, with people-per-judge ratios, plus an illustrative redraw into more population-equal circuits.',
+                'Each U.S. federal judicial circuit by population and authorized judgeships, with people-per-judge ratios, plus an illustrative redraw into circuits with more equal populations.',
               canonicalPath: '/circuits',
               dataPath: '/data/circuits.json',
             }),
@@ -302,12 +305,13 @@ function CircuitMap({
               fill={fill}
               stroke="#fff"
               strokeWidth={0.75}
-              className="cursor-pointer transition-[fill] duration-150"
+              className="transition-[fill] duration-150"
               onMouseEnter={() => setHover(f.properties.name)}
               onMouseLeave={() => setHover(null)}
               onFocus={() => setHover(f.properties.name)}
               onBlur={() => setHover(null)}
               tabIndex={info ? 0 : -1}
+              role={info ? 'img' : undefined}
               aria-label={aria}
             />
           );
@@ -363,7 +367,7 @@ function CircuitMap({
             const judges = hovered.active + (showSeniors ? hovered.senior : 0);
             return (
               <div className="text-xs text-stone-500 mt-1">
-                {fmt(hovered.population)} people{judges ? ` · ${fmt(Math.round(hovered.population / judges))}/judge` : ''}
+                {fmt(hovered.population)} people{judges ? ` · ${fmt(Math.round(hovered.population / judges))} per judge` : ''}
               </div>
             );
           })()}
