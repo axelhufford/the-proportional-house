@@ -531,8 +531,8 @@ def build_html_page(
         )
         description = (
             f"{name}’s {cycle} U.S. House results ({word}): D {ae['d_seats']} / R {ae['r_seats']}"
-            f"{html.unescape(other)} {verb}{not_called}. Under proportional representation of the "
-            f"{'vote' if not uncalled else 'votes counted'}: D {upr['d_seats']} / R {upr['r_seats']}."
+            f"{html.unescape(other)} {verb}{not_called}. Under proportional representation"
+            f"{' of the votes counted' if uncalled else ''}: D {upr['d_seats']} / R {upr['r_seats']}."
         ).replace("\u00a0", " ")
     elif result:
         lede_html += f" No {cycle} votes have been reported for {name} yet."

@@ -98,7 +98,8 @@ ROUTE_SOURCES: dict[str, tuple[str, ...]] = {
     # timestamp whether or not anything in it changed.
     "/retrospective": ("src/pages/Home.tsx", "data-pipeline/build_retrospectives.py"),
     "/retrospectives": ("data-pipeline/generate_content_pages.py",
-                        "data-pipeline/build_retrospectives.py"),
+                        "data-pipeline/build_retrospectives.py",
+                        "data-pipeline/static_page.py"),
     "/methodology": ("src/pages/Methodology.tsx",),
     "/about": ("src/pages/About.tsx",),
     "/electoral-college": ("src/pages/ElectoralCollege.tsx",

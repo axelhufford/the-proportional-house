@@ -109,6 +109,7 @@ def test_state_page_certified():
     html = og.build_html_page(STATE, "2026-12-20", "2026-11-02", result("certified", uncalled=0), 2026)
     assert "to the U.S. House (certified)" in html and "certified two-party vote" in html
     assert "showing the 2026 results and the final projection of" in html
+    assert "elected. Under proportional representation: D 7 / R 5." in html  # description
     for stale in ("so far", "votes counted", "as they are counted", " called", "provisional"):
         assert stale not in html
 
