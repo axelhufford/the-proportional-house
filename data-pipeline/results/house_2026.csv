@@ -28,7 +28,7 @@ MT,certified,206311,253026,28966,1,1,,,,,https://electionresults.mt.gov/resultsS
 NC,certified,2397783,1758700,53038,11,3,,,,,https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip,2026-11-30T12:00:00-05:00,
 ND,certified,86088,134636,14246,0,1,,,,,https://resultsnd.sos.nd.gov/#election=348,2026-11-18T12:00:00-05:00,
 NE,certified,318224,408924,38256,1,2,,,,,https://electionresults.nebraska.gov/resultsSW.aspx?type=CG&map=DIST,2026-11-30T12:00:00-05:00,
-NH,provisional,366663,258760,7478,2,0,,99,AP,,https://www.nbcnews.com/politics/2026-elections/new-hampshire-house-results,2026-11-11T00:32:19Z,
+NH,certified,366663,258760,8248,2,0,,,,,https://media.sos.nh.gov/govcouncil/2026/1202/121-GC-Agenda-120226.pdf,2026-12-02T12:00:00-05:00,
 NJ,certified,1877285,1030274,45635,11,1,,,,1,https://www.nj.gov/state/elections/assets/pdf/election-results/2026/2026-official-general-results-us-house.pdf,2026-12-02T12:00:00-05:00,
 NM,certified,445149,277632,,3,0,,,,,https://electionresults.sos.nm.gov/resultsSW.aspx?type=FED&map=CTY&eid=2917,2026-11-24T12:00:00-05:00,
 NV,certified,621724,432390,36454,4,0,,,,,https://silverstateelection.nv.gov/,2026-12-17T12:00:00-05:00,"The state withholds Lincoln County’s few votes in District 2 to protect voter privacy, so they are not included."

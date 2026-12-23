@@ -27,6 +27,7 @@ MT,https://electionresults.mt.gov/resultsSW.aspx?type=FED&map=CTY,2026-11-30,"St
 NC,https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2026_11_03/results_pct_20261103.zip,2026-11-30,"State Board certified Nov 24, no U.S. House race outstanding; date is the results file date"
 ND,https://resultsnd.sos.nd.gov/#election=348,2026-11-18,State results site; State Canvassing Board certified Nov 18
 NE,https://electionresults.nebraska.gov/resultsSW.aspx?type=CG&map=DIST,2026-11-30,"Headed ""Official Results""; Board of State Canvassers certified Nov 30"
+NH,https://media.sos.nh.gov/govcouncil/2026/1202/121-GC-Agenda-120226.pdf,2026-12-02,"Return of votes accepted by the Governor and Executive Council on Dec 2 (item 121, listed as approved in the meeting's Quick Results); write-ins from the Secretary of State's district spreadsheets, whose candidate totals match"
 NJ,https://www.nj.gov/state/elections/assets/pdf/election-results/2026/2026-official-general-results-us-house.pdf,2026-12-02,"Official List, dated Dec 2"
 NM,https://electionresults.sos.nm.gov/resultsSW.aspx?type=FED&map=CTY&eid=2917,2026-11-24,"Headed ""Official Results""; State Canvassing Board certified Nov 24"
 NV,https://silverstateelection.nv.gov/,2026-12-17,"Secretary of State results site marked ""Results are official"" (last updated Dec 17). NV-02 omits Lincoln County's few votes, which the state withholds for voter privacy"
