@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated_at": "2026-12-20T11:42:29.100457+00:00",
+    "generated_at": "2026-12-27T12:44:46.781140+00:00",
     "congress": 119,
     "publish_date": "December 3, 2026",
     "source": "Clerk of the U.S. House, MemberData.xml",
     "source_url": "https://clerk.house.gov/xml/lists/MemberData.xml",
-    "note": "Live chamber composition, including vacancies. Party attribution follows each member's caucus. Distinct from the November 2024 election result, which remains the projection baseline \u2014 see house_2024.json."
+    "note": "Live chamber composition, including vacancies. Party attribution follows each member's caucus. Distinct from the November 2024 election result, which remains the projection baseline."
   },
   "national": {
     "d_seats": 213,

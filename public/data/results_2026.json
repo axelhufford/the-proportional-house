@@ -1,17 +1,17 @@
 {
   "meta": {
-    "generated_at": "2026-12-20T11:42:28.754404+00:00",
+    "generated_at": "2026-12-27T12:44:36.748147+00:00",
     "cycle": 2026,
     "election_date": "2026-11-03",
     "source_file": "data-pipeline/results/house_2026.csv",
     "method": "sainte-lague",
     "as_of": "2026-12-17T12:00:00-05:00",
-    "checked_at": "2026-12-19T14:05:26Z",
+    "checked_at": "2026-12-26T14:04:25Z",
     "rehearsal": false,
     "status_counts": {
       "pending": 0,
-      "provisional": 2,
-      "certified": 48
+      "provisional": 1,
+      "certified": 49
     },
     "seats_called": 435,
     "all_called": true,
@@ -68,7 +68,7 @@
       "reporting_source": null,
       "source_url": "https://www.elections.alaska.gov/enr/26GENR/results/ElectionSummaryReportRPT.pdf",
       "as_of": "2026-11-23T12:00:00-05:00",
-      "note": null,
+      "note": "Votes are first choices in the state\u2019s ranked-choice count. Other candidates received 45% of them, and the two-party shares leave those votes out.",
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
       "final_projection": {
@@ -731,7 +731,7 @@
       "reporting_source": null,
       "source_url": "https://voterportal.sos.la.gov/graphical",
       "as_of": "2026-12-13T12:00:00-05:00",
-      "note": "Votes are from the November 3 election. Districts 5 and 6 were decided in a December 12 runoff; the seats shown are the runoff winners, but the runoff votes are not counted here, so every state is measured on the same day\u2019s vote.",
+      "note": "Votes are from the November 3 election. Districts 5 and 6 were decided in runoffs on December 12. The seat count includes the runoff winners, but the runoff votes are not counted, so every state is measured on the same day\u2019s vote.",
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
       "final_projection": {
@@ -848,7 +848,7 @@
       "reporting_source": null,
       "source_url": "https://www.maine.gov/sos/elections-voting/election-results-data",
       "as_of": "2026-11-23T12:00:00-05:00",
-      "note": null,
+      "note": "Votes are first choices in the state\u2019s ranked-choice count.",
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
       "final_projection": {
@@ -1175,7 +1175,7 @@
       "code": "NH",
       "name": "New Hampshire",
       "seats": 2,
-      "status": "provisional",
+      "status": "certified",
       "as_elected": {
         "d_seats": 2,
         "r_seats": 0,
@@ -1185,7 +1185,7 @@
       "votes": {
         "d": 366663,
         "r": 258760,
-        "other": 7478
+        "other": 8248
       },
       "two_party_share": {
         "d_share": 0.586264,
@@ -1195,10 +1195,10 @@
         "d_seats": 1,
         "r_seats": 1
       },
-      "reporting_pct": 99.0,
-      "reporting_source": "AP",
-      "source_url": "https://www.nbcnews.com/politics/2026-elections/new-hampshire-house-results",
-      "as_of": "2026-11-11T00:32:19Z",
+      "reporting_pct": null,
+      "reporting_source": null,
+      "source_url": "https://media.sos.nh.gov/govcouncil/2026/1202/121-GC-Agenda-120226.pdf",
+      "as_of": "2026-12-02T12:00:00-05:00",
       "note": null,
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
@@ -1316,7 +1316,7 @@
       "reporting_source": null,
       "source_url": "https://silverstateelection.nv.gov/",
       "as_of": "2026-12-17T12:00:00-05:00",
-      "note": null,
+      "note": "The state withholds Lincoln County\u2019s few votes in District 2 to protect voter privacy, so they are not included.",
       "baseline_distortion_warning": false,
       "uncontested_district_count": null,
       "final_projection": {
