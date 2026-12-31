@@ -29,23 +29,26 @@ didn't come from a source you can link.
 
 ## Tools
 
+`scripts/python.mjs` runs a script with the project's `.venv` on macOS and
+Windows, from the repo root. If `.venv` is missing it prints the setup commands.
+
 ```bash
 # Vote totals: AP's count as published by NBC News (all 435 districts, one
 # request), summed by state → data-pipeline/results/drafts/ (gitignored) + diff
-.venv/bin/python data-pipeline/scrape_results_nbc.py
+node scripts/python.mjs data-pipeline/scrape_results_nbc.py
 # Copy every state whose totals changed (votes, AP reporting estimate,
 # uncontested-race count, source, as_of; never seats, never certified rows)
-.venv/bin/python data-pipeline/scrape_results_nbc.py --apply ALL
+node scripts/python.mjs data-pipeline/scrape_results_nbc.py --apply ALL
 # Fallback/cross-check: draft from Wikipedia infoboxes (lags hours behind the count)
-.venv/bin/python data-pipeline/scrape_results_draft.py
+node scripts/python.mjs data-pipeline/scrape_results_draft.py
 # Copy vote totals for named states into the curated file (never certifies; seats
 # only from finished articles; certified rows are left alone)
-.venv/bin/python data-pipeline/scrape_results_draft.py --apply CA,TX
+node scripts/python.mjs data-pipeline/scrape_results_draft.py --apply CA,TX
 # Validate before committing
-.venv/bin/python data-pipeline/build_results.py --check
+node scripts/python.mjs data-pipeline/build_results.py --check
 # What would be frozen / capture the frozen projection
-.venv/bin/python data-pipeline/freeze.py --check
-.venv/bin/python data-pipeline/freeze.py --capture
+node scripts/python.mjs data-pipeline/freeze.py --check
+node scripts/python.mjs data-pipeline/freeze.py --capture
 ```
 
 Wikipedia seat numbers are **not** used mid-count (articles pre-fill last cycle's
@@ -91,8 +94,8 @@ Retracting a call and certifying a state stay manual (`race_calls.py
 are final. Add a state to both by hand, then:
 
 ```bash
-.venv/bin/python data-pipeline/certify.py           # check against the race calls
-.venv/bin/python data-pipeline/certify.py --apply   # write house_2026.csv
+node scripts/python.mjs data-pipeline/certify.py           # check against the race calls
+node scripts/python.mjs data-pipeline/certify.py --apply   # write house_2026.csv
 ```
 
 Commit straight away and don't run `results_guard.py` in between: it reverts any
@@ -110,12 +113,13 @@ Fox), `called_at` (ISO with timezone), `source_url` (https, not Wikipedia),
 
 Any `PH_*` override marks output `rehearsal: true`, shows a red banner, writes
 the frozen record to gitignored `.rehearsal/`, and fails validation in CI.
+These lines use macOS shell syntax; they don't run as is on Windows.
 
 ```bash
-PH_FREEZE_AT=$(date -u -v-1M +%FT%TZ) .venv/bin/python data-pipeline/update.py        # freeze now
+PH_FREEZE_AT=$(date -u -v-1M +%FT%TZ) node scripts/python.mjs data-pipeline/update.py        # freeze now
 PH_FREEZE_AT=… PH_RESULTS_CSV=tests/fixtures/results_2026_synthetic_election_night.csv …  # mid-count
 PH_FREEZE_AT=… PH_PHASE=results PH_RESULTS_CSV=tests/fixtures/results_2026_synthetic_certified.csv …
-PH_FAIL_BUILDER=generate_state_og .venv/bin/python data-pipeline/update.py              # expect exit 3
+PH_FAIL_BUILDER=generate_state_og node scripts/python.mjs data-pipeline/update.py              # expect exit 3
 ```
 
 Do rehearsals in a copy of the repo, not the working tree: the pipeline rewrites
@@ -135,7 +139,7 @@ published in the 30 hours before the freeze and the freeze step errors).
   `"phase": "projection"` and `election.freeze_at`.
 - **Mon Nov 2, 9–11 PM** — run the workflow by hand (starts right away, ~2 min):
   `gh workflow run update-data.yml --ref main`. When it finishes,
-  `.venv/bin/python data-pipeline/freeze.py --check` must end with
+  `node scripts/python.mjs data-pipeline/freeze.py --check` must end with
   `→ final projection: production, generated …` and a Monday-evening timestamp.
   If it says "no projection published", run the workflow again and recheck.
   Any run that finishes later but before 5 AM becomes the final projection

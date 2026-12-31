@@ -11,9 +11,8 @@
     "test:watch": "vitest",
     "check:dist": "node scripts/verify-dist-routes.mjs dist && node scripts/verify-dist-content.mjs dist",
     "check:phone": "node scripts/check-phone-layout.mjs",
-    "pipeline": ".venv/bin/python data-pipeline/update.py",
-    "pipeline:refresh": ".venv/bin/python data-pipeline/update.py --refresh",
-    "predeploy": "test -x .venv/bin/python || (echo 'venv missing — run: python3 -m venv .venv && .venv/bin/pip install -r data-pipeline/requirements.txt' && exit 1)",
+    "pipeline": "node scripts/python.mjs data-pipeline/update.py",
+    "pipeline:refresh": "node scripts/python.mjs data-pipeline/update.py --refresh",
     "deploy": "npm run pipeline && npm run build && wrangler pages deploy dist --project-name=the-proportional-house --branch=main"
   },
   "dependencies": {
