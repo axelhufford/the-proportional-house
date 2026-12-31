@@ -219,7 +219,7 @@ def add_calls(rows: list[dict]) -> None:
     csv.DictWriter(buf, fieldnames=rc.COLUMNS, lineterminator="\n").writerows(rows)
     new_text = text + buf.getvalue()
     rc.parse(new_text)  # raises CallsError listing every problem
-    rc.CALLS.write_text(new_text, encoding="utf-8")
+    rc.CALLS.write_text(new_text, encoding="utf-8", newline="\n")
 
 
 def fetch(url: str) -> str:
@@ -291,7 +291,8 @@ def main(argv: list[str]) -> int:
         # site can say "checked <date>" next to the as-of time of the latest
         # numbers. Never touches the numbers or their as_of.
         stamp = checked_path(el)
-        stamp.write_text(datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") + "\n", encoding="utf-8")
+        stamp.write_text(datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") + "\n",
+                         encoding="utf-8", newline="\n")
         print(f"Recorded the check time in {stamp.relative_to(REPO_ROOT)}.")
     return 0
 

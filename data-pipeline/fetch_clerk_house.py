@@ -542,7 +542,7 @@ def main(force_download: bool = False) -> None:
         "meta": {
             "source": "U.S. House Clerk, Statistics of the Presidential and Congressional Election of November 5, 2024 (published March 10, 2025).",
             "source_url": PDF_URL,
-            "pdf_local_path": str(PDF_PATH.relative_to(REPO_ROOT)),
+            "pdf_local_path": PDF_PATH.relative_to(REPO_ROOT).as_posix(),
             "extracted_from_page": RECAP_PAGE_INDEX + 1,
             "composition_source": "Wikipedia, 2024 United States House of Representatives elections — 'Per state' summary table.",
             "composition_source_url": WIKIPEDIA_RESULTS_URL,

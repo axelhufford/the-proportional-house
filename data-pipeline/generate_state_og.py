@@ -703,7 +703,8 @@ def main() -> None:
                 state, og_version, frozen_date, result, cycle,
                 history=history_by_code.get(state["code"]), all_states=all_states,
                 all_called=bool(results and results["meta"].get("all_called")),
-            )
+            ),
+            encoding="utf-8", newline="\n",
         )
         n_html += 1
         # PNG share-card — only when resvg is available.

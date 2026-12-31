@@ -210,7 +210,7 @@ def main(argv: list[str] | None = None) -> int:
 
     projection = json.loads(PROJECTION_PATH.read_text()) if PROJECTION_PATH.exists() else None
     try:
-        source_file = str(el.results_csv.relative_to(REPO_ROOT))
+        source_file = el.results_csv.relative_to(REPO_ROOT).as_posix()
     except ValueError:
         source_file = el.results_csv.name
     payload = build(results, el, projection, source_file, now, read_checked_at(el))
