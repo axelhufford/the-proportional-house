@@ -37,6 +37,11 @@ npm run pipeline                                        # refresh the data
 steps if `.venv` is missing. The pipeline rewrites files in `public/`. Don't commit
 those: every deploy regenerates them.
 
+The committed pages in `public/` can be out of date, so run `npm run pipeline` and then
+`npm run build` before `npm run check:phone`. Otherwise it can report problems the live
+site doesn't have, such as `/retrospectives` scrolling sideways at 320px on Windows.
+Afterwards, discard only the files the pipeline changed.
+
 To test the API, redirects and headers, build and then run
 `npx wrangler pages dev dist --port 8790 --compatibility-date=2025-01-01`. It doesn't
 reproduce Cloudflare's cache, or the CORS header Cloudflare adds to static files.
