@@ -101,6 +101,27 @@ node scripts/python.mjs data-pipeline/certify.py --apply   # write house_2026.cs
 Commit straight away and don't run `results_guard.py` in between: it reverts any
 certification that isn't in the last commit.
 
+Certify a state only with both of these:
+
+- **Proof it's final:** the state labels its general election results official or
+  certified, or a state release or news report says the state certified them. County
+  certifications, recounts for other offices and scheduled dates don't count.
+- **The state's own numbers** for every House district, not AP, NBC, Wikipedia or a
+  party site.
+
+If either is missing, leave the state provisional. Ask the owner before entering the
+50th state: it moves the whole site to its final `results` phase.
+
+## Other sources reviewed
+
+- **[CAGE 2026 returns sheet](https://docs.google.com/spreadsheets/d/1otML47xPsa9Wf1A_XEISLJFHEm6wpv5D3FzRe2-xZXY)**
+  (academic): a cross-check for vote totals only. When reviewed on Nov 4, its counts
+  ran behind AP's and most of its race calls named no source, so don't take calls
+  from it. It plans to add the House Clerk's official figures around 2027.
+- **[Strength In Numbers election-night page](https://projects.gelliottmorris.com/election-night-2026/)**
+  (G. Elliott Morris): not used. Its calls come from its own model, not one of the
+  decision desks accepted here, and its vote data was incomplete when reviewed on Nov 5.
+
 ## Race calls file
 
 `race_calls_2026.csv`: one row per called district — `district` (PA-07, WY-AL;

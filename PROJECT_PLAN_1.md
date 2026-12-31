@@ -351,7 +351,7 @@ Each phase is sized for roughly one Claude Code session.
 
 ## Deploy setup (one-time, for Phase 4)
 
-The pipeline ships via [.github/workflows/update-data.yml](.github/workflows/update-data.yml), which runs daily at 06:00 UTC and on `workflow_dispatch`. It executes the Python pipeline, builds the Vite site against the freshly-generated JSONs in `public/data/`, and uploads the `dist/` artifact to Cloudflare Pages with `wrangler pages deploy`. Nothing is committed back to the repo — the deployed bundle is the source of truth for the live data.
+The pipeline ships via [.github/workflows/update-data.yml](.github/workflows/update-data.yml), which runs daily at 06:00 UTC and on `workflow_dispatch`. It executes the Python pipeline, builds the Vite site against the freshly-generated JSONs in `public/data/`, and uploads the `dist/` artifact to Cloudflare Pages with `wrangler pages deploy`. Apart from a weekly data snapshot, it commits nothing back to the repo — the deployed bundle is the source of truth for the live data.
 
 **One-time setup the workflow needs:**
 
@@ -363,7 +363,7 @@ The pipeline ships via [.github/workflows/update-data.yml](.github/workflows/upd
    - `CLOUDFLARE_ACCOUNT_ID` — the account ID from step 3.
 5. **First run.** Trigger via Actions → "Update data + deploy" → Run workflow. The first successful run publishes to `the-proportional-house.pages.dev`.
 
-**Deploying manually.** Use `npm run deploy` — never `wrangler pages deploy dist` directly. The combined script runs `pipeline → build → wrangler deploy` in sequence so the bundle being shipped contains the same fresh data the nightly Action would have shipped. Running `wrangler pages deploy dist` on its own will publish whatever stale `public/data/*.json` happens to be on your laptop (often days old from your last local pipeline run), and Cloudflare Pages will promote that deploy to the friendly `the-proportional-house.pages.dev` alias — silently overwriting the fresh data the nightly Action just published. If you only want to push *code* changes without re-running the pipeline, push to GitHub and trigger the workflow manually via the Actions tab (`Run workflow`) — that's the cheapest correct path.
+**Deploying.** Push to `main`. The workflow runs the tests and the pipeline, builds and deploys. Don't deploy by hand with `npm run deploy` or `wrangler pages deploy`: both skip the workflow's checks, and its next run replaces whatever they published. To redeploy without a code change, use Actions → "Update data + deploy" → Run workflow.
 
 **Open TODO** (per the review note in Section 4): confirm Ballotpedia and Decision Desk HQ's robots.txt / ToS allow our nightly fallback scrapes before we wire those fetchers in. Until that's done the pipeline relies solely on the Silver Bulletin CSV.
 
@@ -381,10 +381,7 @@ The pipeline ships via [.github/workflows/update-data.yml](.github/workflows/upd
 
 ## Quick Reference for Claude Code
 
-When starting a session, begin by reading:
-1. This file (`PROJECT_PLAN.md`)
-2. Section 2 (Methodology) — the math is the contract.
-3. The current phase's "Done when" criterion.
+Start with [CLAUDE.md](CLAUDE.md), which has the current working rules. This file is the original 2026 build plan: Section 2 (Methodology) still explains the math, but the build phases are done.
 
 When in doubt, prefer:
 - Static over dynamic (no backend, no runtime fetches except sandbox slider).
