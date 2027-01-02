@@ -6,6 +6,7 @@ import { checkedLabel, fmtUpdated, resultsStatusLabel } from '../lib/results';
 import type { ResultsPayload } from '../lib/types';
 import { CalledCount } from './CalledCount';
 import { Hemicycle } from './Hemicycle';
+import { PrExplainer } from './PrExplainer';
 
 /** Seats not yet allocated: races uncalled, or states with no votes counted. */
 export const PENDING_COLOR = '#d6d3d1';
@@ -126,6 +127,10 @@ export function ResultsHero({ results }: Props) {
                   </>
                 )}
               </p>
+              <p className="mt-3 text-sm text-stone-600 leading-relaxed">
+                This applies a different system to the votes people cast. Under proportional
+                representation, parties, candidates and voters might have acted differently.
+              </p>
               {!meta.all_certified && (
                 <p className="mt-3 text-sm text-stone-600 leading-relaxed">
                   Every race is called.{' '}
@@ -237,6 +242,8 @@ export function ResultsHero({ results }: Props) {
           </figcaption>
         </figure>
       </div>
+
+      <PrExplainer />
     </section>
   );
 }

@@ -68,6 +68,15 @@ describe('results wording at each stage', () => {
     expect(t).toContain(gain > 0 ? `+${gain} R / −${gain} D` : `+${-gain} D / −${-gain} R`);
   });
 
+  it('defines PR at every stage, and says voters might have acted differently once it compares', () => {
+    const caveat = 'parties, candidates and voters might have acted differently';
+    for (const stage of ['counting', 'provisional', 'certified'] as const) {
+      const t = page(at(stage));
+      expect(t).toContain('What is proportional representation?');
+      expect(t.includes(caveat)).toBe(stage !== 'counting');
+    }
+  });
+
   it('names the last state left to certify, and only then', () => {
     expect(page(at('provisional'))).toContain('(48 of 50 have), so the seats');
 

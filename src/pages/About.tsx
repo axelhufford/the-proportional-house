@@ -34,6 +34,11 @@ const FAQS: FaqItem[] = [
     link: { to: '/', label: 'See the 2026 results →' },
   },
   {
+    q: 'Is this what would happen under proportional representation?',
+    a: 'Not necessarily. The site divides the votes people cast in single-member districts, where some had only one major party to choose from. Under proportional representation, parties might run candidates everywhere, more parties might compete, and turnout could change. The results show how the same votes would be divided, not how an election under PR would turn out.',
+    link: { to: '/methodology#limitations', label: 'Assumptions and limitations →' },
+  },
+  {
     q: 'Where does the data come from?',
     a: 'The 2026 vote totals are the Associated Press count as published by NBC News until a state certifies, then the state’s official results. The 2024 results come from the U.S. House Clerk, and the 2016 to 2022 results from the MIT Election Data and Science Lab. The final projection also used generic-ballot polls from Silver Bulletin’s public database and presidential votes by congressional district from The Downballot. The Methodology page links to every source.',
     link: { to: '/methodology#data-sources', label: 'See the sources →' },

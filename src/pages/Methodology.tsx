@@ -345,8 +345,12 @@ export function Methodology(_props: MethodologyProps) {
         <ul className="list-disc pl-6 space-y-2">
           <li>
             <strong>Wyoming Rule</strong> (573 seats). The average district would have as many people as the
-            smallest state. With the 2020 census, that is 331 million ÷ 578,000. Rep. Cohen’s{' '}
-            <em>Equal Voice Act</em> (HR 2114) is a recent bill based on this rule.
+            smallest state. With the 2020 census, that is 331 million ÷ 578,000. The{' '}
+            <em>Equal Voices Act</em> (
+            <Ext href="https://www.congress.gov/bill/118th-congress/house-bill/643">H.R. 643</Ext>),
+            introduced by Rep. Sean Casten in 2023, was based on this rule. His 2025 version (
+            <Ext href="https://www.congress.gov/bill/119th-congress/house-bill/4125">H.R. 4125</Ext>) used
+            one seat per 500,000 people instead.
           </li>
           <li>
             <strong>Cube root rule</strong> (692 seats). Rein Taagepera and Matthew Shugart observed in{' '}
@@ -495,6 +499,12 @@ export function Methodology(_props: MethodologyProps) {
 
       <Section id="limitations" title="Assumptions and limitations">
         <ul className="list-disc pl-6 space-y-2">
+          <li>
+            <strong>Votes cast under today’s rules.</strong> People voted in single-member districts, and
+            some had only one major party to choose from. Under proportional representation, parties might
+            run candidates everywhere, more parties might compete, and turnout could change. The results
+            show how the same votes would be divided, not how an election under PR would turn out.
+          </li>
           <li>
             <strong>One change behind each elasticity.</strong> A state’s elasticity comes only from its
             change between the 2020 and 2024 presidential elections. A local event in either year can distort
