@@ -32,6 +32,9 @@ export function ResultsHero({ results }: Props) {
   const dGain = pr.d_seats - el.d_seats;
   const absGain = Math.abs(dGain);
   const towardColor = dGain > 0 ? 'text-dem' : dGain < 0 ? 'text-rep' : 'text-stone-700';
+  // Named once it is the only state left to certify.
+  const uncertified = results.states.filter((s) => s.status !== 'certified');
+  const lastState = uncertified.length === 1 ? uncertified[0].name : null;
   const reporting = results.states.filter((s) => s.under_pr !== null).length;
 
   // The seat chart shows either the House under PR of the vote or the House as
@@ -125,9 +128,19 @@ export function ResultsHero({ results }: Props) {
               </p>
               {!meta.all_certified && (
                 <p className="mt-3 text-sm text-stone-600 leading-relaxed">
-                  Every race is called. Vote counts are provisional until each state certifies its
-                  results ({meta.status_counts.certified} of 50 have), so the seats under
-                  proportional representation can still change.
+                  Every race is called.{' '}
+                  {lastState ? (
+                    <>
+                      Every state except {lastState} has certified its results. {lastState}’s votes are
+                      provisional,
+                    </>
+                  ) : (
+                    <>
+                      Vote counts are provisional until each state certifies its results (
+                      {meta.status_counts.certified} of 50 have),
+                    </>
+                  )}{' '}
+                  so the seats under proportional representation can still change.
                 </p>
               )}
             </>

@@ -53,7 +53,7 @@ import {
   resultsStatusLabel,
   resultsToProjectionPayload,
 } from '../lib/results';
-import { fmtMargin, sandboxMargin, seatCount } from '../lib/format';
+import { fmtMargin, ordinal, sandboxMargin, seatCount } from '../lib/format';
 import { withHouseVote2024 } from '../lib/houseVote2024';
 import { UrlWriter } from '../lib/urlWriter';
 import {
@@ -1699,11 +1699,4 @@ function fmtUtcDate(iso: string, month: 'short' | 'long'): string {
     year: 'numeric',
     timeZone: 'UTC',
   });
-}
-
-/** 119 → "119th", 121 → "121st". */
-function ordinal(n: number): string {
-  const tens = n % 100;
-  const suffix = tens >= 11 && tens <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th';
-  return `${n}${suffix}`;
 }

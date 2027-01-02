@@ -21,6 +21,9 @@ function at(stage: 'counting' | 'provisional' | 'certified'): ResultsPayload {
     stage === 'certified'
       ? { pending: 0, provisional: 0, certified: 50 }
       : { pending: 0, provisional: 2, certified: 48 };
+  if (stage !== 'certified') {
+    r.states.forEach((s, i) => (s.status = i < 2 ? 'provisional' : 'certified'));
+  }
   if (stage === 'certified') r.states.forEach((s) => (s.status = 'certified'));
   if (stage === 'counting') {
     r.national.as_elected = { d_seats: 231, r_seats: 144, other_seats: 0, uncalled_seats: 60 };
@@ -63,6 +66,25 @@ describe('results wording at each stage', () => {
     // The party that gains comes first, as on every other page.
     const gain = shipped.national.under_pr.r_seats - shipped.national.as_elected.r_seats;
     expect(t).toContain(gain > 0 ? `+${gain} R / −${gain} D` : `+${-gain} D / −${-gain} R`);
+  });
+
+  it('names the last state left to certify, and only then', () => {
+    expect(page(at('provisional'))).toContain('(48 of 50 have), so the seats');
+
+    const r = at('provisional');
+    r.states.forEach((s) => (s.status = s.code === 'IN' ? 'provisional' : 'certified'));
+    r.meta.status_counts = { pending: 0, provisional: 1, certified: 49 };
+    expect(page(r)).toContain(
+      'Every race is called. Every state except Indiana has certified its results. ' +
+        'Indiana’s votes are provisional, so the seats under proportional representation can still change.',
+    );
+  });
+
+  it('names the Congress the election filled once every race is called', () => {
+    const label = 'As elected (2026) · 120th Congress, 2027–2029';
+    expect(page(at('provisional'))).toContain(label);
+    expect(page(at('certified'))).toContain(label);
+    expect(page(at('counting'))).not.toContain('Congress');
   });
 
   it('lists the scorecard’s states by name, not by postal code', () => {

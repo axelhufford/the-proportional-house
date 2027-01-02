@@ -1,6 +1,6 @@
 import { fmtMargin, fmtSigned, shortDate } from '../lib/format';
 import { PARTY_D, PARTY_R } from '../lib/parties';
-import { checkedLabel, fmtUpdated } from '../lib/results';
+import { checkedLabel, congressTerm, fmtUpdated } from '../lib/results';
 import type { HouseCompositionPayload, ResultsPayload } from '../lib/types';
 import { CalledCount } from './CalledCount';
 import { PENDING_COLOR } from './ResultsHero';
@@ -38,7 +38,7 @@ export function ResultsSummary({ results, composition }: Props) {
   return (
     <section aria-label="National results summary">
       <div className="max-w-6xl mx-auto px-6 pt-3 pb-2">
-        <div className="print:break-inside-avoid rounded-xl border border-stone-200 border-l-4 border-l-brand-navy bg-white shadow-sm overflow-hidden grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-stone-200">
+        <div className="print:break-inside-avoid rounded-xl border border-stone-200 border-l-4 border-l-brand-navy bg-white shadow-sm overflow-hidden grid grid-cols-1 sm:grid-cols-[1fr_1.3fr_1fr] divide-y sm:divide-y-0 sm:divide-x divide-stone-200">
           <Cell
             label={meta.all_certified ? `Under PR (${meta.cycle} vote)` : `Under PR (${meta.cycle} vote${complete ? ', provisional' : ' counted so far'})`}
             value={
@@ -57,7 +57,15 @@ export function ResultsSummary({ results, composition }: Props) {
             note={pr.pending_seats ? `${pr.pending_seats} seats in states not yet reporting` : undefined}
           />
           <Cell
-            label={meta.all_called ? `As elected (${meta.cycle})` : `As elected so far (${meta.cycle})`}
+            label={
+              meta.all_called ? (
+                <>
+                  As elected ({meta.cycle}) · <span className="inline-block">{congressTerm(meta.cycle)}</span>
+                </>
+              ) : (
+                `As elected so far (${meta.cycle})`
+              )
+            }
             value={
               <CalledCount
                 seats={el}
@@ -134,7 +142,7 @@ function Cell({
   bar,
   note,
 }: {
-  label: string;
+  label: React.ReactNode;
   value: React.ReactNode;
   bar?: React.ReactNode;
   note?: string;

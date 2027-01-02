@@ -81,3 +81,10 @@ export function seatCount(n: number): string {
 
 /** "December 3, 2026", as the House Clerk writes it, to "Dec 3, 2026". Text only: no time zones. */
 export const shortDate = (written: string) => written.replace(/^([A-Z][a-z]{2})[a-z]*/, '$1');
+
+/** 119 → "119th", 121 → "121st". */
+export function ordinal(n: number): string {
+  const tens = n % 100;
+  const suffix = tens >= 11 && tens <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th';
+  return `${n}${suffix}`;
+}

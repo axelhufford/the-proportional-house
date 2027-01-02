@@ -13,6 +13,7 @@
  * results may read a pending state's `projected` — use `isReporting`.
  */
 import { easternTime } from './election';
+import { ordinal } from './format';
 import { houseVote2024 } from './houseVote2024';
 import type { ProjectionPayload, ResultsPayload, ResultsState, StateProjection } from './types';
 
@@ -29,6 +30,11 @@ export function hasResults(results: ResultsPayload | null | undefined): results 
 /** "Provisional" until every state certifies. */
 export function resultsStatusLabel(results: ResultsPayload): 'Provisional' | 'Certified' {
   return results.meta.all_certified ? 'Certified' : 'Provisional';
+}
+
+/** The Congress a House election fills, and its term: "120th Congress, 2027–2029". */
+export function congressTerm(cycle: number): string {
+  return `${ordinal((cycle - 1786) / 2)} Congress, ${cycle + 1}–${cycle + 3}`;
 }
 
 export function resultsToProjectionPayload(
