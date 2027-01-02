@@ -511,12 +511,15 @@ export function Methodology(_props: MethodologyProps) {
             it.
           </li>
           <li>
-            <strong>One-party races in 2024.</strong> In races without both a Democrat and a Republican, the
+            <strong>One-party races.</strong> In races without both a Democrat and a Republican, the
             House vote says little about a district’s balance. In three districts (LA-4, WA-4 and WA-9) the
             2024 figures replace the House vote with the 2024 presidential vote from{' '}
-            <Ext href={DOWNBALLOT}>The Downballot</Ext>. Other one-party races, including several in
+            <Ext href={DOWNBALLOT}>The Downballot</Ext>. Using the House votes cast in those districts instead
+            would not change any state’s seats. Other one-party races, including several in
             Massachusetts, are counted as cast, which overstates that party’s share of the state’s vote. A race
             with no recorded vote, such as FL-20, adds nothing to the state’s total.
+            In 2026, 18 races lacked a Democrat or a Republican, including 10 in California and 4 in
+            Massachusetts. Any votes in them also count as cast.
           </li>
           <li>
             <strong>Vermont in 2024.</strong> The projection’s 2024 baseline replaced Vermont’s House vote

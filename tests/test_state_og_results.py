@@ -168,7 +168,7 @@ def test_races_without_both_parties_are_marked_in_every_year():
     res = {**result("certified", 0), "two_party_share": {"d_share": 0.6, "r_share": 0.4}, "uncontested_district_count": 4}
     html = og.build_history_html("Massachusetts", [past("2022", 1), past("2024", 7)], res, 2026)
     assert "2026<sup>&dagger;</sup> <span" in html and "2024<sup>&dagger;</sup>" in html
-    assert "(4 in 2026, 7 in 2024, 1 in 2022). Any votes in them count as cast." in html
+    assert "(4 in 2026, 7 in 2024, 1 in 2022). Any votes in them count as cast, which raises that party’s share" in html
 
 
 def test_replaced_2024_votes_are_not_said_to_count_as_cast():
@@ -176,6 +176,23 @@ def test_replaced_2024_votes_are_not_said_to_count_as_cast():
     assert "count as cast, except in 2024, when the House vote in those districts was replaced" in two
     one = og.build_history_html("Louisiana", [past("2024", 1, 1)], None, None)
     assert "the House vote in that district was replaced" in one
+    # Votes counted as cast lift one party's share; replaced ones don't.
+    assert "there. Counting a one-party race as cast raises that party’s share" in two
+    assert "party’s share" not in one
+
+
+def test_alaska_2022_is_explained_with_the_votes_on_file():
+    first = {"DEMOCRAT": 0, "REPUBLICAN": 0}
+    with open(REPO_ROOT / "data-pipeline/baseline/1976-2024-house.tab", encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("2022,ALASKA,"):
+                row = line.split(",")
+                if row[12] in first:
+                    first[row[12]] += int(row[15])
+    assert first["REPUBLICAN"] > first["DEMOCRAT"] > 0
+    html = og.build_history_html("Alaska", [past("2022")], None, None)
+    assert f"({first['DEMOCRAT']:,})" in html and f"({first['REPUBLICAN']:,})" in html
+    assert "Peltola" not in og.build_history_html("Maine", [past("2022")], None, None)
 
 
 def test_frozen_date_is_the_eastern_publication_date():

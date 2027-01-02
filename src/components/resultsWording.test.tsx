@@ -77,6 +77,12 @@ describe('results wording at each stage', () => {
     }
   });
 
+  it('says what voters elected before the what-if, so the shift can’t read as an election gain', () => {
+    const t = page(at('certified'));
+    expect(t).toMatch(/In \d{4}, voters elected D\s\d+ \/ R\s\d+\. If each state had divided its seats in proportion to its House vote, the result would have been D\s\d+ \/ R\s\d+, a shift of \d+ seats? toward (Democrats|Republicans)\./);
+    expect(t).toMatch(/Difference under proportional representation, \d{4} votes/);
+  });
+
   it('names the last state left to certify, and only then', () => {
     expect(page(at('provisional'))).toContain('(48 of 50 have), so the seats');
 

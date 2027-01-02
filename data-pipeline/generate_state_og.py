@@ -350,6 +350,17 @@ def build_votes_html(name: str, result: dict | None, cycle: int | None) -> str:
     return f'  <p class="votes">{label}: {"&nbsp;&middot; ".join(parts)}{tail}.{note}</p>\n'
 
 
+# Past results that look wrong without an explanation, shown under the table.
+# Votes are first choices, from baseline/1976-2024-house.tab.
+HISTORY_NOTES = {
+    "Alaska": (
+        "In 2022, Democrat Mary Peltola won the ranked-choice count. She had the most first choices "
+        "(128,553), but the two Republicans together had slightly more (129,379), so this method gives "
+        "the seat to a Republican."
+    ),
+}
+
+
 def build_history_html(
     name: str, history: list[dict] | None, result: dict | None, cycle: int | None,
 ) -> str:
@@ -363,6 +374,7 @@ def build_history_html(
     rows: list[str] = []
     marked: list[str] = []  # "7 in 2022", newest first
     exception = ""
+    counted_as_cast = False  # some marked race kept its own votes
     if result and result.get("under_pr") and result.get("two_party_share"):
         ae, upr, tp = result["as_elected"], result["under_pr"], result["two_party_share"]
         word = "certified" if result.get("status") == "certified" else "provisional"
@@ -370,6 +382,7 @@ def build_history_html(
         n = result.get("uncontested_district_count") or 0
         if n:
             marked.append(f"{n} in {cycle}")
+            counted_as_cast = True
         if ae.get("uncalled_seats"):
             elected += f' <span class="mut">+{ae["uncalled_seats"]}&nbsp;uncalled</span>'
         rows.append(
@@ -383,6 +396,7 @@ def build_history_html(
         mark = dagger if n else ""
         if n:
             marked.append(f"{n} in {h['year']}")
+            counted_as_cast = counted_as_cast or n > replaced
         if n and replaced:
             where = ("that district" if n == 1 else "those districts") if replaced >= n else f"{replaced} of those districts"
             exception = (f", except in {h['year']}, when the House vote in {where} was replaced "
@@ -398,8 +412,17 @@ def build_history_html(
         return ""
     footnote = ""
     if marked:
+        varies = "of the state’s vote and can make one year look very different from the next."
+        if not counted_as_cast:
+            effect = "."
+        elif exception:
+            effect = f". Counting a one-party race as cast raises that party’s share {varies}"
+        else:
+            effect = f", which raises that party’s share {varies}"
         footnote = (f" {dagger}Races without both a Democrat and a Republican ({', '.join(marked)}). "
-                    f"Any votes in them count as cast{exception}.")
+                    f"Any votes in them count as cast{exception}{effect}")
+    if history and name in HISTORY_NOTES:
+        footnote += f" {HISTORY_NOTES[name]}"
     return f"""  <h2>{name} under proportional representation, election by election</h2>
   <table>
     <thead><tr><th scope="col">Election</th><th scope="col">Two-party vote</th><th scope="col">As elected</th><th scope="col">Under PR</th></tr></thead>

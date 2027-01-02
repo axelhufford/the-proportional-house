@@ -107,7 +107,7 @@ export function ResultsHero({ results }: Props) {
                 </span>
               </div>
               <p className="mt-2 text-[11px] uppercase tracking-wide text-stone-500">
-                {cycle} votes, under proportional representation
+                Difference under proportional representation, {cycle} votes
               </p>
               <p className="mt-4 text-base sm:text-lg text-stone-800 leading-relaxed">
                 {dGain === 0 ? (
@@ -118,12 +118,13 @@ export function ResultsHero({ results }: Props) {
                   </>
                 ) : (
                   <>
-                    In the {cycle} election, proportional representation of the votes would have
-                    shifted the House{' '}
+                    In {cycle}, voters elected <CalledCount seats={el} />. If each state had divided its
+                    seats in proportion to its House vote, the result would have been{' '}
+                    <CalledCount seats={pr} />, a shift of{' '}
                     <strong className={towardColor}>
                       {seatCount(absGain)} toward {dGain > 0 ? 'Democrats' : 'Republicans'}
                     </strong>
-                    , from the <CalledCount seats={el} /> voters elected to <CalledCount seats={pr} />.
+                    .
                   </>
                 )}
               </p>
